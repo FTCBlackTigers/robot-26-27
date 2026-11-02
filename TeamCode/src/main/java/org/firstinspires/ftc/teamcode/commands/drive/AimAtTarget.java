@@ -48,17 +48,23 @@ public class AimAtTarget extends CommandBase {
 
     @Override
     public void execute() {
-        if (!limelight.hasTarget() || isAimed()) {
-            turn.accept(0);
-            return;
+        turn.accept(turnPowerFor(limelight.getAimTx(), limelight.hasTarget()));
+    }
+
+    /**
+     * Turn power (-1..1) for a target at {@code tx} degrees. 0 when there is no target or it's
+     * already centered within {@link #TOLERANCE_DEG}. Pure math, no hardware, so it can be unit tested.
+     */
+    public static double turnPowerFor(double tx, boolean hasTarget) {
+        if (!hasTarget || Math.abs(tx) < TOLERANCE_DEG) {
+            return 0;
         }
 
         // tx is + when the target is to the right, and turning right is clockwise (negative)
-        double tx = limelight.getAimTx();
         double power = -tx * KP;
         // A minimum power so small errors still move it, a cap so it never whips around
         double magnitude = Math.min(MAX_POWER, Math.max(MIN_POWER, Math.abs(power)));
-        turn.accept(Math.copySign(magnitude, power));
+        return Math.copySign(magnitude, power);
     }
 
     /** True when the target is in view and centered within {@link #TOLERANCE_DEG}. */

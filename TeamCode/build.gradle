@@ -43,6 +43,10 @@ dependencies {
     implementation project(':FtcRobotController')
     annotationProcessor files('lib/OpModeAnnotationProcessor.jar')
 
+    // Unit tests (TeamCode/src/test): plain JVM tests for pure logic, run with
+    // ./gradlew :TeamCode:testDebugUnitTest
+    testImplementation 'junit:junit:4.13.2'
+
     // SolversLib: Latest Stable Version
 
     implementation "org.solverslib:core:0.3.6" // core
