@@ -3,43 +3,141 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 /**
- * Shooter (flywheel), one speed. Motor "SHOOTER", its encoder cable in the encoder port with the same number.
+ * Shooter (flywheel). Motor "SHOOTER" (6000 RPM, gearbox removed = 1:1), its encoder cable in the
+ * encoder port with the same number.
  * <p>
- * setVelocity (encoder ticks per second) instead of setPower keeps shots the same as the battery drains.
+ * Speed control runs here, not in the hub. Before 2026-11-30 the hub's own speed control
+ * (setVelocity) sped up all the way to ~6000 RPM no matter the target. That happens when the
+ * hub reads no encoder speed, or reads it with the wrong sign, so it keeps adding power. Now:
+ * <ul>
+ *     <li>Feedforward: power for the target RPM from the motor's no-load speed, adjusted for the
+ *     battery voltage. This alone already gives a steady speed, even with no encoder.</li>
+ *     <li>A small correction from the encoder on top, ignoring its sign.</li>
+ *     <li>If the motor gets real power but the encoder still reads ~0, the correction is switched off
+ *     and telemetry says ENCODER NOT READING (check the cable and that it's in the SHOOTER port).</li>
+ * </ul>
  */
 public class Shooter extends SubsystemBase {
-    // Ticks per second. Must be a speed the robot can hold, or it just runs at full power with nothing
-    // left to recover after a shot. Tops out 100 (2026-11-06, Shooter Test), drag not yet found.
-    public static double TARGET_VELOCITY = 30;
+    // 28 encoder ticks per motor turn x gearbox ratio. Gearbox removed (1:1) -> 28.
+    public static double TICKS_PER_FLYWHEEL_REV = 28;
+    // goBILDA 5203 no-load speed at 12 V with no gearbox. Can't be held under load, hence MAX_RPM.
+    public static double FREE_SPEED_RPM = 6000;
+    // A flywheel under load can't actually reach 6000, and asking for it means full power with nothing
+    // left to recover the speed after a shot. Keep the top target below it.
+    public static double MAX_RPM = 5500;
+
+    // Flywheel RPM. Tune on the field with operator dpad up/down, then copy the telemetry number here.
+    public static double TARGET_RPM = 2400;
+    public static final double RPM_STEP = 100;
+
+    // Power per RPM of error, on top of the feedforward. Raise if it settles below the target, lower if
+    // the speed wobbles up and down.
+    public static double KP = 0.0004;
+    // Extra power multiplier on the feedforward (load + friction). Raise if it settles below the
+    // target even with the encoder broken.
+    public static double KF_SCALE = 1.05;
+
+    private static final double NOMINAL_VOLTAGE = 12.0;
 
     private final Telemetry telemetry;
-
     private final DcMotorEx flywheel;
+    private final VoltageSensor battery;
+    private final ElapsedTime noEncoderTimer = new ElapsedTime();
+
+    private boolean running = false;
+    private boolean encoderBroken = false;
+    private double targetRpm = TARGET_RPM;
+    private double power = 0;
+    private String speedSource = "manual";
 
     public Shooter(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
 
         flywheel = hardwareMap.get(DcMotorEx.class, "SHOOTER");
-        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        battery = hardwareMap.voltageSensor.iterator().next();
+        // We set the power ourselves; getVelocity() still reads the encoder in this mode
+        flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
+    /** Spin at the manual speed {@link #TARGET_RPM} (dpad tunes it). */
     public void spinUp() {
-        //flywheel.setVelocity(TARGET_VELOCITY);
-        flywheel.setPower(0.006);
+        setTargetRpm(TARGET_RPM, "manual");
+    }
+
+    /** Spin at a given speed, e.g. from the camera. {@code source} is shown on telemetry. */
+    public void setTargetRpm(double rpm, String source) {
+        if (!running) noEncoderTimer.reset();
+        running = true;
+        targetRpm = clamp(rpm, 0, MAX_RPM);
+        speedSource = source;
     }
 
     public void stop() {
-        flywheel.setVelocity(0.6);
+        running = false;
+        power = 0;
+        flywheel.setPower(0);
+    }
+
+    /** Changes the manual target by {@code deltaRpm}; applies right away if spinning manually. */
+    public void adjustRpm(double deltaRpm) {
+        TARGET_RPM = clamp(TARGET_RPM + deltaRpm, 0, MAX_RPM);
+        if (running && speedSource.equals("manual")) spinUp();
+    }
+
+    /** Measured flywheel RPM. Sign ignored: the flywheel only spins one way, and a reversed encoder
+     * reading negative is what made the old speed control run away. */
+    public double getRpm() {
+        return Math.abs(flywheel.getVelocity()) * 60.0 / TICKS_PER_FLYWHEEL_REV;
+    }
+
+    public double getTargetRpm() {
+        return running ? targetRpm : 0;
+    }
+
+    /** True when spinning and within {@code toleranceRpm} of the target. */
+    public boolean atSpeed(double toleranceRpm) {
+        return running && Math.abs(getRpm() - targetRpm) < toleranceRpm;
     }
 
     @Override
     public void periodic() {
-        telemetry.addData("Shooter velocity", flywheel.getVelocity());
+        double rpm = getRpm();
+
+        if (running) {
+            double voltage = battery.getVoltage();
+            double feedforward = targetRpm / FREE_SPEED_RPM * KF_SCALE
+                    * NOMINAL_VOLTAGE / Math.max(voltage, 8.0);
+
+            // Encoder check: real power for half a second but almost no reported speed
+            if (power > 0.25 && rpm < 100) {
+                if (noEncoderTimer.seconds() > 0.5) encoderBroken = true;
+            } else {
+                noEncoderTimer.reset();
+            }
+
+            double correction = encoderBroken ? 0 : KP * (targetRpm - rpm);
+            power = clamp(feedforward + correction, 0, 1);
+            flywheel.setPower(power);
+        }
+
+        telemetry.addData("Shooter", "%s  target %.0f  actual %.0f RPM  power %.2f",
+                running ? speedSource : "off", getTargetRpm(), rpm, power);
+        telemetry.addData("Shooter manual RPM (dpad)", "%.0f", TARGET_RPM);
+        if (encoderBroken) {
+            telemetry.addLine("SHOOTER ENCODER NOT READING: check its cable / port. Running without correction.");
+        }
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 }
