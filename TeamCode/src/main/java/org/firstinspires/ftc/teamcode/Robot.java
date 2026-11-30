@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
@@ -27,6 +28,9 @@ import org.firstinspires.ftc.teamcode.subsystems.Funnel;
  * Every OpMode (TeleOp and Autonomous) builds one of these.
  */
 public class Robot {
+    /** How far a trigger must be pressed (0-1) to count. */
+    private static final double TRIGGER_THRESHOLD = 0.3;
+
     public final Drivetrain drivetrain;
     public final Intake intake;
     public final Shooter shooter;
@@ -48,7 +52,8 @@ public class Robot {
     }
 
     /**
-     * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = turn to face the Limelight target.
+     * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = turn to face the Limelight target
+     *                    (sticks pause while held), RT hold = intake, LT hold = outtake (driving keeps working).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (manual speed), B hold = shooter (speed from camera),
      *                      dpad up/down = shooter RPM +/-100 (shown on telemetry),
      *                      dpad right hold = funnel in, dpad left hold = funnel out.
@@ -64,7 +69,15 @@ public class Robot {
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenHeld(new AimAtTarget(drivetrain, limelight));
 
-        // Operator
+        // Driver intake on the TRIGGERS, not the bumpers: RB is AimAtTarget, which takes over the drivetrain,
+        // so anything else on RB stops the sticks while held. Intake commands only need the intake, so
+        // the driver can intake and drive at the same time.
+        new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > TRIGGER_THRESHOLD)
+                .whileActiveOnce(new IntakeIn(intake));
+        new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > TRIGGER_THRESHOLD)
+                .whileActiveOnce(new IntakeOut(intake));
+
+        // Operator (bumpers still run the intake too, as a backup)
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenHeld(new IntakeIn(intake));
         operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
