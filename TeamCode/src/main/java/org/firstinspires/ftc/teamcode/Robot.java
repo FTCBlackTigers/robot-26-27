@@ -51,7 +51,7 @@ public class Robot {
      * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = turn to face the Limelight target.
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (manual speed), B hold = shooter (speed from camera),
      *                      dpad up/down = shooter RPM +/-100 (shown on telemetry),
-     *                      dpad left/right hold = funnel in/out.
+     *                      dpad right hold = funnel in, dpad left hold = funnel out.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -77,9 +77,9 @@ public class Robot {
                 .whenPressed(new InstantCommand(() -> shooter.adjustRpm(Shooter.RPM_STEP)));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
                 .whenPressed(new InstantCommand(() -> shooter.adjustRpm(-Shooter.RPM_STEP)));
-        operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
-                .whenHeld(new Funnel_In(funnel));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+                .whenHeld(new Funnel_In(funnel));
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
                 .whenHeld(new Funnel_Out(funnel));
     }
 }
