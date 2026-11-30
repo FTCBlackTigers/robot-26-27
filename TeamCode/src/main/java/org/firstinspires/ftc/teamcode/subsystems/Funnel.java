@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+/** Funnel / transfer: moves balls from the intake to the shooter. Motor "INTAKE2". */
 public class Funnel extends SubsystemBase {
 
     private final Telemetry telemetry;
@@ -33,5 +34,10 @@ public class Funnel extends SubsystemBase {
 
     public void transfer_out() {
         funnel.setPower(-1);
+    }
+
+    @Override
+    public void periodic() {
+        telemetry.addData("Funnel power", "%.1f", funnel.getPower());
     }
 }

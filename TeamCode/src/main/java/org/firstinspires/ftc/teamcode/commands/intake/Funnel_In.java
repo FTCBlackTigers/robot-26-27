@@ -5,6 +5,7 @@ import com.seattlesolvers.solverslib.command.CommandBase;
 
 import org.firstinspires.ftc.teamcode.subsystems.Funnel;
 
+/** Runs the funnel toward the shooter while the button is held (bind with whenHeld). */
 public class Funnel_In extends CommandBase {
 
     private final Funnel funnel;

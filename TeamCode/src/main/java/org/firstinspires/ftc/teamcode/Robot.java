@@ -44,13 +44,14 @@ public class Robot {
         funnel = new Funnel(hardwareMap, telemetry);
 
         // Registered subsystems get periodic() called every loop
-        CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, limelight);
+        CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, funnel, limelight);
     }
 
     /**
      * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = turn to face the Limelight target.
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (manual speed), B hold = shooter (speed from camera),
-     *                      dpad up/down = shooter RPM +/-100 (shown on telemetry).
+     *                      dpad up/down = shooter RPM +/-100 (shown on telemetry),
+     *                      dpad left/right hold = funnel in/out.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
