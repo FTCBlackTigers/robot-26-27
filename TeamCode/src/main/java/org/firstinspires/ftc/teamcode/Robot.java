@@ -43,7 +43,8 @@ public class Robot {
 
     /**
      * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = turn to face the Limelight target.
-     * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter.
+     * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter,
+     *                      dpad up/down = shooter RPM +/-100 (shown on telemetry).
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -63,5 +64,9 @@ public class Robot {
                 .whenHeld(new IntakeOut(intake));
         operator.getGamepadButton(GamepadKeys.Button.A)
                 .whenHeld(new ShooterCommand(shooter));
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .whenPressed(new InstantCommand(() -> shooter.adjustRpm(Shooter.RPM_STEP)));
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
+                .whenPressed(new InstantCommand(() -> shooter.adjustRpm(-Shooter.RPM_STEP)));
     }
 }
