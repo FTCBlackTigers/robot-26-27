@@ -23,7 +23,7 @@ Drive: `LF`, `LB`, `RF`, `RB`. Others: `INTAKE`, `SHOOTER` (used by `MotorTest`)
 `Smoke: IntakeIn Command Test` needs only the `INTAKE` motor. On gamepad1, hold RB to
 intake or LB to outtake; release to stop. It stays stopped at START until a bumper is held.
 `Main TeleOp` uses these controls on gamepad2 and also requires the configured drive motors
-and Pinpoint. Hold operator A to run the shooter.
+and Pinpoint. Hold operator A to run the shooter at the manual speed (dpad up/down = ±100 RPM), B for the camera speed (`CameraShooterCommand.TABLE`).
 
 Use Android Studio's **TeamCode** Run configuration for a full APK install. Sloth hot reload
 is removed because it was previously associated with the controller failing to start.

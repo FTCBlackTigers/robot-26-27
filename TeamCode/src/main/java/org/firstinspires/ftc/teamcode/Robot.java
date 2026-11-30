@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.commands.drive.AimAtTarget;
 import org.firstinspires.ftc.teamcode.commands.drive.DriveWithController;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeOut;
+import org.firstinspires.ftc.teamcode.commands.shooter.CameraShooterCommand;
 import org.firstinspires.ftc.teamcode.commands.shooter.ShooterCommand;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -43,7 +44,7 @@ public class Robot {
 
     /**
      * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = turn to face the Limelight target.
-     * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter,
+     * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (manual speed), B hold = shooter (speed from camera),
      *                      dpad up/down = shooter RPM +/-100 (shown on telemetry).
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
@@ -64,6 +65,8 @@ public class Robot {
                 .whenHeld(new IntakeOut(intake));
         operator.getGamepadButton(GamepadKeys.Button.A)
                 .whenHeld(new ShooterCommand(shooter));
+        operator.getGamepadButton(GamepadKeys.Button.B)
+                .whenHeld(new CameraShooterCommand(shooter, limelight));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(new InstantCommand(() -> shooter.adjustRpm(Shooter.RPM_STEP)));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
