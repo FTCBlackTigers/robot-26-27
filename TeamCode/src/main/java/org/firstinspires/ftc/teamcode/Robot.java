@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Funnel;
+import org.firstinspires.ftc.teamcode.subsystems.Flower;
 
 /**
  * The whole robot: creates every subsystem once and holds the TeleOp button bindings.
@@ -35,6 +36,7 @@ public class Robot {
     public final Intake intake;
     public final Shooter shooter;
     public final Funnel funnel;
+    public final Flower flower;
     public final Limelight limelight; // safe without a camera: just reports "not connected"
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -46,9 +48,10 @@ public class Robot {
         shooter = new Shooter(hardwareMap, telemetry);
         limelight = new Limelight(hardwareMap, telemetry);
         funnel = new Funnel(hardwareMap, telemetry);
+        flower = new Flower(hardwareMap, telemetry);
 
         // Registered subsystems get periodic() called every loop
-        CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, funnel, limelight);
+        CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, funnel, flower, limelight);
     }
 
     /**
@@ -56,7 +59,7 @@ public class Robot {
      *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (manual speed), B hold = shooter (speed from camera),
      *                      dpad up/down = shooter RPM +/-100 (shown on telemetry),
-     *                      dpad right hold = funnel in, dpad left hold = funnel out.
+     *                      dpad right hold = funnel in, dpad left hold = funnel out, Y press = flower open/close.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -94,5 +97,7 @@ public class Robot {
                 .whenHeld(new Funnel_In(funnel));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
                 .whenHeld(new Funnel_Out(funnel));
+        operator.getGamepadButton(GamepadKeys.Button.Y)
+                .whenPressed(new InstantCommand(flower::toggle, flower));
     }
 }
