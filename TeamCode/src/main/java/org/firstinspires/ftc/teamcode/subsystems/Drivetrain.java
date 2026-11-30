@@ -43,30 +43,39 @@ public class Drivetrain extends SubsystemBase {
     // ------------ Driving ------------
 
     /**
-     * Field-centric drive: pushing "forward" always moves away from the driver, whatever way the robot
-     * faces. Inputs are -1..1 in Pedro's frame: +forward, +left, +counterclockwise
-     * (DriveWithController converts the gamepad sticks). Scaled by {@link #setSpeedMultiplier}.
+     * Field-centric driving.
      */
     public void driveFieldCentric(double forward, double left, double turn) {
+
         follower.manual(ManualDrive.fieldCentric(
                 forward * speedMultiplier,
                 left * speedMultiplier,
                 turn * speedMultiplier,
-                follower.pose().heading()));
+                follower.pose().heading()
+        ));
     }
 
-    /** Robot-centric drive ("forward" = where the robot faces), same inputs as {@link #driveFieldCentric}. */
+    /**
+     * Robot-centric driving.
+     */
     public void driveRobotCentric(double forward, double left, double turn) {
-        follower.manual(forward * speedMultiplier, left * speedMultiplier, turn * speedMultiplier);
+
+        follower.manual(
+                forward * speedMultiplier,
+                left * speedMultiplier,
+                turn * speedMultiplier
+        );
     }
 
+    /**
+     * Stops the drivetrain.
+     */
     public void stop() {
         follower.manual(0, 0, 0);
     }
 
     /**
-     * Max speed for manual driving, 0..1 (1 = full speed, 0.4 = slow mode). This is setMULT in the spec.
-     * Doesn't affect autonomous paths, which have their own max power.
+     * Sets manual driving speed multiplier (0-1).
      */
     public void setSpeedMultiplier(double multiplier) {
         speedMultiplier = Math.max(0, Math.min(1, multiplier));
@@ -78,23 +87,31 @@ public class Drivetrain extends SubsystemBase {
 
     // ------------ Heading and position ------------
 
-    /** Current heading in degrees (0 = the direction set by the last reset). */
+    /**
+     * Current heading in degrees (0 = the direction set by the last reset).
+     */
     public double getHeading() {
         return Math.toDegrees(follower.pose().heading());
     }
 
-    /** Makes the robot's current facing the new 0 (the new "forward" for field-centric driving). */
+    /**
+     * Makes the robot's current facing the new 0 (the new "forward" for field-centric driving).
+     */
     public void resetHeading() {
         Pose pose = follower.pose();
         setPose(new Pose(pose.x(), pose.y(), 0));
     }
 
-    /** Position on the field: x, y in inches, heading in radians. */
+    /**
+     * Position on the field: x, y in inches, heading in radians.
+     */
     public Pose getPose() {
         return follower.pose();
     }
 
-    /** Tells the robot where it is (e.g. the start position of an auto). */
+    /**
+     * Tells the robot where it is (e.g. the start position of an auto).
+     */
     public void setPose(Pose pose) {
         follower.setPose(pose);
         lastPose = pose; // a teleport isn't distance traveled

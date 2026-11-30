@@ -14,8 +14,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  */
 public class Shooter extends SubsystemBase {
     // Ticks per second. Must be a speed the robot can hold, or it just runs at full power with nothing
-    // left to recover after a shot. Tops out near 1580 (2026-11-06, Shooter Test), drag not yet found.
-    public static double TARGET_VELOCITY = 1500;
+    // left to recover after a shot. Tops out 100 (2026-11-06, Shooter Test), drag not yet found.
+    public static double TARGET_VELOCITY = 30;
 
     private final Telemetry telemetry;
 
@@ -30,11 +30,12 @@ public class Shooter extends SubsystemBase {
     }
 
     public void spinUp() {
-        flywheel.setVelocity(TARGET_VELOCITY);
+        //flywheel.setVelocity(TARGET_VELOCITY);
+        flywheel.setPower(0.006);
     }
 
     public void stop() {
-        flywheel.setVelocity(0);
+        flywheel.setVelocity(0.6);
     }
 
     @Override

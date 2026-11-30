@@ -27,7 +27,7 @@ import java.util.function.DoubleConsumer;
 public class AimAtTarget extends CommandBase {
     public static double KP = 0.02;           // turn power per degree of tx
     public static double MIN_POWER = 0.08;    // smallest power that still actually turns the robot
-    public static double MAX_POWER = 0.5;     // safety cap
+    public static double MAX_POWER = 1.0;     // safety cap
     public static double TOLERANCE_DEG = 1.0; // closer than this counts as aimed
 
     private final Limelight limelight;
