@@ -52,8 +52,8 @@ public class Robot {
     }
 
     /**
-     * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = turn to face the Limelight target
-     *                    (sticks pause while held), RT hold = intake, LT hold = outtake (driving keeps working).
+     * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = intake, LB hold = outtake
+     *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (manual speed), B hold = shooter (speed from camera),
      *                      dpad up/down = shooter RPM +/-100 (shown on telemetry),
      *                      dpad right hold = funnel in, dpad left hold = funnel out.
@@ -66,16 +66,16 @@ public class Robot {
         drivetrain.setDefaultCommand(new DriveWithController(drivetrain, driver));
         driver.getGamepadButton(GamepadKeys.Button.OPTIONS)
                 .whenPressed(new InstantCommand(drivetrain::resetHeading));
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenHeld(new AimAtTarget(drivetrain, limelight));
-
-        // Driver intake on the TRIGGERS, not the bumpers: RB is AimAtTarget, which takes over the drivetrain,
-        // so anything else on RB stops the sticks while held. Intake commands only need the intake, so
-        // the driver can intake and drive at the same time.
+        // RT hold = turn to face the Limelight target. It takes over the drivetrain, so the sticks pause
+        // while it's held. Keep it off any button that's also used while driving.
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > TRIGGER_THRESHOLD)
-                .whileActiveOnce(new IntakeIn(intake));
-        new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > TRIGGER_THRESHOLD)
-                .whileActiveOnce(new IntakeOut(intake));
+                .whileActiveOnce(new AimAtTarget(drivetrain, limelight));
+
+        // Driver intake. Intake commands only need the intake, so driving keeps working while held.
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+                .whenHeld(new IntakeIn(intake));
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .whenHeld(new IntakeOut(intake));
 
         // Operator (bumpers still run the intake too, as a backup)
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
