@@ -12,12 +12,15 @@ import org.firstinspires.ftc.teamcode.commands.drive.AimAtTarget;
 import org.firstinspires.ftc.teamcode.commands.drive.DriveWithController;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeOut;
+import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
+import org.firstinspires.ftc.teamcode.commands.intake.Funnel_Out;
 import org.firstinspires.ftc.teamcode.commands.shooter.CameraShooterCommand;
 import org.firstinspires.ftc.teamcode.commands.shooter.ShooterCommand;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.subsystems.Funnel;
 
 /**
  * The whole robot: creates every subsystem once and holds the TeleOp button bindings.
@@ -27,6 +30,7 @@ public class Robot {
     public final Drivetrain drivetrain;
     public final Intake intake;
     public final Shooter shooter;
+    public final Funnel funnel;
     public final Limelight limelight; // safe without a camera: just reports "not connected"
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -37,6 +41,7 @@ public class Robot {
         intake = new Intake(hardwareMap, telemetry);
         shooter = new Shooter(hardwareMap, telemetry);
         limelight = new Limelight(hardwareMap, telemetry);
+        funnel = new Funnel(hardwareMap, telemetry);
 
         // Registered subsystems get periodic() called every loop
         CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, limelight);
@@ -71,5 +76,9 @@ public class Robot {
                 .whenPressed(new InstantCommand(() -> shooter.adjustRpm(Shooter.RPM_STEP)));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
                 .whenPressed(new InstantCommand(() -> shooter.adjustRpm(-Shooter.RPM_STEP)));
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+                .whenHeld(new Funnel_In(funnel));
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+                .whenHeld(new Funnel_Out(funnel));
     }
 }
