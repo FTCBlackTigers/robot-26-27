@@ -16,16 +16,14 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.adapters.IvyCommandAdapter;
-import org.firstinspires.ftc.teamcode.commands.shooter.ShooterCommand;
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.AutoActions;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
 public class AutoPath extends LinearOpMode {
 
     private Follower follower;
-    private final Shooter shooter = new Shooter(hardwareMap,telemetry);
+    private AutoActions actions; // created in runOpMode: hardwareMap is null in field initializers
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(59.5553, 8.9481, 0);
@@ -40,7 +38,7 @@ public class AutoPath extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
-                IvyCommandAdapter.fromSolversLib( new ShooterCommand(shooter)),
+                actions.shoot(),
                 follow(follower, path2()),
                 //intake
                 follow(follower, path3()),
@@ -53,6 +51,7 @@ public class AutoPath extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.createFollower(hardwareMap);
+        actions = new AutoActions(hardwareMap, telemetry);
         follower.setPose(start);
         follower.update();
 
@@ -62,6 +61,7 @@ public class AutoPath extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
+            actions.periodic();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -74,6 +74,7 @@ public class AutoPath extends LinearOpMode {
 
             telemetry.update();
         }
+        actions.stopAll();
     }
 
     public Path path1() {

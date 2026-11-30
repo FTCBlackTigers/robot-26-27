@@ -39,51 +39,47 @@ public class Constants {
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
-        // From PinpointTuner, latest run 2026-11-13 (goBILDA convention). Not settled: the 2026-11-06 runs gave
-        // 5.24 / 4.37, and a tape measure on 2026-11-02 gave 14.5 cm left / 21 cm back (+5.7 / -8.3 in).
-        // xPodOffset = how far LEFT of center the forward-tracking (X) pod is (right = negative),
-        // yPodOffset = how far FORWARD of center the strafe-tracking (Y) pod is (back = negative).
-        // The Y pod is physically at the back of the robot, so the tuner's positive Y sign is suspect.
-        // To check: spin the robot 180 degrees in place, x and y should barely change. If x jumps, Y is wrong.
-        c.xPodOffset.set(4.404721597986897);
-        c.yPodOffset.set(3.713908157949373);
-        c.offsetUnits.set(DistanceUnit.INCH);
-        c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        // Chosen by hand 2026-11-30 after swapping the X/Y pod cables (tuner runs disagreed: 4.4/3.7, 5.2/4.4).
+        // xPodOffset = how far LEFT of center the X (forward) pod is, yPodOffset = how far FORWARD the Y pod is.
+        // If Odometry Check step 3 (turn in place) shows x/y drifting, these are the first suspect.
+        c.xPodOffset.set(4.5);
+        c.yPodOffset.set(4.5);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        c.globalDistanceUnit.set(DistanceUnit.INCH);
+        c.offsetUnits.set(DistanceUnit.INCH);
     });
 
-    // NOT TUNED ON THIS ROBOT YET. Every number in this block is the quickstart's sample (unchanged since the
-    // Pedro 3.0 import, commit 4d32c95), measured on someone else's robot. Run the Foresight Tuner to the end
-    // and paste its generated config over this whole block.
-    public static ForesightConfig foresightConfig = new ForesightConfig(c -> {
-        // The end constraints (timeoutConstraint etc.) that decide when FollowPathCommand and HoldPointCommand finish
-        // also go here, see https://pedropathing.com/docs/pathing/reference/endconstraints
+    // From this robot's Foresight Tuner, 2026-11-30 (after the pod cable swap). Re-run the tuner and paste over this
+    // block after drivetrain/odometry changes. Known oddities from this run: the strafe quadraticBrake is slightly
+    // negative and naturalForwardDeceleration is much lower than strafe; both still give sane (conservative) braking
+    // up to the max velocities below, but they're the first suspects if paths stop early or overshoot.
+    public static ForesightConfig foresightConfig = new ForesightConfig(
+            c -> {
+                Controller primaryTranslationalForward = Controller.proportional(0.4282414958156647);
+                Controller secondaryTranslationalForward = Controller.proportional(0.15822378988037444);
+                Controller primaryTranslationalLateral = Controller.proportional(1.0986802048351407);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.4059329784108306);
 
-        Controller primaryTranslationalForward = Controller.proportional(0.3);
-        Controller secondaryTranslationalForward = Controller.proportional(0.1);
-        Controller primaryTranslationalLateral = Controller.proportional(0.3);
-        Controller secondaryTranslationalLateral = Controller.proportional(0.1);
+                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
+                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-        c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
-        c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+                c.coast.set(Controller.proportionalFeedforward(0.019820972999262363));
+                c.brake.set(Controller.proportionalFeedforward(0.01684782704937301));
 
-        c.coast.set(Controller.proportionalFeedforward(0.010978350889324107));
-        c.brake.set(Controller.proportionalFeedforward(0.008731598255925491));
+                c.headingFeedback.set(Controller.proportional(4.820159818156044));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.050307323669426, 0.0064941785111944025));
 
-        c.headingFeedback.set(Controller.proportional(5.258721785960744));
-        c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05642143125655298, 0.0063829525363003695));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.10513600811871657, 0.14241635576869124));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0015354540491076267, -8.868000412974931E-4));
 
-        c.linearBrakeCoefficients.set(Matrix.diag(0.10605894992901523, 0.08719146175596092));
-        c.quadraticBrakeCoefficients.set(Matrix.diag(0.0014663966976606565, 0.0013837064502458813));
-
-        c.maxAchievableForwardVelocity.set(72.72923108818539);
-        c.maxAchievableStrafeVelocity.set(52.34323936525474);
-        c.naturalForwardDeceleration.set(85.01144677379789);
-        c.naturalStrafeDeceleration.set(104.49787535782846);
-    });
-
+                c.maxAchievableForwardVelocity.set(48.69827843598643);
+                c.maxAchievableStrafeVelocity.set(38.21524934239632);
+                c.naturalForwardDeceleration.set(24.70305155487323);
+                c.naturalStrafeDeceleration.set(101.21930602770874);
+            }
+    );
     public static Follower createFollower(HardwareMap hardwareMap) {
         return new Follower(
                 new PinpointLocalizer(hardwareMap, localizerConfig),
