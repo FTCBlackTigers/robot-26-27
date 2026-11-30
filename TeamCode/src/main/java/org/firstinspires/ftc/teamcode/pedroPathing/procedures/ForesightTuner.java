@@ -229,7 +229,9 @@ final class DriveGuard {
         if (along + across > 12 && across > along) {
             drivetrain.stop(true);
             throw new IllegalStateException(String.format(Locale.US,
-                    "Safety stop: robot drove %s, but the localizer shows x=%.1f, y=%.1f. Check the Pinpoint X/Y pod ports and directions (run the localization test first).",
+                    "Safety stop: robot was told to drive %s, but the localizer shows x=%.1f, y=%.1f. Either the Pinpoint "
+                            + "X/Y pod cables are swapped, or the drive motors made the robot strafe instead. Run "
+                            + "Utilities > Odometry Check: it tells which one and what to change.",
                     forward ? "forward" : "left", localizer.pose().x(), localizer.pose().y()));
         }
     }

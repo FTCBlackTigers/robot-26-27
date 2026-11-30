@@ -8,6 +8,8 @@
   `com.pedropathing:tuning` first.
 - `ForesightTuner.java` has local safety stops (`DriveGuard`, `checkSafety`): distance, time, Stop
   button, stall, and swapped-pod checks. Upstream's loops trust the localizer alone and drove into a wall.
+  Its axis stop points to Utilities > `Odometry Check` (`opmodes/utilities/OdometryCheck.java`), which tells swapped/reversed
+  Pinpoint pods from drive-motor problems; run it before the tuner after any odometry or drive wiring change.
   Its `step()` wrapper lists the values already measured when a later step fails (results otherwise
   appear only at the very end). Keep both if you re-copy the tuner from upstream.
 - `Constants.foresightConfig` still holds the quickstart's sample numbers, not this robot's. Do not
