@@ -89,7 +89,7 @@ public class Robot {
         operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenHeld(new IntakeOut(intake));
         operator.getGamepadButton(GamepadKeys.Button.A)
-                .whenHeld(new ShooterCommand(shooter, shootingCalc.getRPM(limelight.getDistanceFromTarget())));
+                .whenHeld(new ShooterCommand(shooter, () -> shootingCalc.getRPM(limelight.getDistanceFromTarget())));
         operator.getGamepadButton(GamepadKeys.Button.B)
                 .whenHeld(new ManualShootingCommand(shooter));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
