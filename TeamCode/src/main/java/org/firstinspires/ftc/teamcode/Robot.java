@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.commands.intake.IntakeOut;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_Out;
 import org.firstinspires.ftc.teamcode.commands.shooter.CameraShooterCommand;
+import org.firstinspires.ftc.teamcode.commands.shooter.ManualShootingCommand;
 import org.firstinspires.ftc.teamcode.commands.shooter.ShooterCommand;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -23,6 +24,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Funnel;
 import org.firstinspires.ftc.teamcode.subsystems.Flower;
+import org.firstinspires.ftc.teamcode.subsystems.shootingCalc;
 
 /**
  * The whole robot: creates every subsystem once and holds the TeleOp button bindings.
@@ -35,6 +37,7 @@ public class Robot {
     public final Drivetrain drivetrain;
     public final Intake intake;
     public final Shooter shooter;
+    public final shootingCalc shootingCalc = new shootingCalc();
     public final Funnel funnel;
     public final Flower flower;
     public final Limelight limelight; // safe without a camera: just reports "not connected"
@@ -86,9 +89,9 @@ public class Robot {
         operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenHeld(new IntakeOut(intake));
         operator.getGamepadButton(GamepadKeys.Button.A)
-                .whenHeld(new ShooterCommand(shooter));
+                .whenHeld(new ShooterCommand(shooter, shootingCalc.getRPM(limelight.getDistanceFromTarget())));
         operator.getGamepadButton(GamepadKeys.Button.B)
-                .whenHeld(new CameraShooterCommand(shooter, limelight));
+                .whenHeld(new ManualShootingCommand(shooter));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(new InstantCommand(() -> shooter.adjustRpm(Shooter.RPM_STEP)));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)

@@ -119,6 +119,22 @@ public class Limelight extends SubsystemBase {
         return tags.isEmpty() ? -1 : tags.get(0).getFiducialId();
     }
 
+    public double getDistanceFromTarget(){
+        if (!hasTarget()){
+            return -1;
+        }
+        List<LLResultTypes.FiducialResult> tags = latest.getFiducialResults();
+        if (tags.isEmpty()){
+            return -1;
+        }
+        Pose3D TargetPose = tags.get(0).getTargetPoseCameraSpace();
+        double x = TargetPose.getPosition().x;
+        double y = TargetPose.getPosition().y;
+        double z = TargetPose.getPosition().z;
+        return Math.sqrt(x*x+y*y+z*z);
+
+    }
+
     /**
      * Raw robot pose from AprilTags (MegaTag1) in the Limelight's field coordinates (meters, (0, 0) in
      * the middle of the field), or null with no target. Autos want {@link #getPedroPose()} instead.
@@ -176,6 +192,7 @@ public class Limelight extends SubsystemBase {
             telemetry.addData("Limelight", "no target");
         } else {
             telemetry.addData("Limelight", "tx %.1f°  ty %.1f°  tag %d", getTx(), getTy(), getAprilTagId());
+            telemetry.addData("distance", getDistanceFromTarget());
         }
     }
 }

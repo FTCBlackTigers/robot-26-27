@@ -14,15 +14,23 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.adapters.IvyCommandAdapter;
+import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
+import org.firstinspires.ftc.teamcode.commands.shooter.ShooterCommand;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
-@Autonomous(name = "avivauto", group = "Autonomous")
+@Autonomous(name = "AutoPath", group = "Autonomous")
 public class Aviv_mezalem_manolim extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private AutoActions actions; // created in runOpMode: hardwareMap is null in field initializers
+    private final Shooter shooterSubsystem = new Shooter(hardwareMap, telemetry);
+    private final ShooterCommand shooterCommand = new ShooterCommand(shooterSubsystem);
+    private final Intake intakeSubsystem = new Intake(hardwareMap, telemetry);
+    private final IntakeIn intakeInCommand = new IntakeIn(intakeSubsystem);
 
 
     private final Pose start = poseFactory.of(59.5553, 8.9481, 90);
@@ -46,17 +54,16 @@ public class Aviv_mezalem_manolim extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
-                actions.shoot(),
+                IvyCommandAdapter.fromSolversLib(shooterCommand),
                 follow(follower, path2()),
-                actions.intakeOn(), // stays on while driving
+                IvyCommandAdapter.fromSolversLib(intakeInCommand),
                 follow(follower, path3()),
                 follow(follower, path4()),
                 follow(follower, path5()),
                 follow(follower, path6()),
-                actions.intakeOn(), // stays on while driving
+                IvyCommandAdapter.fromSolversLib(intakeInCommand),
                 follow(follower, path7()),
-                follow(follower, path8()),
-                actions.intakeOff()
+                follow(follower, path8())
         );
     }
 
@@ -64,7 +71,6 @@ public class Aviv_mezalem_manolim extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.createFollower(hardwareMap);
-        actions = new AutoActions(hardwareMap, telemetry);
         follower.setPose(start);
         follower.update();
 
@@ -74,7 +80,6 @@ public class Aviv_mezalem_manolim extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
-            actions.periodic();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -87,7 +92,6 @@ public class Aviv_mezalem_manolim extends LinearOpMode {
 
             telemetry.update();
         }
-        actions.stopAll();
     }
 
     public Path path1() {

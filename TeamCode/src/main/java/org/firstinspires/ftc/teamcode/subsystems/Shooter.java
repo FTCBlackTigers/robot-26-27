@@ -73,6 +73,10 @@ public class Shooter extends SubsystemBase {
         setTargetRpm(TARGET_RPM, "manual");
     }
 
+    public void setShootingRPM(double RPM) {
+        setTargetRpm(RPM, "manual");
+    }
+
     /** Spin at a given speed, e.g. from the camera. {@code source} is shown on telemetry. */
     public void setTargetRpm(double rpm, String source) {
         if (!running) noEncoderTimer.reset();
