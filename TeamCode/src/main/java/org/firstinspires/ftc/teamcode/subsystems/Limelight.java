@@ -183,7 +183,8 @@ public class Limelight extends SubsystemBase {
 
     @Override
     public void periodic() {
-        if (limelight != null) latest = limelight.getLatestResult();
+        if (limelight != null)
+            latest = limelight.getLatestResult();
         hasTarget = latest != null && latest.isValid() && latest.getStaleness() <= MAX_RESULT_AGE_MS;
 
         if (!isConnected()) {

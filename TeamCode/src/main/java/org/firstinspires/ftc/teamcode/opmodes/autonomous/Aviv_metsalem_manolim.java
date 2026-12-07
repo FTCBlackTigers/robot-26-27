@@ -11,52 +11,52 @@ import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+            import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous(name = "avivauto", group = "Autonomous")
+@Autonomous(name = "AutoPath", group = "Autonomous")
 public class Aviv_metsalem_manolim extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private AutoActions actions; // created in runOpMode: hardwareMap is null in field initializers
 
-
-    private final Pose start = poseFactory.of(59.5553, 8.9481, 90);
-    private final Pose path1 = poseFactory.of(59.2546, 28.0802, 90);
-    private final Pose point2Start = poseFactory.of(59.2546, 28.0802, 180);
-    private final Pose point2 = poseFactory.of(20.4854, 9.5515, 180);
-    private final Pose point3Start = poseFactory.of(20.4854, 9.5515, 180);
-    private final Pose point3 = poseFactory.of(8.7688, 9.9548, 90);
-    private final Pose point4Start = poseFactory.of(8.7688, 9.9548, 90);
-    private final Pose point4 = poseFactory.of(33.7537, 109.3139, 90);
-    private final Pose point5Start = poseFactory.of(33.7537, 109.3139, 270);
-    private final Pose point5 = poseFactory.of(58.4396, 111.6407, 270);
-    private final Pose point6Start = poseFactory.of(58.4396, 111.6407, 270);
-    private final Pose point6 = poseFactory.of(47.8612, 135.2046, 90);
-    private final Pose point7Start = poseFactory.of(47.8612, 135.2046, 90);
-    private final Pose point7 = poseFactory.of(58.247, 110.6926, 270);
-    private final Pose point8Start = poseFactory.of(58.247, 110.6926, 270);
-    private final Pose point8 = poseFactory.of(15.0118, 109.2338, 270);
+    private final Pose start = poseFactory.of(59.5553, 8.9481, 270);
+    private final Pose point1 = poseFactory.of(59.4981, 11.9069, 270);
+    private final Pose point2Start = poseFactory.of(59.4981, 11.9069, 270);
+    private final Pose point2 = poseFactory.of(20.1232, 8.8834, 180);
+    private final Pose point3Start = poseFactory.of(20.1232, 8.8834, 180);
+    private final Pose point3 = poseFactory.of(6.1819, 7.4849, 180);
+    private final Pose point4Start = poseFactory.of(6.1819, 7.4849, 180);
+    private final Pose point4 = poseFactory.of(57.8253, 131.5655, 270);
+    private final Pose point5Start = poseFactory.of(57.8253, 131.5655, 270);
+    private final Pose point5 = poseFactory.of(46.7079, 134.9185, 90);
+    private final Pose point6Start = poseFactory.of(46.7079, 134.9185, 90);
+    private final Pose point6 = poseFactory.of(58.5841, 134.621, 90);
+    private final Pose point7Start = poseFactory.of(58.5841, 134.621, 90);
+    private final Pose point7 = poseFactory.of(46.464, 126.1483, 90);
+    private final Pose point8Start = poseFactory.of(46.464, 126.1483, 90);
+    private final Pose point8 = poseFactory.of(46.808, 134.6064, 90);
+    private final Pose point9Start = poseFactory.of(46.808, 134.6064, 90);
+    private final Pose point9 = poseFactory.of(58.0942, 131.8073, 90);
+    private final Pose point10Start = poseFactory.of(58.0942, 131.8073, 90);
+    private final Pose point10 = poseFactory.of(6.1255, 105.8515, 90);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
-                actions.shoot(),
                 follow(follower, path2()),
-                actions.intakeOn(), // stays on while driving
                 follow(follower, path3()),
                 follow(follower, path4()),
                 follow(follower, path5()),
                 follow(follower, path6()),
-                actions.intakeOn(), // stays on while driving
                 follow(follower, path7()),
                 follow(follower, path8()),
-                actions.intakeOff()
+                follow(follower, path9()),
+                follow(follower, path10())
         );
     }
 
@@ -64,7 +64,6 @@ public class Aviv_metsalem_manolim extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.createFollower(hardwareMap);
-        actions = new AutoActions(hardwareMap, telemetry);
         follower.setPose(start);
         follower.update();
 
@@ -74,7 +73,6 @@ public class Aviv_metsalem_manolim extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
-            actions.periodic();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -87,11 +85,10 @@ public class Aviv_metsalem_manolim extends LinearOpMode {
 
             telemetry.update();
         }
-        actions.stopAll();
     }
 
     public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
+        return Paths.line(start, point1).linear(start, point1);
     }
 
     public Path path2() {
@@ -120,5 +117,13 @@ public class Aviv_metsalem_manolim extends LinearOpMode {
 
     public Path path8() {
         return Paths.line(point8Start, point8).linear(point8Start, point8);
+    }
+
+    public Path path9() {
+        return Paths.line(point9Start, point9).linear(point9Start, point9);
+    }
+
+    public Path path10() {
+        return Paths.line(point10Start, point10).linear(point10Start, point10);
     }
 }
