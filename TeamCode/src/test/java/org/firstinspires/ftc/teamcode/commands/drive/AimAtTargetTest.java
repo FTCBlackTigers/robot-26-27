@@ -44,8 +44,8 @@ public class AimAtTargetTest {
 
     @Test
     public void largeErrorIsCappedAtMaximumPower() {
-        // 100 deg * 0.02 = 2.0, capped at MAX_POWER 0.5 so it never whips around
-        assertEquals(-0.5, AimAtTarget.turnPowerFor(100, true), DELTA);
-        assertEquals(0.5, AimAtTarget.turnPowerFor(-100, true), DELTA);
+        // 100 deg * 0.02 = 2.0, capped at MAX_POWER so it never exceeds the cap
+        assertEquals(-AimAtTarget.MAX_POWER, AimAtTarget.turnPowerFor(100, true), DELTA);
+        assertEquals(AimAtTarget.MAX_POWER, AimAtTarget.turnPowerFor(-100, true), DELTA);
     }
 }

@@ -16,7 +16,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
+@Autonomous(name = "Aviv Metsalem Manolim", group = "Autonomous")
 public class Aviv_metsalem_manolim extends LinearOpMode {
 
     private Follower follower;
