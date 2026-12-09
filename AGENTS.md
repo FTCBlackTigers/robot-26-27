@@ -15,8 +15,8 @@
 - `Constants.foresightConfig` and the Pinpoint pod offsets are this robot's Foresight Tuner re-run (committed
   2026-12-09; offsets 5.6/4.8 replaced the hand-picked 4.5/4.5). Lateral P jumped ~7x vs the 2026-11-30 run: if it
   shakes sideways, lower that first. Re-run Odometry Check, then the tuner, after drive or odometry changes.
-- `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests, including `OpModeNamesTest` (duplicate
-  OpMode names stop the RC app from loading).
+- `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
+  the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
 - Autos run Pedro's Ivy scheduler, not SolversLib's, so subsystem `periodic()` is not called for them:
   `Shooter`'s speed control lives in `periodic()`. Autos use `opmodes/autonomous/AutoActions` (create
   hardware in `runOpMode`, call `actions.periodic()` every loop). SolversLib hold-commands never finish,
