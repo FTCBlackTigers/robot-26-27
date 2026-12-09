@@ -40,44 +40,45 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        // Chosen by hand 2026-11-30 after swapping the X/Y pod cables (tuner runs disagreed: 4.4/3.7, 5.2/4.4).
-        // xPodOffset = how far LEFT of center the X (forward) pod is, yPodOffset = how far FORWARD the Y pod is.
-        // If Odometry Check step 3 (turn in place) shows x/y drifting, these are the first suspect.
-        c.xPodOffset.set(4.5);
-        c.yPodOffset.set(4.5);
+        // From the Foresight Tuner re-run committed 2026-12-09 (replaced the hand-picked 4.5/4.5 of 2026-11-30;
+        // earlier runs gave 4.4/3.7 and 5.2/4.4). xPodOffset = how far LEFT of center the X (forward) pod is,
+        // yPodOffset = how far FORWARD the Y pod is. If Odometry Check step 3 (turn in place) shows x/y
+        // drifting, these are the first suspect: try 4.5/4.5 again.
+        c.xPodOffset.set(5.615472267931841);
+        c.yPodOffset.set(4.823402645081047);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
-    // From this robot's Foresight Tuner, 2026-11-30 (after the pod cable swap). Re-run the tuner and paste over this
-    // block after drivetrain/odometry changes. Known oddities from this run: the strafe quadraticBrake is slightly
-    // negative and naturalForwardDeceleration is much lower than strafe; both still give sane (conservative) braking
-    // up to the max velocities below, but they're the first suspects if paths stop early or overshoot.
+    // From this robot's Foresight Tuner re-run, committed 2026-12-09. Re-run the tuner and paste over this block after
+    // drivetrain/odometry changes. vs the 2026-11-30 run: brake coefficients are now all positive and strafe decel is
+    // sane (43 vs 101), but primaryTranslationalLateral jumped ~7x (1.10 -> 7.59). If the robot shakes/oscillates
+    // sideways while holding a pose or at the end of a path, lower the lateral P values first.
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.4282414958156647);
-                Controller secondaryTranslationalForward = Controller.proportional(0.15822378988037444);
-                Controller primaryTranslationalLateral = Controller.proportional(1.0986802048351407);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.4059329784108306);
+                Controller primaryTranslationalForward = Controller.proportional(0.8256575734240287);
+                Controller secondaryTranslationalForward = Controller.proportional(0.3050584114034955);
+                Controller primaryTranslationalLateral = Controller.proportional(7.587648676983449);
+                Controller secondaryTranslationalLateral = Controller.proportional(2.803433440438714);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.019820972999262363));
-                c.brake.set(Controller.proportionalFeedforward(0.01684782704937301));
+                c.coast.set(Controller.proportionalFeedforward(0.0409812201295313));
+                c.brake.set(Controller.proportionalFeedforward(0.03483403711010161));
 
-                c.headingFeedback.set(Controller.proportional(4.820159818156044));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.050307323669426, 0.0064941785111944025));
+                c.headingFeedback.set(Controller.proportional(6.022191431986369));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.0659895319682848, 0.0026983192477263193));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.10513600811871657, 0.14241635576869124));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0015354540491076267, -8.868000412974931E-4));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.10438384210830993, 0.09617926690329463));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0017174698851656204, 0.0011205227308261822));
 
-                c.maxAchievableForwardVelocity.set(48.69827843598643);
-                c.maxAchievableStrafeVelocity.set(38.21524934239632);
-                c.naturalForwardDeceleration.set(24.70305155487323);
-                c.naturalStrafeDeceleration.set(101.21930602770874);
+                c.maxAchievableForwardVelocity.set(45.7184946303238);
+                c.maxAchievableStrafeVelocity.set(36.88455492177921);
+                c.naturalForwardDeceleration.set(23.936584985613166);
+                c.naturalStrafeDeceleration.set(43.16121976915876);
             }
     );
     public static Follower createFollower(HardwareMap hardwareMap) {
