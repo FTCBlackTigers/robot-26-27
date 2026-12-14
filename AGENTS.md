@@ -12,10 +12,11 @@
   Pinpoint pods from drive-motor problems; run it before the tuner after any odometry or drive wiring change.
   Its `step()` wrapper lists the values already measured when a later step fails (results otherwise
   appear only at the very end). Keep both if you re-copy the tuner from upstream.
-- `Constants.foresightConfig` and the Pinpoint pod offsets are this robot's Foresight Tuner re-run (committed
-  2026-12-09; offsets 5.6/4.8 replaced the hand-picked 4.5/4.5). Lateral P jumped ~7x vs the 2026-11-30 run: if it
-  shakes sideways, lower that first. Re-run Odometry Check, then the tuner, after drive or odometry changes. The Y pod was flipped to REVERSED on
-  2026-12-14, after that run, so its lateral values are stale until the tuner is re-run (Hold Test jitters).
+- `Constants.foresightConfig` and the Pinpoint config are from the 2026-12-14 runs, the first with the Y pod
+  REVERSED (confirmed by hand-push Pose Test: push left -> y up). The Pinpoint Tuner's strafe step guessed FORWARD
+  (pushed the wrong way), which also flips the sign of `yPodOffset`, hence -4.007. Forward translational P and
+  coast/brake kV are kept from 2026-12-09 because the 12-14 forward step failed (P 613). A tuner P far above ~10 means
+  that step didn't move the robot. Re-run Odometry Check, then the tuner, after drive or odometry changes.
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
 - Autos run Pedro's Ivy scheduler, not SolversLib's, so subsystem `periodic()` is not called for them:
