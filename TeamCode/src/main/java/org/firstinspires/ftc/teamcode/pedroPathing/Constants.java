@@ -41,15 +41,16 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        // From the Foresight Tuner re-run committed 2026-12-09 (replaced the hand-picked 4.5/4.5 of 2026-11-30;
-        // earlier runs gave 4.4/3.7 and 5.2/4.4). xPodOffset = how far LEFT of center the X (forward) pod is,
-        // yPodOffset = how far FORWARD the Y pod is. If Odometry Check step 3 (turn in place) shows x/y
-        // drifting, these are the first suspect: try 4.5/4.5 again.
-        c.xPodOffset.set(5.615472267931841);
-        c.yPodOffset.set(4.823402645081047);
+        // Pinpoint Tuner 2026-12-14 gave 4.138 / +4.007 with yPodDirection FORWARD, but Odometry Check (push left ->
+        // y must go up) says the Y pod is REVERSED, and the Hold Test only returns to place with REVERSED. The tuner
+        // measures the offsets with the direction it detected, so a backwards Y pod flips the sign of yPodOffset:
+        // hence -4.007 here. Check with Odometry Check step 3 (turn in place); if it WARNs about drift, try +4.007.
+        // xPodOffset = how far LEFT of center the X (forward) pod is, yPodOffset = how far FORWARD the Y pod is.
+        c.xPodOffset.set(4.138213029996617);
+        c.yPodOffset.set(-4.007274597648561);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        // REVERSED since 2026-12-14 (found with the Pedro tests). The 2026-12-09 tuner run below used FORWARD, so its
-        // lateral numbers were measured with strafe read backwards: re-run the Foresight Tuner.
+        // REVERSED since 2026-12-14 (Odometry Check). The 2026-12-09 Foresight run below used FORWARD, so its lateral
+        // numbers were measured with strafe read backwards: re-run the Foresight Tuner.
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
