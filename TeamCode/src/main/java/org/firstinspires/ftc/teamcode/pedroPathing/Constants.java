@@ -48,7 +48,9 @@ public class Constants {
         c.xPodOffset.set(5.615472267931841);
         c.yPodOffset.set(4.823402645081047);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        // REVERSED since 2026-12-14 (found with the Pedro tests). The 2026-12-09 tuner run below used FORWARD, so its
+        // lateral numbers were measured with strafe read backwards: re-run the Foresight Tuner.
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
