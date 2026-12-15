@@ -25,7 +25,7 @@ public class PinpointTuner extends Procedure {
     public void run() throws InterruptedException {
         Inputs inputs = inputs("Setup", "Set Pinpoint HardwareMap Name and Odometry Pod Type");
         Inputs.Field<String> pinpointName = inputs.s("HardwareMap Name").withDefault("pinpoint");
-        Inputs.Field<PodType> podType = inputs.e("Odometry Pod Type", PodType.class).withDefault(PodType.FOUR_BAR);
+        Inputs.Field<PodType> podType = inputs.e("Odometry Pod Type", PodType.class).withDefault(PodType.SWING_ARM); // this robot has Swingarm pods
         awaitInputs(inputs);
 
         OptionalDouble customPodScalar = OptionalDouble.empty();

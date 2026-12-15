@@ -12,6 +12,9 @@
   Pinpoint pods from drive-motor problems; run it before the tuner after any odometry or drive wiring change.
   Its `step()` wrapper lists the values already measured when a later step fails (results otherwise
   appear only at the very end). Keep both if you re-copy the tuner from upstream.
+- The robot has goBILDA **Swingarm** pods (48 mm wheel). Until 2026-12-15 the code said 4-Bar, so distances read 2/3 of
+  real. The offsets and Foresight values in `Constants` are the old runs converted by 1.5, not a fresh tune; numbers
+  quoted in the next bullet are the original 4-Bar ones. `PinpointTuner` now defaults to Swingarm.
 - `Constants.foresightConfig` and the Pinpoint config are from the 2026-12-14 runs, the first with the Y pod
   REVERSED (confirmed by hand-push Pose Test: push left -> y up). The Pinpoint Tuner's strafe step guessed FORWARD
   (pushed the wrong way), which also flips the sign of `yPodOffset`, hence -4.007. Forward translational P and

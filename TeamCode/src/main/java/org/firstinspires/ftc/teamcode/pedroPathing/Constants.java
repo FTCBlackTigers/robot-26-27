@@ -40,14 +40,17 @@ public class Constants {
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
-        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        // Swingarm pods (48 mm wheel). Until 2026-12-15 this said 4_BAR (32 mm), so every distance read 2/3 of the real
+        // one and autos drove 1.5x too far. If distances are ever off by 1.5x again, check this line first.
+        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
+        // The offsets are the 2026-12-14 numbers below x1.5 (they were measured as 4_BAR). Check them with a tape measure.
         // Pinpoint Tuner 2026-12-14 gave 4.138 / +4.007 with yPodDirection FORWARD, but Odometry Check (push left ->
         // y must go up) says the Y pod is REVERSED, and the Hold Test only returns to place with REVERSED. The tuner
         // measures the offsets with the direction it detected, so a backwards Y pod flips the sign of yPodOffset:
-        // hence -4.007 here. Check with Odometry Check step 3 (turn in place); if it WARNs about drift, try +4.007.
+        // hence the minus here. The Y pod really is behind center (photo 2026-12-15), so minus is right.
         // xPodOffset = how far LEFT of center the X (forward) pod is, yPodOffset = how far FORWARD the Y pod is.
-        c.xPodOffset.set(4.138213029996617);
-        c.yPodOffset.set(-4.007274597648561);
+        c.xPodOffset.set(6.207319544994926);
+        c.yPodOffset.set(-6.010911896472841);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         // REVERSED since 2026-12-14 (Odometry Check). The 2026-12-09 Foresight run below used FORWARD, so its lateral
         // numbers were measured with strafe read backwards: re-run the Foresight Tuner.
@@ -56,6 +59,9 @@ public class Constants {
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
+    // CONVERTED 2026-12-15 from 4_BAR to SWINGARM inches (real = measured x1.5): velocities and decelerations x1.5;
+    // translational P, coast/brake kV and quadratic braking /1.5; linear braking (seconds) and heading unchanged.
+    // Good enough to drive, but re-run the Foresight Tuner. The numbers quoted below are the original 4_BAR ones.
     // Foresight Tuner run 2026-12-14, the first with the Y pod REVERSED (correct), EXCEPT the forward translational
     // P and coast/brake kV. That step reported forward P 613 / 227 and kV 2.54 / 2.16: kV = 1/K means it measured
     // ~0.4 in/s per unit power, i.e. the robot barely moved in that 1.2 s step (blocked, slipping or a hub dropout).
@@ -63,27 +69,27 @@ public class Constants {
     // Re-run the tuner for a clean set when convenient; if forward P comes out >50 again, that step failed again.
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.8256575734240287);   // 2026-12-09
-                Controller secondaryTranslationalForward = Controller.proportional(0.3050584114034955); // 2026-12-09
-                Controller primaryTranslationalLateral = Controller.proportional(0.7988966351948107);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.2951709597932385);
+                Controller primaryTranslationalForward = Controller.proportional(0.5504383822826858);   // 2026-12-09
+                Controller secondaryTranslationalForward = Controller.proportional(0.20337227426899698); // 2026-12-09
+                Controller primaryTranslationalLateral = Controller.proportional(0.5325977567965404);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.196780639862159);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.0409812201295313));  // 2026-12-09
-                c.brake.set(Controller.proportionalFeedforward(0.03483403711010161)); // 2026-12-09
+                c.coast.set(Controller.proportionalFeedforward(0.027320813419687534));  // 2026-12-09
+                c.brake.set(Controller.proportionalFeedforward(0.023222691406734403)); // 2026-12-09
 
                 c.headingFeedback.set(Controller.proportional(6.032477496638818));
                 c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05956291885909946, 0.004123962511797802));
 
                 c.linearBrakeCoefficients.set(Matrix.diag(0.2181484351960249, 0.18057880457989775));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(-0.001584586911974926, -0.002061681010738132));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(-0.0010563912746499506, -0.0013744540071587545));
 
-                c.maxAchievableForwardVelocity.set(39.01141987691388);
-                c.maxAchievableStrafeVelocity.set(40.89177710097295);
-                c.naturalForwardDeceleration.set(27.411446595072587);
-                c.naturalStrafeDeceleration.set(46.65146049315363);
+                c.maxAchievableForwardVelocity.set(58.517129815370815);
+                c.maxAchievableStrafeVelocity.set(61.33766565145943);
+                c.naturalForwardDeceleration.set(41.11716989260888);
+                c.naturalStrafeDeceleration.set(69.97719073973045);
             }
     );
     public static Follower createFollower(HardwareMap hardwareMap) {
