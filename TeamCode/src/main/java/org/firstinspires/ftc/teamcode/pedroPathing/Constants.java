@@ -59,20 +59,17 @@ public class Constants {
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
-    // CONVERTED 2026-12-15 from 4_BAR to SWINGARM inches (real = measured x1.5): velocities and decelerations x1.5;
-    // translational P, coast/brake kV and quadratic braking /1.5; linear braking (seconds) and heading unchanged.
-    // Good enough to drive, but re-run the Foresight Tuner. The numbers quoted below are the original 4_BAR ones.
-    // Foresight Tuner run 2026-12-14, the first with the Y pod REVERSED (correct), EXCEPT the forward translational
-    // P and coast/brake kV. That step reported forward P 613 / 227 and kV 2.54 / 2.16: kV = 1/K means it measured
-    // ~0.4 in/s per unit power, i.e. the robot barely moved in that 1.2 s step (blocked, slipping or a hub dropout).
-    // Those four keep the 2026-12-09 values below; the forward axis (X pod) was already correct then.
-    // Re-run the tuner for a clean set when convenient; if forward P comes out >50 again, that step failed again.
+    // Foresight Tuner run 2026-12-15 (second run, Swingarm pods, inputs 60 / 40 / 40), EXCEPT the four values marked
+    // 2026-12-09: forward translational P and coast/brake kV. That step gave P 4.81 / 1.78, which means a 3.2 s
+    // speed-up time (tau = P / kV / 10.2^2); the other runs gave 0.1-0.2 s, and the robot reached 71 in/s within 60 in.
+    // The 2026-12-09 values are that run converted from 4_BAR to Swingarm inches (/1.5).
+    // A forward P above ~1 means the step failed again: check tau the same way before using it.
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.5504383822826858);   // 2026-12-09
                 Controller secondaryTranslationalForward = Controller.proportional(0.20337227426899698); // 2026-12-09
-                Controller primaryTranslationalLateral = Controller.proportional(0.5325977567965404);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.196780639862159);
+                Controller primaryTranslationalLateral = Controller.proportional(0.5150791967931047);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.19030800004543394);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
@@ -80,16 +77,16 @@ public class Constants {
                 c.coast.set(Controller.proportionalFeedforward(0.027320813419687534));  // 2026-12-09
                 c.brake.set(Controller.proportionalFeedforward(0.023222691406734403)); // 2026-12-09
 
-                c.headingFeedback.set(Controller.proportional(6.032477496638818));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05956291885909946, 0.004123962511797802));
+                c.headingFeedback.set(Controller.proportional(5.8045254107829845));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05508342316105319, 0.004996604085141823));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.2181484351960249, 0.18057880457989775));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(-0.0010563912746499506, -0.0013744540071587545));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.12822008633036486, 0.04807117838591908));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(7.390613784226757E-4, 0.0020497246597357245));
 
-                c.maxAchievableForwardVelocity.set(58.517129815370815);
-                c.maxAchievableStrafeVelocity.set(61.33766565145943);
-                c.naturalForwardDeceleration.set(41.11716989260888);
-                c.naturalStrafeDeceleration.set(69.97719073973045);
+                c.maxAchievableForwardVelocity.set(70.95782406622786);
+                c.maxAchievableStrafeVelocity.set(62.81204243427235);
+                c.naturalForwardDeceleration.set(41.10661810266447);
+                c.naturalStrafeDeceleration.set(72.17693123054212);
             }
     );
     public static Follower createFollower(HardwareMap hardwareMap) {
