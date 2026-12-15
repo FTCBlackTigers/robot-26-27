@@ -15,10 +15,10 @@
 - The robot has goBILDA **Swingarm** pods (48 mm wheel). Until 2026-12-15 the code said 4-Bar, so distances read 2/3 of
   real. `PinpointTuner` now defaults to Swingarm. The Y pod is REVERSED (confirmed by hand push: left -> y up) and
   behind center, so `yPodOffset` is negative. The offsets are the 2026-12-14 run converted by 1.5.
-- `Constants.foresightConfig` is the 2026-12-15 tuner run (inputs 60 / 40 / 40), except forward translational P and
-  coast/brake kV, kept from 2026-12-09 (converted) because that step failed again (P 4.81). Forward P above ~1 means
-  the step failed: check tau = P / kV / 10.2^2, which should be 0.1-0.2 s. The forward pod missed ~4 in on one hand push
-  on 2026-12-15, so check for slipping (push out and back, x returns to 0) before tuning.
+- `Constants.foresightConfig` is the 2026-12-15 tuner run exactly as printed (Kobi's decision), not yet driven. Its forward
+  P (4.81) implies a 3.2 s speed-up time (P / kV / 10.2^2) where other runs gave 0.1-0.2 s; if the robot shakes or
+  overshoots forward/back, use the 2026-12-09 fallback values in the comment above it. The forward pod missed ~4 in on one
+  hand push on 2026-12-15, so check for slipping (push out and back, x returns to 0) before tuning.
   Re-run Odometry Check, then the tuner, after drive or odometry changes.
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.

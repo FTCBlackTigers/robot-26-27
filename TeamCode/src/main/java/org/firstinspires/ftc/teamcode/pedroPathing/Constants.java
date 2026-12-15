@@ -59,23 +59,22 @@ public class Constants {
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
-    // Foresight Tuner run 2026-12-15 (second run, Swingarm pods, inputs 60 / 40 / 40), EXCEPT the four values marked
-    // 2026-12-09: forward translational P and coast/brake kV. That step gave P 4.81 / 1.78, which means a 3.2 s
-    // speed-up time (tau = P / kV / 10.2^2); the other runs gave 0.1-0.2 s, and the robot reached 71 in/s within 60 in.
-    // The 2026-12-09 values are that run converted from 4_BAR to Swingarm inches (/1.5).
-    // A forward P above ~1 means the step failed again: check tau the same way before using it.
+    // Foresight Tuner run 2026-12-15 (second run, Swingarm pods), exactly as the tuner printed it.
+    // Not yet driven. If the robot shakes or overshoots forward/back, suspect the Forward Translational step: its P
+    // implies a 3.2 s speed-up time (P / kV / 10.2^2), other runs gave 0.1-0.2 s. Fallback from 2026-12-09 (converted):
+    // forward P 0.5504383822826858 / 0.20337227426899698, coast 0.027320813419687534, brake 0.023222691406734403.
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.5504383822826858);   // 2026-12-09
-                Controller secondaryTranslationalForward = Controller.proportional(0.20337227426899698); // 2026-12-09
+                Controller primaryTranslationalForward = Controller.proportional(4.812206306158908);
+                Controller secondaryTranslationalForward = Controller.proportional(1.7779816456050406);
                 Controller primaryTranslationalLateral = Controller.proportional(0.5150791967931047);
                 Controller secondaryTranslationalLateral = Controller.proportional(0.19030800004543394);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.027320813419687534));  // 2026-12-09
-                c.brake.set(Controller.proportionalFeedforward(0.023222691406734403)); // 2026-12-09
+                c.coast.set(Controller.proportionalFeedforward(0.014611270512211167));
+                c.brake.set(Controller.proportionalFeedforward(0.012419579935379491));
 
                 c.headingFeedback.set(Controller.proportional(5.8045254107829845));
                 c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05508342316105319, 0.004996604085141823));
