@@ -14,12 +14,14 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.AutoActions;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(name = "AutoPath 2", group = "Autonomous")
 public class AutoPath2 extends LinearOpMode {
 
     private Follower follower;
+    private AutoActions actions; // created in runOpMode: hardwareMap is null in field initializers
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -41,14 +43,23 @@ public class AutoPath2 extends LinearOpMode {
 
     // Autonomous routine
     public Command autoRoutine() {
+        // Delete a shootAtStop line for any stop where the shooter doesn't face the goal
         return sequential(
+                actions.spinUp(),
                 follow(follower, fff()),
+                actions.shootAtStop(follower),
                 follow(follower, path2()),
+                actions.shootAtStop(follower),
                 follow(follower, path3()),
+                actions.shootAtStop(follower),
                 follow(follower, path4()),
+                actions.shootAtStop(follower),
                 follow(follower, path5()),
+                actions.shootAtStop(follower),
                 follow(follower, path6()),
-                follow(follower, path7())
+                actions.shootAtStop(follower),
+                follow(follower, path7()),
+                actions.shootAtStop(follower)
         );
     }
 
@@ -56,6 +67,7 @@ public class AutoPath2 extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.createFollower(hardwareMap);
+        actions = new AutoActions(hardwareMap, telemetry);
         follower.setPose(start);
         follower.update();
 
@@ -65,6 +77,7 @@ public class AutoPath2 extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
+            actions.periodic();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -77,6 +90,7 @@ public class AutoPath2 extends LinearOpMode {
 
             telemetry.update();
         }
+        actions.stopAll();
     }
 
     public Path fff() {
