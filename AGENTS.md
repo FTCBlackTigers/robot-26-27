@@ -23,6 +23,9 @@
   `Shooter`'s speed control lives in `periodic()`. Autos use `opmodes/autonomous/AutoActions` (create
   hardware in `runOpMode`, call `actions.periodic()` every loop). SolversLib hold-commands never finish,
   so don't put them in an Ivy `sequential`.
+- Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.
+- Pedro visualizer exports don't compile as-is: fix the package line, import `pedroPathing.Constants`, and change
+  `Constants.create` to `Constants.createFollower`. Points are the robot's center, so keep them off the walls.
 - Keep Pedro revhub/path following enabled. Hardware initialization occurs at OpMode INIT.
 - Build success is not proof of hub startup; report physical startup verification separately.
 - Intake smoke test requires only `INTAKE`: gamepad1 RB/LB hold runs intake/outtake,

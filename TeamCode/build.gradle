@@ -53,8 +53,8 @@ dependencies {
     implementation "org.solverslib:pedroPathing:0.3.6" // pedroPathing
     implementation "org.solverslib:photon:0.3.6" // photon is optional (see docs for more info)
 
-    // Pedro Pathing
-    implementation 'com.pedropathing:revhub:3.0.0'
+    // Pedro Pathing. Keep >= 3.0.1: 3.0.0 runs line(...).linear(a, b) headings backwards (starts at b, ends at a)
+    implementation 'com.pedropathing:revhub:3.0.2'
 
     // Pedro AutoTune: web UI at http://192.168.43.1:10158 (sources in teamcode/pedroPathing/).
     // It needs Sloth (dev.frozenmilk.sinister) at runtime to find @Tuner methods and start its server,
