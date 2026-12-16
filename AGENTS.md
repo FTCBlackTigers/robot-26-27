@@ -29,7 +29,8 @@
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
   (dpad tunes it). The table is empty until measured on the field (steps in `shootingCalc`), and A uses the manual
   RPM until it has 2 rows. Pinpoint distance isn't used: TeleOp starts at (0,0), so it doesn't know where the goal is.
-  Autos still shoot at `Shooter.TARGET_RPM`.
+  Autos use the same table through `AutoActions` (`shootAtStop(follower)`), or a fixed speed with
+  `shootAtStop(follower, rpm)` where the camera can't see the tag. Steps for adding it to an export are in its javadoc.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.
 - Pedro visualizer exports don't compile as-is: fix the package line, import `pedroPathing.Constants`, and change
   `Constants.create` to `Constants.createFollower`. Points are the robot's center, so keep them off the walls.

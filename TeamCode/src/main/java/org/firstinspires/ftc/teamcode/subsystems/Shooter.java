@@ -112,6 +112,11 @@ public class Shooter extends SubsystemBase {
         return running && Math.abs(getRpm() - targetRpm) < toleranceRpm;
     }
 
+    /** True when the motor got real power but the encoder read ~0, so {@link #atSpeed} can't be trusted. */
+    public boolean isEncoderBroken() {
+        return encoderBroken;
+    }
+
     @Override
     public void periodic() {
         double rpm = getRpm();
