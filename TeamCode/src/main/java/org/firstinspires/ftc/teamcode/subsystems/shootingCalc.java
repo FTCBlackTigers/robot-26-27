@@ -16,7 +16,7 @@ public class shootingCalc {
     /** {distance in inches, RPM}, closest first. Needs at least 2 rows to be used. */
     public static final ShootParams[] TABLE = {
             // new ShootParams(distance, rpm),
-            new ShootParams(57, 2600), // 2026-12-16, red goal, back of the field
+            // Back of the field is ~57-59 in. Rows measured before Shooter.KI (2026-12-16) don't count: the real speed was lower.
     };
 
     public double getRPM(double distance) {

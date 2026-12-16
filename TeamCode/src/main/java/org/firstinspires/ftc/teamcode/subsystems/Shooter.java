@@ -19,7 +19,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * <ul>
  *     <li>Feedforward: power for the target RPM from the motor's no-load speed, adjusted for the
  *     battery voltage. This alone already gives a steady speed, even with no encoder.</li>
- *     <li>A small correction from the encoder on top, ignoring its sign.</li>
+ *     <li>A small correction from the encoder on top, ignoring its sign: KP reacts at once, KI removes what's left.</li>
  *     <li>If the motor gets real power but the encoder still reads ~0, the correction is switched off
  *     and telemetry says ENCODER NOT READING (check the cable and that it's in the SHOOTER port).</li>
  * </ul>
@@ -40,6 +40,12 @@ public class Shooter extends SubsystemBase {
     // Power per RPM of error, on top of the feedforward. Raise if it settles below the target, lower if
     // the speed wobbles up and down.
     public static double KP = 0.0004;
+    // Slowly adds power while it stays below the target (and removes it above), so it ends up exactly on it.
+    // Without this it sat at 2229 with a 2400 target (2026-12-16). Lower if the speed swings slowly up and down.
+    public static double KI = 0.0005;             // power per RPM of error per second
+    private static final double MAX_TRIM = 0.2;   // most power KI may add or remove
+    private static final double TRIM_ZONE_RPM = 500; // only near the target, so it doesn't build up while spinning up
+
     // Extra power multiplier on the feedforward (load + friction). Raise if it settles below the
     // target even with the encoder broken.
     public static double KF_SCALE = 1.05;
@@ -50,11 +56,13 @@ public class Shooter extends SubsystemBase {
     private final DcMotorEx flywheel;
     private final VoltageSensor battery;
     private final ElapsedTime noEncoderTimer = new ElapsedTime();
+    private final ElapsedTime loopTimer = new ElapsedTime();
 
     private boolean running = false;
     private boolean encoderBroken = false;
     private double targetRpm = TARGET_RPM;
     private double power = 0;
+    private double trim = 0; // what KI has added so far
     private String speedSource = "manual";
 
     public Shooter(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -79,7 +87,10 @@ public class Shooter extends SubsystemBase {
 
     /** Spin at a given speed, e.g. from the camera. {@code source} is shown on telemetry. */
     public void setTargetRpm(double rpm, String source) {
-        if (!running) noEncoderTimer.reset();
+        if (!running) {
+            noEncoderTimer.reset();
+            trim = 0;
+        }
         running = true;
         targetRpm = clamp(rpm, 0, MAX_RPM);
         speedSource = source;
@@ -120,6 +131,8 @@ public class Shooter extends SubsystemBase {
     @Override
     public void periodic() {
         double rpm = getRpm();
+        double dt = Math.min(loopTimer.seconds(), 0.1); // a slow loop must not make one big step
+        loopTimer.reset();
 
         if (running) {
             double voltage = battery.getVoltage();
@@ -133,7 +146,9 @@ public class Shooter extends SubsystemBase {
                 noEncoderTimer.reset();
             }
 
-            double correction = encoderBroken ? 0 : KP * (targetRpm - rpm);
+            double error = targetRpm - rpm;
+            if (Math.abs(error) < TRIM_ZONE_RPM) trim = clamp(trim + KI * error * dt, -MAX_TRIM, MAX_TRIM);
+            double correction = encoderBroken ? 0 : KP * error + trim;
             power = clamp(feedforward + correction, 0, 1);
             flywheel.setPower(power);
         }
