@@ -182,10 +182,13 @@ public class Limelight extends SubsystemBase {
         }
     }
 
-    /** Call every loop during INIT: X = blue, B = red. Shows the choice on telemetry. */
+    /** Call every loop: X = blue, B = red. Shows the choice on telemetry. */
     public static void chooseAlliance(Gamepad gamepad, Telemetry telemetry) {
-        if (gamepad.x) redAlliance = false;
-        if (gamepad.b) redAlliance = true;
+        // START + B is how a controller becomes gamepad2, so it must not pick red
+        if (!gamepad.start) {
+            if (gamepad.x) redAlliance = false;
+            if (gamepad.b) redAlliance = true;
+        }
         telemetry.addData("ALLIANCE (gamepad1 X = blue, B = red)", redAlliance ? "RED" : "BLUE");
     }
 

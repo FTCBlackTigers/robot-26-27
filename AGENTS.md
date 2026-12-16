@@ -32,7 +32,7 @@
   Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
   `new ShooterCommand(robot.shooter, () -> rpm)`.
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` picks the alliance (gamepad1 X/B
-  during INIT, kept from auto to TeleOp) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
+  during INIT, in TeleOp also while driving; kept from auto to TeleOp) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.
 - Pedro visualizer exports don't compile as-is: fix the package line, import `pedroPathing.Constants`, and change
   `Constants.create` to `Constants.createFollower`. Points are the robot's center, so keep them off the walls.

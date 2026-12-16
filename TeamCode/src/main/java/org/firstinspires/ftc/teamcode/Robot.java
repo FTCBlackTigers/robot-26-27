@@ -62,7 +62,7 @@ public class Robot {
     }
 
     /**
-     * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = intake, LB hold = outtake
+     * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, X / B = blue / red goal, RB hold = intake, LB hold = outtake
      *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),

@@ -27,6 +27,8 @@ public class MainTeleOp extends CommandOpMode {
 
     @Override
     public void run() {
+        // Also while driving, in case it was forgotten during INIT
+        Limelight.chooseAlliance(gamepad1, telemetry);
         // Runs the command scheduler, which calls every subsystem's periodic() (that's where
         // telemetry lines are added and the Pedro follower is updated)
         super.run();
