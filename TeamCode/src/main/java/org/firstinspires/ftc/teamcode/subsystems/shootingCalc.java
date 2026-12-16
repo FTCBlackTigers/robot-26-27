@@ -16,11 +16,26 @@ public class shootingCalc {
     /** {distance in inches, RPM}, closest first. Needs at least 2 rows to be used. */
     public static final ShootParams[] TABLE = {
             // new ShootParams(distance, rpm),
-            // Back of the field is ~57-59 in. Rows measured before Shooter.KI (2026-12-16) don't count: the real speed was lower.
+            // 2026-12-16, red goal, near basket up. From 44 in nothing went in at any speed: too steep for the fixed angle.
+            new ShootParams(53, 2100),
+            new ShootParams(59, 2300), // back of the field
     };
+
+    private static final double RANGE_MARGIN_IN = 2;
 
     public double getRPM(double distance) {
         return getRPM(distance, TABLE);
+    }
+
+    /** True at a distance we measured shots for, so it's worth shooting from here. */
+    public boolean inRange(double distance) {
+        return inRange(distance, TABLE);
+    }
+
+    static boolean inRange(double distance, ShootParams[] table) {
+        return table.length >= 2
+                && distance >= table[0].getDistance() - RANGE_MARGIN_IN
+                && distance <= table[table.length - 1].getDistance() + RANGE_MARGIN_IN;
     }
 
     /** Pure math, so it can be unit tested. Past either end it keeps that end's RPM instead of guessing. */

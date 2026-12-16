@@ -27,8 +27,10 @@
   `Shooter`'s speed control lives there. So copy only an export's poses and paths (steps in `AutonomousBase`).
   Hold-commands never finish: end them with `withTimeout` or `deadlineWith`. `AutoPath2` is the example.
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
-  (dpad tunes it). The table is empty until measured on the field (steps in `shootingCalc`; measure again after changing `Shooter` gains), and A uses the manual
-  RPM until it has 2 rows. Pinpoint distance isn't used: TeleOp starts at (0,0), so it doesn't know where the goal is.
+  (dpad tunes it). The table has 2 rows (2026-12-16; add more, steps in `shootingCalc`; measure
+  again after changing `Shooter` gains). From 44 in nothing went in at any speed (fixed angle); 45-52 in is untested. Rumble: gamepad1 two blips =
+  aimed and inside the table's distances, gamepad2 buzz = flywheel at speed.
+  Pinpoint distance isn't used: TeleOp starts at (0,0), so it doesn't know where the goal is.
   Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
   `new ShooterCommand(robot.shooter, () -> rpm)`.
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` picks the alliance (gamepad1 X/B

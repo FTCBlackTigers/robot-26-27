@@ -24,6 +24,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Funnel;
 import org.firstinspires.ftc.teamcode.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.subsystems.shootingCalc;
+import org.firstinspires.ftc.teamcode.util.Debounced;
 
 /**
  * The whole robot: creates every subsystem once and holds the TeleOp button bindings.
@@ -32,6 +33,10 @@ import org.firstinspires.ftc.teamcode.subsystems.shootingCalc;
 public class Robot {
     /** How far a trigger must be pressed (0-1) to count. */
     private static final double TRIGGER_THRESHOLD = 0.3;
+
+    /** Pointing this close to the goal counts as aimed, for the rumble. */
+    private static final double SPOT_AIM_DEG = 5;
+    private static final double READY_TOLERANCE_RPM = 100;
 
     public final Drivetrain drivetrain;
     public final Intake intake;
@@ -61,12 +66,20 @@ public class Robot {
         return new ShooterCommand(shooter, () -> shootingCalc.getRPM(limelight.getDistanceFromTarget()));
     }
 
+    /** Our goal is in view, the robot points at it, and shots work from this distance. */
+    public boolean atShootingSpot() {
+        return limelight.hasGoal()
+                && Math.abs(limelight.getAimTx()) < SPOT_AIM_DEG
+                && shootingCalc.inRange(limelight.getDistanceFromTarget());
+    }
+
     /**
      * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, X / B = blue / red goal, RB hold = intake, LB hold = outtake
      *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
      *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower open/close.
+     * Rumble: gamepad1 two blips = good spot to shoot from, gamepad2 one buzz = flywheel at speed, feed now.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -106,5 +119,12 @@ public class Robot {
                 .whenHeld(new Funnel_Out(funnel));
         operator.getGamepadButton(GamepadKeys.Button.Y)
                 .whenPressed(new InstantCommand(flower::toggle, flower));
+
+        // Rumble
+        new Trigger(new Debounced(this::atShootingSpot, 300))
+                .whenActive(new InstantCommand(() -> gamepad1.rumbleBlips(2)));
+        // Buzzes again after a ball slowed the flywheel down and it has recovered
+        new Trigger(new Debounced(() -> shooter.atSpeed(READY_TOLERANCE_RPM), 150))
+                .whenActive(new InstantCommand(() -> gamepad2.rumble(250)));
     }
 }

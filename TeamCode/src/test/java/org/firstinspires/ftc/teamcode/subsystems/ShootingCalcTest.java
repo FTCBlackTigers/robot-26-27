@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -36,6 +37,16 @@ public class ShootingCalcTest {
         assertTrue(Double.isNaN(shootingCalc.getRPM(Double.NaN, TABLE)));
         assertTrue(Double.isNaN(shootingCalc.getRPM(30, new ShootParams[0])));
         assertTrue(Double.isNaN(shootingCalc.getRPM(30, new ShootParams[]{new ShootParams(30, 2500)})));
+    }
+
+    @Test
+    public void inRangeOnlyNearMeasuredDistances() {
+        assertTrue(shootingCalc.inRange(20, TABLE));
+        assertTrue(shootingCalc.inRange(81, TABLE));
+        assertFalse(shootingCalc.inRange(17, TABLE));
+        assertFalse(shootingCalc.inRange(83, TABLE));
+        assertFalse(shootingCalc.inRange(-1, TABLE));
+        assertFalse(shootingCalc.inRange(30, new ShootParams[0]));
     }
 
     /** Catches a typo when filling in the real table: rows must go from closest to farthest. */
