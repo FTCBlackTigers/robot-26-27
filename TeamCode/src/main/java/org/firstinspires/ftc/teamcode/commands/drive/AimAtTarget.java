@@ -10,8 +10,8 @@ import java.util.function.DoubleConsumer;
 
 /**
  * Turns toward the Limelight target until it's centered, and keeps it centered while the button is
- * held. With no target in view it stops and waits. Aims at the middle of all visible AprilTags
- * ({@link Limelight#getAimTx()}), so a pair of tags on a hive face counts as one target.
+ * held. With no target in view it stops and waits. Aims at the middle of our alliance's
+ * hive face ({@link Limelight#getAimTx()}), so its four tags count as one target.
  * <p>
  * Right now the whole robot turns. Later a turret can use the exact same aiming math: give it the
  * turret instead of the drivetrain, e.g. {@code new AimAtTarget(limelight, turret::setPower, turret)}.
@@ -48,7 +48,7 @@ public class AimAtTarget extends CommandBase {
 
     @Override
     public void execute() {
-        turn.accept(turnPowerFor(limelight.getAimTx(), limelight.hasTarget()));
+        turn.accept(turnPowerFor(limelight.getAimTx(), limelight.hasGoal()));
     }
 
     /**
@@ -69,7 +69,7 @@ public class AimAtTarget extends CommandBase {
 
     /** True when the target is in view and centered within {@link #TOLERANCE_DEG}. */
     public boolean isAimed() {
-        return limelight.hasTarget() && Math.abs(limelight.getAimTx()) < TOLERANCE_DEG;
+        return limelight.hasGoal() && Math.abs(limelight.getAimTx()) < TOLERANCE_DEG;
     }
 
     // Never finishes by itself, so holding the button keeps the target centered.

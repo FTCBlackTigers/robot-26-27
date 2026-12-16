@@ -35,6 +35,7 @@ public class LimelightTest extends LinearOpMode {
 
         while (opModeInInit()) {
             limelight.periodic();
+            Limelight.chooseAlliance(gamepad1, telemetry);
             telemetry.addLine(limelight.isConnected()
                     ? "Press START"
                     : "Not found: add it to the robot configuration as \"" + Limelight.DEVICE_NAME + "\"");
@@ -44,6 +45,7 @@ public class LimelightTest extends LinearOpMode {
         while (opModeIsActive()) {
             // Not a command OpMode, so periodic() is called by hand (it also adds a summary line)
             limelight.periodic();
+            Limelight.chooseAlliance(gamepad1, telemetry);
 
             if (gamepad1.dpad_up && !lastUp && pipeline < 9) limelight.switchPipeline(++pipeline);
             if (gamepad1.dpad_down && !lastDown && pipeline > 0) limelight.switchPipeline(--pipeline);
@@ -53,7 +55,7 @@ public class LimelightTest extends LinearOpMode {
             telemetry.addData("Pipeline (requested / running)", "%d / %d", pipeline, limelight.getPipelineIndex());
             telemetry.addData("Result age", "%d ms (over %d = ignored)", limelight.getResultAgeMs(), Limelight.MAX_RESULT_AGE_MS);
             telemetry.addData("tx / ty / ta", "%.2f / %.2f / %.2f", limelight.getTx(), limelight.getTy(), limelight.getTa());
-            telemetry.addData("Aim tx (middle of all tags)", "%.2f", limelight.getAimTx());
+            telemetry.addData("Aim tx (middle of the goal)", "%.2f", limelight.getAimTx());
 
             for (LLResultTypes.FiducialResult tag : limelight.getAprilTags()) {
                 telemetry.addData("AprilTag " + tag.getFiducialId(), "x %.1f°, y %.1f°",

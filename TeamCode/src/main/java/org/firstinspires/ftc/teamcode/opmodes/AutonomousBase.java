@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
+import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
  * Base for autos that use the robot's SolversLib commands (the same ones as TeleOp). AutoPath2 is a full example.
@@ -80,6 +81,13 @@ public abstract class AutonomousBase extends CommandOpMode {
         follower = robot.drivetrain.getFollower();
         robot.drivetrain.setPose(startPose());
         schedule(routine());
+    }
+
+    /** Runs during INIT. Only picks the goal: the paths stay the same. */
+    @Override
+    public void initialize_loop() {
+        Limelight.chooseAlliance(gamepad1, telemetry);
+        telemetry.update();
     }
 
     @Override

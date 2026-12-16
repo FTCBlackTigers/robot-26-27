@@ -4,6 +4,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
@@ -13,6 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -45,9 +47,18 @@ public class Limelight extends SubsystemBase {
      */
     public static double FIELD_ROTATION_DEG = 90;
 
+    // BioBuzz tags (SDK AprilTagGameDatabase): red scoring 30-33, red audience 34-37, blue audience 38-41, blue scoring 42-45
+    private static final int FIRST_RED_TAG = 30;
+    private static final int FIRST_BLUE_TAG = 38;
+    private static final int TAGS_PER_FACE = 4;
+
+    /** Whose goal to shoot at. Static, so the choice made in auto is still there in TeleOp. */
+    public static boolean redAlliance = false;
+
     private final Limelight3A limelight; // null when not configured
     private final Telemetry telemetry;
     private LLResult latest;
+    private List<LLResultTypes.FiducialResult> goalTags = new ArrayList<>(); // also once per loop
     private boolean hasTarget; // decided once per loop in periodic(), so every getter agrees
 
     public Limelight(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -96,21 +107,77 @@ public class Limelight extends SubsystemBase {
         return hasTarget() ? latest.getFiducialResults() : Collections.<LLResultTypes.FiducialResult>emptyList();
     }
 
+    /** The tags of the hive face we're shooting at (our alliance's, see {@link #chooseFace}). Empty when none is in view. */
+    public List<LLResultTypes.FiducialResult> getGoalTags() {
+        return goalTags;
+    }
+
+    /** True when our alliance's goal is in view. */
+    public boolean hasGoal() {
+        return !goalTags.isEmpty();
+    }
+
     /**
-     * Horizontal angle in degrees to the middle of all visible AprilTags (0 when there is no target).
-     * The hive faces have two tags side by side, so this aims between them instead of at whichever
-     * one looks bigger. Which tags count is set by the pipeline's ID Filters in the Limelight web UI.
-     * Falls back to {@link #getTx()} for non-AprilTag pipelines.
+     * Horizontal angle in degrees to the middle of the goal's visible tags (0 when there is none).
+     * A hive face has four tags side by side, so this aims between them instead of at whichever looks bigger.
      */
     public double getAimTx() {
-        List<LLResultTypes.FiducialResult> tags = getAprilTags();
-        if (tags.isEmpty()) return getTx();
+        if (goalTags.isEmpty()) return 0;
 
         double sum = 0;
-        for (LLResultTypes.FiducialResult tag : tags) {
+        for (LLResultTypes.FiducialResult tag : goalTags) {
             sum += tag.getTargetXDegrees();
         }
-        return sum / tags.size();
+        return sum / goalTags.size();
+    }
+
+    /**
+     * Which hive face to shoot at: of our alliance's two faces, the one closest to the middle of the picture, because
+     * the shooter points where the robot points. Both can be in view, and averaging them would give a point between.
+     * @return the face's first tag ID (30, 34, 38 or 42), or -1 when none of ours is in view
+     */
+    static int chooseFace(int[] ids, double[] tx, boolean red) {
+        int best = -1;
+        double bestOffset = Double.POSITIVE_INFINITY;
+        int first = red ? FIRST_RED_TAG : FIRST_BLUE_TAG;
+        for (int face = first; face < first + 2 * TAGS_PER_FACE; face += TAGS_PER_FACE) {
+            double sum = 0;
+            int count = 0;
+            for (int i = 0; i < ids.length; i++) {
+                if (ids[i] >= face && ids[i] < face + TAGS_PER_FACE) {
+                    sum += tx[i];
+                    count++;
+                }
+            }
+            if (count > 0 && Math.abs(sum / count) < bestOffset) {
+                best = face;
+                bestOffset = Math.abs(sum / count);
+            }
+        }
+        return best;
+    }
+
+    private void updateGoalTags() {
+        List<LLResultTypes.FiducialResult> tags = getAprilTags();
+        int[] ids = new int[tags.size()];
+        double[] tx = new double[tags.size()];
+        for (int i = 0; i < ids.length; i++) {
+            ids[i] = tags.get(i).getFiducialId();
+            tx[i] = tags.get(i).getTargetXDegrees();
+        }
+        int face = chooseFace(ids, tx, redAlliance);
+
+        goalTags = new ArrayList<>();
+        for (LLResultTypes.FiducialResult tag : tags) {
+            if (face != -1 && tag.getFiducialId() >= face && tag.getFiducialId() < face + TAGS_PER_FACE) goalTags.add(tag);
+        }
+    }
+
+    /** Call every loop during INIT: X = blue, B = red. Shows the choice on telemetry. */
+    public static void chooseAlliance(Gamepad gamepad, Telemetry telemetry) {
+        if (gamepad.x) redAlliance = false;
+        if (gamepad.b) redAlliance = true;
+        telemetry.addData("ALLIANCE (gamepad1 X = blue, B = red)", redAlliance ? "RED" : "BLUE");
     }
 
     /** ID of the first AprilTag seen, or -1 when none. */
@@ -120,15 +187,15 @@ public class Limelight extends SubsystemBase {
     }
 
     /**
-     * Straight-line distance from the camera to the goal in inches: the average of all visible tags,
+     * Straight-line distance from the camera to the goal in inches: the average of its visible tags,
      * like {@link #getAimTx()}. -1 when there is none.
      * Needs "Full 3D" on and the right tag size in the pipeline (Limelight web UI); without them the
-     * tags have no 3D position (all zeros) and are skipped. Limit the pipeline's ID Filters to the goal's tags.
+     * tags have no 3D position (all zeros) and are skipped.
      */
     public double getDistanceFromTarget() {
         double sum = 0;
         int count = 0;
-        for (LLResultTypes.FiducialResult tag : getAprilTags()) {
+        for (LLResultTypes.FiducialResult tag : goalTags) {
             Pose3D pose = tag.getTargetPoseCameraSpace();
             if (pose == null) continue;
             Position p = pose.getPosition().toUnit(DistanceUnit.INCH);
@@ -192,6 +259,7 @@ public class Limelight extends SubsystemBase {
         if (limelight != null)
             latest = limelight.getLatestResult();
         hasTarget = latest != null && latest.isValid() && latest.getStaleness() <= MAX_RESULT_AGE_MS;
+        updateGoalTags();
 
         if (!isConnected()) {
             telemetry.addData("Limelight", "not connected");
@@ -199,10 +267,12 @@ public class Limelight extends SubsystemBase {
             telemetry.addData("Limelight", "no target");
         } else {
             telemetry.addData("Limelight", "tx %.1f°  ty %.1f°  tag %d", getTx(), getTy(), getAprilTagId());
+            telemetry.addData("Goal", "%s  %s", redAlliance ? "RED" : "BLUE",
+                    hasGoal() ? "tags " + goalTags.get(0).getFiducialId() + " (" + goalTags.size() + " seen)" : "not in view");
             double distance = getDistanceFromTarget();
             telemetry.addData("Goal distance", distance > 0
                     ? String.format("%.1f in", distance)
-                    : "none (AprilTag pipeline with Full 3D on?)");
+                    : hasGoal() ? "none (turn on Full 3D in the pipeline)" : "none");
         }
     }
 }

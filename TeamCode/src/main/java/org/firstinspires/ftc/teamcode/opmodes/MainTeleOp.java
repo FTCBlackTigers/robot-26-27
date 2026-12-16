@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
  * Main driver-controlled OpMode. Everything (subsystems, controls) lives in {@link Robot};
@@ -15,6 +16,13 @@ public class MainTeleOp extends CommandOpMode {
     public void initialize() {
         Robot robot = new Robot(hardwareMap, telemetry);
         robot.configureTeleOp(gamepad1, gamepad2);
+    }
+
+    /** Runs during INIT. */
+    @Override
+    public void initialize_loop() {
+        Limelight.chooseAlliance(gamepad1, telemetry);
+        telemetry.update();
     }
 
     @Override
