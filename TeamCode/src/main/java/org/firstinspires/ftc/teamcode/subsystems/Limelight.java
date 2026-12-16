@@ -119,20 +119,26 @@ public class Limelight extends SubsystemBase {
         return tags.isEmpty() ? -1 : tags.get(0).getFiducialId();
     }
 
-    public double getDistanceFromTarget(){
-        if (!hasTarget()){
-            return -1;
+    /**
+     * Straight-line distance from the camera to the goal in inches: the average of all visible tags,
+     * like {@link #getAimTx()}. -1 when there is none.
+     * Needs "Full 3D" on and the right tag size in the pipeline (Limelight web UI); without them the
+     * tags have no 3D position (all zeros) and are skipped. Limit the pipeline's ID Filters to the goal's tags.
+     */
+    public double getDistanceFromTarget() {
+        double sum = 0;
+        int count = 0;
+        for (LLResultTypes.FiducialResult tag : getAprilTags()) {
+            Pose3D pose = tag.getTargetPoseCameraSpace();
+            if (pose == null) continue;
+            Position p = pose.getPosition().toUnit(DistanceUnit.INCH);
+            double distance = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+            if (distance > 0) {
+                sum += distance;
+                count++;
+            }
         }
-        List<LLResultTypes.FiducialResult> tags = latest.getFiducialResults();
-        if (tags.isEmpty()){
-            return -1;
-        }
-        Pose3D TargetPose = tags.get(0).getTargetPoseCameraSpace();
-        double x = TargetPose.getPosition().x;
-        double y = TargetPose.getPosition().y;
-        double z = TargetPose.getPosition().z;
-        return Math.sqrt(x*x+y*y+z*z);
-
+        return count > 0 ? sum / count : -1;
     }
 
     /**
@@ -193,7 +199,10 @@ public class Limelight extends SubsystemBase {
             telemetry.addData("Limelight", "no target");
         } else {
             telemetry.addData("Limelight", "tx %.1f°  ty %.1f°  tag %d", getTx(), getTy(), getAprilTagId());
-            telemetry.addData("distance", getDistanceFromTarget());
+            double distance = getDistanceFromTarget();
+            telemetry.addData("Goal distance", distance > 0
+                    ? String.format("%.1f in", distance)
+                    : "none (AprilTag pipeline with Full 3D on?)");
         }
     }
 }

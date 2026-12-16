@@ -7,13 +7,15 @@ import java.util.function.DoubleSupplier;
 
 /**
  * Runs the shooter while the button is held (bind with whenHeld) and stops it on release.
- * The RPM is read when the button is pressed (not when the binding is created). If it is not a
- * usable number (no tag seen, distance table not calibrated yet) it falls back to the manual speed.
+ * The RPM is read every loop, so it follows the distance while the robot moves. When it stops being a
+ * usable number (tag out of view) the last good one is kept; before the first good one it uses the
+ * manual speed (also while shootingCalc's table is empty).
  * Never finishes on its own, so don't put it in an Ivy sequential (autos use AutoActions.shoot()).
  */
 public class ShooterCommand extends CommandBase {
     private final Shooter shooter;
     private final DoubleSupplier shootingRpm;
+    private double lastRpm;
 
     public ShooterCommand(Shooter shooter, DoubleSupplier shootingRpm)
     {
@@ -25,11 +27,19 @@ public class ShooterCommand extends CommandBase {
 
     @Override
     public void initialize() {
+        lastRpm = Double.NaN; // a speed from an earlier press may be for another spot
+    }
+
+    @Override
+    public void execute() {
         double rpm = shootingRpm.getAsDouble();
-        if (Double.isFinite(rpm) && rpm > 0) {
-            shooter.setShootingRPM(rpm);
-        } else {
+        boolean usable = Double.isFinite(rpm) && rpm > 0;
+        if (usable) lastRpm = rpm;
+
+        if (Double.isNaN(lastRpm)) {
             shooter.spinUp();
+        } else {
+            shooter.setTargetRpm(lastRpm, usable ? "distance" : "distance (no tag, last speed)");
         }
     }
 

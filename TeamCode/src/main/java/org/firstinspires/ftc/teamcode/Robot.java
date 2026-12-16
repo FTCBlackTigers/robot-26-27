@@ -15,7 +15,6 @@ import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeOut;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_Out;
-import org.firstinspires.ftc.teamcode.commands.shooter.CameraShooterCommand;
 import org.firstinspires.ftc.teamcode.commands.shooter.ManualShootingCommand;
 import org.firstinspires.ftc.teamcode.commands.shooter.ShooterCommand;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
@@ -60,8 +59,8 @@ public class Robot {
     /**
      * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = intake, LB hold = outtake
      *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
-     * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (manual speed), B hold = shooter (speed from camera),
-     *                      dpad up/down = shooter RPM +/-100 (shown on telemetry),
+     * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
+     *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
      *                      dpad right hold = funnel in, dpad left hold = funnel out, Y press = flower open/close.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
