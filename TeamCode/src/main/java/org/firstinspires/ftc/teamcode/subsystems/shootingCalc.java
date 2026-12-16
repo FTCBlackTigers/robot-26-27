@@ -17,7 +17,7 @@ public class shootingCalc {
     public static final ShootParams[] TABLE = {
             // new ShootParams(distance, rpm),
             // 2026-12-16, red goal, near basket up. From 44 in nothing went in at any speed: too steep for the fixed angle.
-            new ShootParams(53, 2100),
+            new ShootParams(53, 2200), // tried 2100 first, then raised it and stayed here
             new ShootParams(59, 2300), // back of the field
     };
 
