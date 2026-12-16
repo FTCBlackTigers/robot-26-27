@@ -13,9 +13,10 @@ package org.firstinspires.ftc.teamcode.subsystems;
  * With fewer than 2 rows, or no distance, it returns NaN and ShooterCommand uses the manual speed.
  */
 public class shootingCalc {
-    /** {distance in inches, RPM}, closest first. Empty = not measured yet. */
+    /** {distance in inches, RPM}, closest first. Needs at least 2 rows to be used. */
     public static final ShootParams[] TABLE = {
             // new ShootParams(distance, rpm),
+            new ShootParams(57, 2600), // 2026-12-16, red goal, back of the field
     };
 
     public double getRPM(double distance) {

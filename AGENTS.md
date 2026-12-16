@@ -27,7 +27,7 @@
   `Shooter`'s speed control lives there. So copy only an export's poses and paths (steps in `AutonomousBase`).
   Hold-commands never finish: end them with `withTimeout` or `deadlineWith`. `AutoPath2` is the example.
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
-  (dpad tunes it). The table is empty until measured on the field (steps in `shootingCalc`), and A uses the manual
+  (dpad tunes it). The table is being measured on the field (1 row on 2026-12-16) (steps in `shootingCalc`), and A uses the manual
   RPM until it has 2 rows. Pinpoint distance isn't used: TeleOp starts at (0,0), so it doesn't know where the goal is.
   Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
   `new ShooterCommand(robot.shooter, () -> rpm)`.

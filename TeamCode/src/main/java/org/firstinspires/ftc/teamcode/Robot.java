@@ -66,7 +66,7 @@ public class Robot {
      *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
-     *                      dpad right hold = funnel in, dpad left hold = funnel out, Y press = flower open/close.
+     *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower open/close.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -100,9 +100,9 @@ public class Robot {
                 .whenPressed(new InstantCommand(() -> shooter.adjustRpm(Shooter.RPM_STEP)));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
                 .whenPressed(new InstantCommand(() -> shooter.adjustRpm(-Shooter.RPM_STEP)));
-        operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
-                .whenHeld(new Funnel_In(funnel));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+                .whenHeld(new Funnel_In(funnel));
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                 .whenHeld(new Funnel_Out(funnel));
         operator.getGamepadButton(GamepadKeys.Button.Y)
                 .whenPressed(new InstantCommand(flower::toggle, flower));

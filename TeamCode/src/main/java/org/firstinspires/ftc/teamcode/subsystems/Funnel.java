@@ -28,12 +28,14 @@ public class Funnel extends SubsystemBase {
         funnel.setPower(0);
     }
 
+    /** Toward the shooter. Negative on purpose: seen on the robot 2026-12-16 (power -1.0 while balls went in). */
     public void transfer() {
-        funnel.setPower(1);
+        funnel.setPower(-1);
     }
 
+    /** Away from the shooter. */
     public void transfer_out() {
-        funnel.setPower(-1);
+        funnel.setPower(1);
     }
 
     @Override
