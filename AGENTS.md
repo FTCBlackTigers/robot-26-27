@@ -22,15 +22,15 @@
   Re-run Odometry Check, then the tuner, after drive or odometry changes.
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
-- Autos run Pedro's Ivy scheduler, not SolversLib's, so subsystem `periodic()` is not called for them:
-  `Shooter`'s speed control lives in `periodic()`. Autos use `opmodes/autonomous/AutoActions` (create
-  hardware in `runOpMode`, call `actions.periodic()` every loop). SolversLib hold-commands never finish,
-  so don't put them in an Ivy `sequential`.
+- Autos that use mechanisms extend `opmodes/AutonomousBase` and use the SolversLib commands (Kobi's decision; don't
+  rebuild them for Ivy). Visualizer exports run Pedro's Ivy scheduler, which never calls subsystem `periodic()`, and
+  `Shooter`'s speed control lives there. So copy only an export's poses and paths (steps in `AutonomousBase`).
+  Hold-commands never finish: end them with `withTimeout` or `deadlineWith`. `AutoPath2` is the example.
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
   (dpad tunes it). The table is empty until measured on the field (steps in `shootingCalc`), and A uses the manual
   RPM until it has 2 rows. Pinpoint distance isn't used: TeleOp starts at (0,0), so it doesn't know where the goal is.
-  Autos use the same table through `AutoActions` (`shootAtStop(follower)`), or a fixed speed with
-  `shootAtStop(follower, rpm)` where the camera can't see the tag. Steps for adding it to an export are in its javadoc.
+  Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
+  `new ShooterCommand(robot.shooter, () -> rpm)`.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.
 - Pedro visualizer exports don't compile as-is: fix the package line, import `pedroPathing.Constants`, and change
   `Constants.create` to `Constants.createFollower`. Points are the robot's center, so keep them off the walls.

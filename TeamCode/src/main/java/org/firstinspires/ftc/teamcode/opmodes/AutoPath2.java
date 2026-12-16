@@ -1,27 +1,16 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
-import org.firstinspires.ftc.teamcode.opmodes.autonomous.AutoActions;
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 @Autonomous(name = "AutoPath 2", group = "Autonomous")
-public class AutoPath2 extends LinearOpMode {
-
-    private Follower follower;
-    private AutoActions actions; // created in runOpMode: hardwareMap is null in field initializers
+public class AutoPath2 extends AutonomousBase {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -41,56 +30,30 @@ public class AutoPath2 extends LinearOpMode {
     private final Pose point7Start = poseFactory.of(131.2028, 94.8996, 0);
     private final Pose point7 = poseFactory.of(58.7262, 131.2937, 270);
 
-    // Autonomous routine
-    public Command autoRoutine() {
-        // Delete a shootAtStop line for any stop where the shooter doesn't face the goal
-        return sequential(
-                actions.spinUp(),
-                follow(follower, fff()),
-                actions.shootAtStop(follower),
-                follow(follower, path2()),
-                actions.shootAtStop(follower),
-                follow(follower, path3()),
-                actions.shootAtStop(follower),
-                follow(follower, path4()),
-                actions.shootAtStop(follower),
-                follow(follower, path5()),
-                actions.shootAtStop(follower),
-                follow(follower, path6()),
-                actions.shootAtStop(follower),
-                follow(follower, path7()),
-                actions.shootAtStop(follower)
-        );
+    @Override
+    protected Pose startPose() {
+        return start;
     }
 
     @Override
-    public void runOpMode() {
-        Scheduler.reset();
-        follower = Constants.createFollower(hardwareMap);
-        actions = new AutoActions(hardwareMap, telemetry);
-        follower.setPose(start);
-        follower.update();
-
-        waitForStart();
-        schedule(autoRoutine());
-
-        while (opModeIsActive()) {
-            follower.update();
-            Scheduler.execute();
-            actions.periodic();
-
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
-
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-            }
-
-            telemetry.update();
-        }
-        actions.stopAll();
+    protected Command routine() {
+        // Delete a shoot line for any stop where the shooter doesn't face the goal
+        return new SequentialCommandGroup(
+                new FollowPathCommand(follower, fff()),
+                shoot(1000),
+                new FollowPathCommand(follower, path2()),
+                shoot(1000),
+                new FollowPathCommand(follower, path3()),
+                shoot(1000),
+                new FollowPathCommand(follower, path4()),
+                shoot(1000),
+                new FollowPathCommand(follower, path5()),
+                shoot(1000),
+                new FollowPathCommand(follower, path6()),
+                shoot(1000),
+                new FollowPathCommand(follower, path7()),
+                shoot(1000)
+        ).deadlineWith(robot.shooterFromDistance()); // flywheel on for the whole auto
     }
 
     public Path fff() {

@@ -10,7 +10,7 @@ import java.util.function.DoubleSupplier;
  * The RPM is read every loop, so it follows the distance while the robot moves. When it stops being a
  * usable number (tag out of view) the last good one is kept; before the first good one it uses the
  * manual speed (also while shootingCalc's table is empty).
- * Never finishes on its own, so don't put it in an Ivy sequential (autos use AutoActions.shoot()).
+ * Never finishes on its own: in an auto use it with deadlineWith (see AutonomousBase).
  */
 public class ShooterCommand extends CommandBase {
     private final Shooter shooter;

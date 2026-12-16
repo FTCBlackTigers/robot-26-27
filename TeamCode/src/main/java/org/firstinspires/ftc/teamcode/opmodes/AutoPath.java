@@ -1,29 +1,17 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
-
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
-import org.firstinspires.ftc.teamcode.opmodes.autonomous.AutoActions;
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
-public class AutoPath extends LinearOpMode {
+public class AutoPath extends AutonomousBase {
 
-    private Follower follower;
-    private AutoActions actions; // created in runOpMode: hardwareMap is null in field initializers
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(59.5553, 8.9481, 0);
@@ -34,47 +22,22 @@ public class AutoPath extends LinearOpMode {
     private final Pose point3 = poseFactory.of(1.6249, 0, 90);
     private final Pose point4 = poseFactory.of(8.0177, 106.16, -93.4461);
 
-    // Autonomous routine
-    public Command autoRoutine() {
-        return sequential(
-                follow(follower, path1()),
-                actions.shoot(),
-                follow(follower, path2()),
-                //intake
-                follow(follower, path3()),
-                //shoot
-                follow(follower, path4())
-        );
+    @Override
+    protected Pose startPose() {
+        return start;
     }
 
     @Override
-    public void runOpMode() {
-        Scheduler.reset();
-        follower = Constants.createFollower(hardwareMap);
-        actions = new AutoActions(hardwareMap, telemetry);
-        follower.setPose(start);
-        follower.update();
-
-        waitForStart();
-        schedule(autoRoutine());
-
-        while (opModeIsActive()) {
-            follower.update();
-            Scheduler.execute();
-            actions.periodic();
-
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
-
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-            }
-
-            telemetry.update();
-        }
-        actions.stopAll();
+    protected Command routine() {
+        return new SequentialCommandGroup(
+                new FollowPathCommand(follower, path1()),
+                shoot(2500).deadlineWith(robot.shooterFromDistance()),
+                new FollowPathCommand(follower, path2()),
+                //intake
+                new FollowPathCommand(follower, path3()),
+                //shoot
+                new FollowPathCommand(follower, path4())
+        );
     }
 
     public Path path1() {

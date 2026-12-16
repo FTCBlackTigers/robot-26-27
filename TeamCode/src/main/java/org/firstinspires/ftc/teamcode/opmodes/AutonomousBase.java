@@ -1,48 +1,90 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 
 /**
- * Base for every Autonomous. A real auto only says where it starts and what it does:
+ * Base for autos that use the robot's SolversLib commands (the same ones as TeleOp). AutoPath2 is a full example.
+ * <p>
+ * From a Pedro visualizer export: copy its poses and path methods into a class like this, and write the routine with
+ * FollowPathCommand instead of follow(). Don't copy its runOpMode(): this class creates the robot and runs the loop.
  * <pre>
- * &#64;Autonomous(name = "Red Goal", group = "Competition")
+ * &#64;Autonomous(name = "Red Goal", group = "Autonomous")
  * public class RedGoal extends AutonomousBase {
- *     protected Pose startPose() { return new Pose(122, 124, Math.toRadians(37)); }
+ *     // poses from the export
  *
- *     protected Command routine(Robot robot) {
- *         Path toScore = line(startPose(), scorePose).linear(startPose(), scorePose);
+ *     protected Pose startPose() { return start; }
+ *
+ *     protected Command routine() {
  *         return new SequentialCommandGroup(
- *                 new FollowPathCommand(robot.drivetrain.getFollower(), toScore),
- *                 new InstantCommand(robot.shooter::spinUp, robot.shooter)
- *         );
+ *                 new FollowPathCommand(follower, path1()),
+ *                 shoot(1000),
+ *                 new FollowPathCommand(follower, path2()).deadlineWith(new IntakeIn(robot.intake)), // collect while driving
+ *                 new FollowPathCommand(follower, path3()),
+ *                 shoot(1000)
+ *         ).deadlineWith(robot.shooterFromDistance()); // flywheel on for the whole auto
  *     }
+ *
+ *     // path methods from the export
  * }
  * </pre>
- * Paths: see samples/PedroAutoSample. The routine is built during INIT and starts on START
- * (the scheduler doesn't run during INIT).
+ * The TeleOp commands (IntakeIn, Funnel_In, ShooterCommand, ...) run until stopped, so alone in a sequence they block
+ * it forever. Give them an end: {@code .withTimeout(ms)}, or {@code something.deadlineWith(command)}.
+ * A command object can be used only once: write {@code new ...} each time.
+ * <p>
+ * The routine is built during INIT and starts on START (the scheduler doesn't run during INIT).
  */
 public abstract class AutonomousBase extends CommandOpMode {
+    public static long READY_TIMEOUT_MS = 2000;         // shoot anyway if not ready by then
+    public static double AT_SPEED_TOLERANCE_RPM = 150;
+    public static long STILL_MS = 200;
+
     protected Robot robot;
+    protected Follower follower;
 
     /** Where the robot is placed on the field, in Pedro coordinates (inches, radians). */
     protected abstract Pose startPose();
 
     /** The whole autonomous as one command, usually a SequentialCommandGroup. */
-    protected abstract Command routine(Robot robot);
+    protected abstract Command routine();
+
+    /**
+     * Wait until the robot stands still and the flywheel is at speed (max {@link #READY_TIMEOUT_MS}), then run the
+     * funnel for {@code feedMs}. The flywheel itself has to be on already: see deadlineWith in the example above.
+     */
+    protected Command shoot(long feedMs) {
+        return new SequentialCommandGroup(
+                new SequentialCommandGroup(
+                        // An overshoot also has zero speed for an instant, when it turns back, so check again after a moment
+                        new WaitUntilCommand(() -> !robot.drivetrain.isMoving()),
+                        new WaitCommand(STILL_MS),
+                        // With a dead encoder atSpeed() is never true, so don't wait for it
+                        new WaitUntilCommand(() -> !robot.drivetrain.isMoving()
+                                && (robot.shooter.atSpeed(AT_SPEED_TOLERANCE_RPM) || robot.shooter.isEncoderBroken()))
+                ).withTimeout(READY_TIMEOUT_MS),
+                new Funnel_In(robot.funnel).withTimeout(feedMs)
+        );
+    }
 
     @Override
     public void initialize() {
         robot = new Robot(hardwareMap, telemetry);
+        follower = robot.drivetrain.getFollower();
         robot.drivetrain.setPose(startPose());
-        schedule(routine(robot));
+        schedule(routine());
     }
 
     @Override
     public void run() {
+        // Runs the commands and every subsystem's periodic() (follower update, shooter speed control, telemetry)
         super.run();
         telemetry.update();
     }

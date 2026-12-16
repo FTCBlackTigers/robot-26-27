@@ -56,6 +56,11 @@ public class Robot {
         CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, funnel, flower, limelight);
     }
 
+    /** Shooter on, with the speed from the Limelight distance. A new command each time (a command can't be reused in groups). */
+    public ShooterCommand shooterFromDistance() {
+        return new ShooterCommand(shooter, () -> shootingCalc.getRPM(limelight.getDistanceFromTarget()));
+    }
+
     /**
      * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, RB hold = intake, LB hold = outtake
      *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
@@ -88,7 +93,7 @@ public class Robot {
         operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenHeld(new IntakeOut(intake));
         operator.getGamepadButton(GamepadKeys.Button.A)
-                .whenHeld(new ShooterCommand(shooter, () -> shootingCalc.getRPM(limelight.getDistanceFromTarget())));
+                .whenHeld(shooterFromDistance());
         operator.getGamepadButton(GamepadKeys.Button.B)
                 .whenHeld(new ManualShootingCommand(shooter));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
