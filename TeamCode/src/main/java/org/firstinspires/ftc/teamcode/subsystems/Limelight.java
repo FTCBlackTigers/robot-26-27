@@ -51,6 +51,7 @@ public class Limelight extends SubsystemBase {
     private static final int FIRST_RED_TAG = 30;
     private static final int FIRST_BLUE_TAG = 38;
     private static final int TAGS_PER_FACE = 4;
+    private static final double IN_LINE_DEG = 15; // two faces closer together than this count as one behind the other
 
     /** Whose goal to shoot at. Static, so the choice made in auto is still there in TeleOp. */
     public static boolean redAlliance = false;
@@ -132,40 +133,48 @@ public class Limelight extends SubsystemBase {
     }
 
     /**
-     * Which hive face to shoot at: of our alliance's two faces, the one closest to the middle of the picture, because
-     * the shooter points where the robot points. Both can be in view, and averaging them would give a point between.
+     * Which hive face to shoot at. Our alliance has two, on the two baskets of its seesaw, and both can be in view.
+     * Nearly in line (from the front or back of the field): the nearer one, which is the one with bigger tags.
+     * Apart (from the side): the one closest to the middle of the picture, because the shooter points where the robot points.
      * @return the face's first tag ID (30, 34, 38 or 42), or -1 when none of ours is in view
      */
-    static int chooseFace(int[] ids, double[] tx, boolean red) {
-        int best = -1;
-        double bestOffset = Double.POSITIVE_INFINITY;
+    static int chooseFace(int[] ids, double[] tx, double[] area, boolean red) {
         int first = red ? FIRST_RED_TAG : FIRST_BLUE_TAG;
-        for (int face = first; face < first + 2 * TAGS_PER_FACE; face += TAGS_PER_FACE) {
-            double sum = 0;
-            int count = 0;
-            for (int i = 0; i < ids.length; i++) {
-                if (ids[i] >= face && ids[i] < face + TAGS_PER_FACE) {
-                    sum += tx[i];
-                    count++;
-                }
-            }
-            if (count > 0 && Math.abs(sum / count) < bestOffset) {
-                best = face;
-                bestOffset = Math.abs(sum / count);
+        int second = first + TAGS_PER_FACE;
+        double tx1 = faceAverage(ids, tx, first), tx2 = faceAverage(ids, tx, second);
+        if (Double.isNaN(tx1)) return Double.isNaN(tx2) ? -1 : second;
+        if (Double.isNaN(tx2)) return first;
+
+        if (Math.abs(tx1 - tx2) < IN_LINE_DEG) {
+            return faceAverage(ids, area, first) >= faceAverage(ids, area, second) ? first : second;
+        }
+        return Math.abs(tx1) <= Math.abs(tx2) ? first : second;
+    }
+
+    /** Average of {@code values} over the face's visible tags, NaN when none is visible. */
+    private static double faceAverage(int[] ids, double[] values, int face) {
+        double sum = 0;
+        int count = 0;
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i] >= face && ids[i] < face + TAGS_PER_FACE) {
+                sum += values[i];
+                count++;
             }
         }
-        return best;
+        return count > 0 ? sum / count : Double.NaN;
     }
 
     private void updateGoalTags() {
         List<LLResultTypes.FiducialResult> tags = getAprilTags();
         int[] ids = new int[tags.size()];
         double[] tx = new double[tags.size()];
+        double[] area = new double[tags.size()];
         for (int i = 0; i < ids.length; i++) {
             ids[i] = tags.get(i).getFiducialId();
             tx[i] = tags.get(i).getTargetXDegrees();
+            area[i] = tags.get(i).getTargetArea();
         }
-        int face = chooseFace(ids, tx, redAlliance);
+        int face = chooseFace(ids, tx, area, redAlliance);
 
         goalTags = new ArrayList<>();
         for (LLResultTypes.FiducialResult tag : tags) {
