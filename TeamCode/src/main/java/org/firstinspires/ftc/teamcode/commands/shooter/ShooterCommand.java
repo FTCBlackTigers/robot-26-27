@@ -15,7 +15,7 @@ import java.util.function.DoubleSupplier;
 public class ShooterCommand extends CommandBase {
     private final Shooter shooter;
     private final DoubleSupplier shootingRpm;
-    private double lastRpm;
+    private double lastRpm = Double.NaN; // NaN = no usable speed yet
 
     public ShooterCommand(Shooter shooter, DoubleSupplier shootingRpm)
     {

@@ -131,16 +131,21 @@ public class AutoActions {
     /**
      * Shoot at a stop between paths: wait until the robot stands still (Ivy's follow() ends while it's still
      * rolling) and the flywheel is at speed, feed for {@link #STOP_FEED_MS}, stop the funnel. The flywheel stays on.
-     * Needs {@link #spinUp()} earlier. The speed comes from the Limelight distance.
+     * The speed comes from the Limelight distance. Without {@link #spinUp()} earlier it still works, but this stop
+     * also waits for the flywheel to start.
      */
     public Command shootAtStop(Follower follower) {
-        return sequential(instant(() -> speedFromDistance = true), waitAndFeed(follower));
+        return sequential(instant(() -> {
+            if (shooter.getTargetRpm() == 0) startFlywheel(); // off: an auto without spinUp()
+            speedFromDistance = true;
+        }), waitAndFeed(follower));
     }
 
     /** Same, but at a fixed speed, for a stop where the camera can't see the tag. The next plain one uses the camera again. */
     public Command shootAtStop(Follower follower, double rpm) {
         return sequential(
                 instant(() -> {
+                    if (shooter.getTargetRpm() == 0) startFlywheel();
                     speedFromDistance = false;
                     shooter.setTargetRpm(rpm, "fixed");
                 }),
