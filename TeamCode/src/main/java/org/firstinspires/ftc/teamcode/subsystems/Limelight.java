@@ -29,6 +29,8 @@ import java.util.List;
  * the OpMode: {@link #isConnected()} is false and every getter reports "no target".
  */
 public class Limelight extends SubsystemBase {
+
+    public shootingCalc ShootingCalc = new shootingCalc();
     public static final String DEVICE_NAME = "limelight";
     public static int DEFAULT_PIPELINE = 0;
     /**
@@ -196,4 +198,5 @@ public class Limelight extends SubsystemBase {
             telemetry.addData("distance", getDistanceFromTarget());
         }
     }
+
 }

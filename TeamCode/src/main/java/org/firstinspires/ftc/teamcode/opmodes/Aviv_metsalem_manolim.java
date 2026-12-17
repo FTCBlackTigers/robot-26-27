@@ -19,8 +19,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.AutoActions;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
-public class AutoPath extends LinearOpMode {
+@Autonomous(name = "Aviv-metsalem-manolim", group = "Autonomous")
+public class Aviv_metsalem_manolim extends LinearOpMode {
 
     private Follower follower;
     private AutoActions actions; // created in runOpMode: hardwareMap is null in field initializers

@@ -43,8 +43,8 @@ public class Constants {
         // Chosen by hand 2026-11-30 after swapping the X/Y pod cables (tuner runs disagreed: 4.4/3.7, 5.2/4.4).
         // xPodOffset = how far LEFT of center the X (forward) pod is, yPodOffset = how far FORWARD the Y pod is.
         // If Odometry Check step 3 (turn in place) shows x/y drifting, these are the first suspect.
-        c.xPodOffset.set(4.5);
-        c.yPodOffset.set(4.5);
+        c.xPodOffset.set(3.028409161905604);
+        c.yPodOffset.set(7.2507152407188125);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);

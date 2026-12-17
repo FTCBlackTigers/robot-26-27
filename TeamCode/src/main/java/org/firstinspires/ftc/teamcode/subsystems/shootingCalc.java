@@ -10,6 +10,7 @@ public class shootingCalc {
     ShootParams max = new ShootParams(0,0);
 
     public double getRPM(double distance) {
+
         if (distance < 0 || max.getDistance() == min.getDistance()) {
             return Double.NaN;
         }
