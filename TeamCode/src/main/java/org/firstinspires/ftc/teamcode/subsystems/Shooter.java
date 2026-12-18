@@ -21,7 +21,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  *     battery voltage. This alone already gives a steady speed, even with no encoder.</li>
  *     <li>A small correction from the encoder on top, ignoring its sign: KP reacts at once, KI removes what's left.</li>
  *     <li>If the motor gets real power but the encoder still reads ~0, the correction is switched off
- *     and telemetry says ENCODER NOT READING (check the cable and that it's in the SHOOTER port).</li>
+ *     and telemetry says ENCODER NOT READING (check the cable and that it's in the SHOOTER port).
+ *     It switches back on by itself once the encoder reads a real speed again.</li>
  * </ul>
  */
 public class Shooter extends SubsystemBase {
@@ -48,7 +49,10 @@ public class Shooter extends SubsystemBase {
 
     // Extra power multiplier on the feedforward (load + friction). Raise if it settles below the
     // target even with the encoder broken.
-    public static double KF_SCALE = 1.05;
+    // 2026-12-18: 1.05 gave power 0.40 -> ~1865 RPM for a 2300 target with no correction, so 1.25 gets
+    // much closer on its own (KI trims the rest). Lower it if the speed overshoots the target on spin-up.
+    public static double KF_SCALE = 1.25;
+    private static final double ENCODER_OK_RPM = 300; // a reading this high means the encoder works again
 
     private static final double NOMINAL_VOLTAGE = 12.0;
 
@@ -139,11 +143,15 @@ public class Shooter extends SubsystemBase {
             double feedforward = targetRpm / FREE_SPEED_RPM * KF_SCALE
                     * NOMINAL_VOLTAGE / Math.max(voltage, 8.0);
 
-            // Encoder check: real power for half a second but almost no reported speed
+            // Encoder check: real power for half a second but almost no reported speed.
+            // Not permanent: a hub dropout ("Expansion Hub 2 temporarily stopped responding") also reads 0
+            // for a moment. On 2026-12-18 that left it stuck here while the encoder read 1886 RPM, so
+            // the flywheel ran ~20% slow on feedforward alone for the rest of the match.
             if (power > 0.25 && rpm < 100) {
                 if (noEncoderTimer.seconds() > 0.5) encoderBroken = true;
             } else {
                 noEncoderTimer.reset();
+                if (rpm > ENCODER_OK_RPM) encoderBroken = false;
             }
 
             double error = targetRpm - rpm;
