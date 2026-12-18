@@ -17,8 +17,14 @@ public class shootingCalc {
     public static final ShootParams[] TABLE = {
             // new ShootParams(distance, rpm),
             // 2026-12-16, red goal, near basket up. From 44 in nothing went in at any speed: too steep for the fixed angle.
+            // 2026-12-18 rows from field photos: the RPM Kobi settled on at each spot (target, not actual).
+            new ShootParams(47, 2300), // 12-18 red. Went back and forth with 2400, settled mostly on 2300. Least sure row.
             new ShootParams(53, 2200), // tried 2100 first, then raised it and stayed here
+            new ShootParams(55, 2200), // 12-18 blue. Tried 2600 first, then 2200 (matches the 53 row)
             new ShootParams(59, 2300), // back of the field
+            // 12-18 blue, never retuned. Lower than 59 in, which a fixed angle doesn't predict: if far shots
+            // miss short, re-test 59 and 65 on the same goal.
+            new ShootParams(65, 2200),
     };
 
     private static final double RANGE_MARGIN_IN = 2;
