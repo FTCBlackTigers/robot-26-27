@@ -43,7 +43,7 @@ public class Robot {
     private static final double SPOT_AIM_DEG = 5;
     private static final double READY_TOLERANCE_RPM = 100;
 
-    // One-button shot (driver Y)
+    // One-button shot (operator X)
     public static long SHOT_SETTLE_MS = 200;         // the pause: must still be ready after this, then it feeds
     public static long SHOT_READY_TIMEOUT_MS = 4000; // not ready by then = give up without feeding
     public static long SHOT_FEED_MS = 1000;          // how long the funnel runs. Raise it if balls are left inside
@@ -113,13 +113,13 @@ public class Robot {
     /**
      * gamepad1 (driver): sticks = drive (field-centric: stick up = away from the driver, whichever way the robot faces),
      *                    OPTIONS = reset heading (point the intake away from the driver first), X / B = blue / red goal, RB hold = intake, LB hold = outtake
-     *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held),
-     *                    Y press = one-button shot: aim, spin up, pause, feed (sticks pause; press Y again to cancel).
+     *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
-     *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower open/close.
+     *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower open/close,
+     *                      X press = one-button shot: aim, spin up, pause, feed (driver sticks pause; X again or driver RT cancels).
      * Rumble: gamepad1 two blips = good spot to shoot from, gamepad2 one buzz = flywheel at speed, feed now,
-     *         gamepad1 one long = the one-button shot gave up (no goal in view, not aimed, or flywheel too slow).
+     *         gamepad2 one long = the one-button shot gave up (no goal in view, not aimed, or flywheel too slow).
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -133,10 +133,6 @@ public class Robot {
         // while it's held. Keep it off any button that's also used while driving.
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > TRIGGER_THRESHOLD)
                 .whileActiveOnce(new AimAtTarget(drivetrain, limelight));
-
-        // One press runs the whole shot. Not A: START + A is how a controller becomes gamepad1.
-        driver.getGamepadButton(GamepadKeys.Button.Y)
-                .toggleWhenPressed(aimAndShoot(() -> gamepad1.rumble(800)));
 
         // Driver intake. Intake commands only need the intake, so driving keeps working while held.
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
@@ -163,6 +159,10 @@ public class Robot {
                 .whenHeld(new Funnel_Out(funnel));
         operator.getGamepadButton(GamepadKeys.Button.Y)
                 .whenPressed(new InstantCommand(flower::toggle, flower));
+
+        // One press runs the whole shot. It turns the robot, so the driver's sticks pause until it ends.
+        operator.getGamepadButton(GamepadKeys.Button.X)
+                .toggleWhenPressed(aimAndShoot(() -> gamepad2.rumble(800)));
 
         // Rumble
         new Trigger(new Debounced(this::atShootingSpot, 300))

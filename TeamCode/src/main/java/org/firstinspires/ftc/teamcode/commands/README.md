@@ -16,7 +16,7 @@ several subsystems (same layout as robot-25-26). Right now there's only:
 - `shooter/ShooterCommand`: runs the shooter while operator A is held, speed from the Limelight distance
 - `shooter/ManualShootingCommand`: same on operator B, manual speed
 - `drive/AimAtTarget`: turns to face the Limelight target while driver RT is held (built so a turret can use it later)
-- `Robot.aimAndShoot()`: the one-button shot on driver Y, a group built from the commands above
+- `Robot.aimAndShoot()`: the one-button shot on operator X, a group built from the commands above
 
 **When to write a class vs. a one-liner:** if the action just calls one method, write it inline in
 `Robot.java`, e.g. `new InstantCommand(shooter::stop, shooter)` or
