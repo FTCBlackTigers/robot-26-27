@@ -124,7 +124,8 @@ public class Robot {
 
     /**
      * gamepad1 (driver): sticks = drive (field-centric: stick up = away from the driver, whichever way the robot faces),
-     *                    OPTIONS = reset heading (point the intake away from the driver first), X / B = blue / red goal, RB hold = intake, LB hold = outtake
+     *                    dpad up = reset heading (point the intake away from the driver first),
+     *                    Y = switch field-centric / robot-centric, X / B = blue / red goal, RB hold = intake, LB hold = outtake
      *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
@@ -140,8 +141,11 @@ public class Robot {
 
         // Driver
         drivetrain.setDefaultCommand(new DriveWithController(drivetrain, driver));
-        driver.getGamepadButton(GamepadKeys.Button.OPTIONS)
+        // Not OPTIONS: the SDK treats it as START, so START + A (connecting the gamepad) reset the heading at any angle
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(new InstantCommand(drivetrain::resetHeading));
+        driver.getGamepadButton(GamepadKeys.Button.Y)
+                .whenPressed(new InstantCommand(drivetrain::toggleFieldCentric));
         // RT hold = turn to face the Limelight target. It takes over the drivetrain, so the sticks pause
         // while it's held. Keep it off any button that's also used while driving.
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > TRIGGER_THRESHOLD)

@@ -5,10 +5,18 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 
 @TeleOp(name = "Smoke: Robot Drive", group = "Smoke Tests")
 public class RobotDriveOpmode extends CommandOpMode {
+    private RobotDriveTest robot;
+
     @Override
     public void initialize() {
-        RobotDriveTest robot = new RobotDriveTest(hardwareMap, telemetry);
+        robot = new RobotDriveTest(hardwareMap, telemetry);
         robot.configureTeleOp(gamepad1);
+    }
+
+    /** Forward = where the intake points at START; the Pinpoint keeps its old heading otherwise (see MainTeleOp). */
+    @Override
+    public void preRun() {
+        robot.drivetrain.resetHeading();
     }
 
     @Override

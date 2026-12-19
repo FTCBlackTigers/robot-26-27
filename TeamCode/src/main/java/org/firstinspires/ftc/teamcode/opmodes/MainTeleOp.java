@@ -12,9 +12,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
  */
 @TeleOp(name = "Main TeleOp", group = "Competition")
 public class MainTeleOp extends CommandOpMode {
+    private Robot robot;
+
     @Override
     public void initialize() {
-        Robot robot = new Robot(hardwareMap, telemetry);
+        robot = new Robot(hardwareMap, telemetry);
         robot.configureTeleOp(gamepad1, gamepad2);
     }
 
@@ -22,7 +24,17 @@ public class MainTeleOp extends CommandOpMode {
     @Override
     public void initialize_loop() {
         Limelight.chooseAlliance(gamepad1, telemetry);
+        telemetry.addLine("Point the INTAKE AWAY FROM THE DRIVER before START: that becomes forward");
         telemetry.update();
+    }
+
+    /**
+     * Runs once at START: forward = where the intake points right now. Needed every time: the Pinpoint keeps its heading
+     * between OpModes (Pedro only recalibrates it at INIT), so without this, forward is an angle left from the last run.
+     */
+    @Override
+    public void preRun() {
+        robot.drivetrain.resetHeading();
     }
 
     @Override

@@ -31,11 +31,12 @@
   again after changing `Shooter` gains). From 44 in nothing went in at any speed (fixed angle). The 65 in row (2200) is
   lower than 59 in (2300), which a fixed angle doesn't predict; re-test both on one goal if far shots miss. Rumble: gamepad1 two blips =
   aimed and inside the table's distances, gamepad2 buzz = flywheel at speed.
-  Pinpoint distance isn't used: TeleOp starts at (0,0), so it doesn't know where the goal is.
+  Pinpoint distance isn't used: TeleOp starts with a leftover position, so it doesn't know where the goal is.
   Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
   `new ShooterCommand(robot.shooter, () -> rpm)`.
-- TeleOp driving is field-centric (2026-12-19, driver request). 0 = where the intake pointed at INIT, so after an auto or a
-  crooked start: point the intake away from the driver and press gamepad1 OPTIONS.
+- TeleOp driving is field-centric (2026-12-19, driver request). 0 = where the intake points at START (`MainTeleOp.preRun`); gamepad1 dpad up resets it,
+  Y switches to robot-centric. The Pinpoint keeps its pose between OpModes (Pedro's default `RECALIBRATE_IMU` doesn't zero it), so any
+  OpMode that uses the heading must set it. Don't use OPTIONS for anything: the SDK aliases it to START (START + A connects a gamepad).
   While driving with the turn stick released, `Drivetrain` holds the heading (`HOLD_KP`) and boosts strafe by the tuner's
   forward/strafe top-speed ratio. Not yet run on the robot: wiggles = lower `HOLD_KP`; still curves = raise it.
 - REV Color Sensor V3 is named `sensor` (`ColorSensor`). Last ball seen red/blue (NECTAR, 3.6 in; yellow POLLEN is 2.8 in)

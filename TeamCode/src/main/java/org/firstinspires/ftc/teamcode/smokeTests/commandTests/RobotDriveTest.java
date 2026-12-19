@@ -25,12 +25,12 @@ public class RobotDriveTest {
         CommandScheduler.getInstance().registerSubsystem(drivetrain);
     }
 
-    /** gamepad1 only: sticks = drive, OPTIONS = reset heading. */
+    /** gamepad1 only: sticks = drive, dpad up = reset heading. Same driving as Main TeleOp. */
     public void configureTeleOp(Gamepad gamepad1) {
         GamepadEx driver = new GamepadEx(gamepad1);
 
         drivetrain.setDefaultCommand(new DriveWithController(drivetrain, driver));
-        driver.getGamepadButton(GamepadKeys.Button.OPTIONS)
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(new InstantCommand(drivetrain::resetHeading));
     }
 }

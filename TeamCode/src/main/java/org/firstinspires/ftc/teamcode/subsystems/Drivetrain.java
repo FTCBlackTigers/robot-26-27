@@ -40,6 +40,7 @@ public class Drivetrain extends SubsystemBase {
     private double speedMultiplier = 0.7;
     private double distanceTraveled = 0;
     private Pose lastPose;
+    private boolean fieldCentric = true;
     private double heldHeading = Double.NaN; // radians, NaN = not holding
 
     public Drivetrain(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -77,6 +78,16 @@ public class Drivetrain extends SubsystemBase {
     static double holdTurnPower(double target, double heading) {
         double error = Math.IEEEremainder(target - heading, 2 * Math.PI);
         return Math.max(-HOLD_MAX_POWER, Math.min(HOLD_MAX_POWER, error * HOLD_KP));
+    }
+
+    /** TeleOp driving in the selected mode, see {@link #toggleFieldCentric()}. */
+    public void drive(double forward, double left, double turn) {
+        if (fieldCentric) driveFieldCentric(forward, left, turn); else driveRobotCentric(forward, left, turn);
+    }
+
+    /** Switches between field-centric and robot-centric (forward = toward the intake, needs no heading: the backup). */
+    public void toggleFieldCentric() {
+        fieldCentric = !fieldCentric;
     }
 
     /**
@@ -195,6 +206,7 @@ public class Drivetrain extends SubsystemBase {
         distanceTraveled += pose.distance(lastPose);
         lastPose = pose;
 
+        telemetry.addData("Drive mode", fieldCentric ? "FIELD (stick up = away from driver)" : "ROBOT (stick up = toward the intake)");
         telemetry.addData("Position", "x %.1f  y %.1f  heading %.1f°", pose.x(), pose.y(), getHeading());
         telemetry.addData("Speed", "%.1f in/s  turn %.0f°/s%s", getSpeed(), getTurnSpeed(), isMoving() ? "" : "  (stopped)");
         telemetry.addData("Distance", "%.1f in", distanceTraveled);
