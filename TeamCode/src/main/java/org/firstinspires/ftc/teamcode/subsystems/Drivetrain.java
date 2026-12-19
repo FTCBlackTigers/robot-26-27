@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -27,12 +28,19 @@ public class Drivetrain extends SubsystemBase {
     public static double MOVING_SPEED_THRESHOLD = 1.0;
     public static double MOVING_TURN_THRESHOLD = 5.0;
 
+    // Heading hold: while driving without the turn stick, steer back to the heading we had, so the robot goes straight
+    public static double HOLD_KP = 1.0;         // turn power per radian. Lower if it wiggles, raise if it still curves
+    public static double HOLD_MAX_POWER = 0.3;
+    private static final double STICK_DEADBAND = 0.05;
+    private static final double HOLD_START_TURN_SPEED = 30; // degrees/s: let a turn die down before holding
+
     private final Follower follower;
     private final Telemetry telemetry;
 
     private double speedMultiplier = 0.7;
     private double distanceTraveled = 0;
     private Pose lastPose;
+    private double heldHeading = Double.NaN; // radians, NaN = not holding
 
     public Drivetrain(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
@@ -43,22 +51,39 @@ public class Drivetrain extends SubsystemBase {
     // ------------ Driving ------------
 
     /**
-     * Field-centric driving.
+     * Field-centric driving. Holds the heading while driving with the turn stick released, and gives sideways
+     * more power because mecanum wheels strafe slower (otherwise the robot veers when it isn't facing straight).
      */
     public void driveFieldCentric(double forward, double left, double turn) {
+        double heading = follower.pose().heading();
+        double turnPower = turn * speedMultiplier;
 
-        follower.manual(ManualDrive.fieldCentric(
-                forward * speedMultiplier,
-                left * speedMultiplier,
-                turn * speedMultiplier,
-                follower.pose().heading()
-        ));
+        if (Math.abs(turn) > STICK_DEADBAND || Math.hypot(forward, left) < STICK_DEADBAND) {
+            heldHeading = Double.NaN;
+        } else {
+            if (Double.isNaN(heldHeading) && Math.abs(getTurnSpeed()) < HOLD_START_TURN_SPEED) heldHeading = heading;
+            if (!Double.isNaN(heldHeading)) turnPower = holdTurnPower(heldHeading, heading);
+        }
+
+        DrivePowers powers = ManualDrive.fieldCentric(
+                forward * speedMultiplier, left * speedMultiplier, turnPower, heading);
+        // Top speeds measured by the Foresight Tuner
+        double strafeScale = Constants.foresightConfig.maxAchievableForwardVelocity.get()
+                / Constants.foresightConfig.maxAchievableStrafeVelocity.get();
+        follower.manual(powers.forward(), powers.strafe() * strafeScale, powers.turn());
+    }
+
+    /** Turn power (+ = counterclockwise) back to {@code target}, the short way around. Pure math, unit tested. */
+    static double holdTurnPower(double target, double heading) {
+        double error = Math.IEEEremainder(target - heading, 2 * Math.PI);
+        return Math.max(-HOLD_MAX_POWER, Math.min(HOLD_MAX_POWER, error * HOLD_KP));
     }
 
     /**
      * Robot-centric driving.
      */
     public void driveRobotCentric(double forward, double left, double turn) {
+        heldHeading = Double.NaN;
 
         follower.manual(
                 forward * speedMultiplier,
@@ -71,6 +96,7 @@ public class Drivetrain extends SubsystemBase {
      * Stops the drivetrain.
      */
     public void stop() {
+        heldHeading = Double.NaN;
         follower.manual(0, 0, 0);
     }
 
@@ -115,6 +141,7 @@ public class Drivetrain extends SubsystemBase {
     public void setPose(Pose pose) {
         follower.setPose(pose);
         lastPose = pose; // a teleport isn't distance traveled
+        heldHeading = Double.NaN; // the old one means another direction now: holding it would spin the robot
     }
 
     // ------------ Distance ------------

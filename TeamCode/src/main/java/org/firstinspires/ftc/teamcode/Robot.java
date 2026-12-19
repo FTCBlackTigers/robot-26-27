@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_Out;
 import org.firstinspires.ftc.teamcode.commands.shooter.ManualShootingCommand;
 import org.firstinspires.ftc.teamcode.commands.shooter.ShooterCommand;
+import org.firstinspires.ftc.teamcode.subsystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
@@ -54,6 +55,7 @@ public class Robot {
     public final shootingCalc shootingCalc = new shootingCalc();
     public final Funnel funnel;
     public final Flower flower;
+    public final ColorSensor colorSensor; // safe when missing: telemetry says so
     public final Limelight limelight; // safe without a camera: just reports "not connected"
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -66,9 +68,10 @@ public class Robot {
         limelight = new Limelight(hardwareMap, telemetry);
         funnel = new Funnel(hardwareMap, telemetry);
         flower = new Flower(hardwareMap, telemetry);
+        colorSensor = new ColorSensor(hardwareMap, telemetry);
 
         // Registered subsystems get periodic() called every loop
-        CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, funnel, flower, limelight);
+        CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, funnel, flower, limelight, colorSensor);
     }
 
     /** Shooter on, with the speed from the Limelight distance. A new command each time (a command can't be reused in groups). */
