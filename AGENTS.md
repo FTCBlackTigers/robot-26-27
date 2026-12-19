@@ -34,6 +34,10 @@
   Pinpoint distance isn't used: TeleOp starts at (0,0), so it doesn't know where the goal is.
   Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
   `new ShooterCommand(robot.shooter, () -> rpm)`.
+- TeleOp driving is field-centric (2026-12-19, driver request). 0 = where the intake pointed at INIT, so after an auto or a
+  crooked start: point the intake away from the driver and press gamepad1 OPTIONS.
+- One-button shot: gamepad1 Y (`Robot.aimAndShoot`) aims + spins up, waits until ready, pauses, feeds 1 s. Y again cancels.
+  It never feeds unaimed; one long gamepad1 rumble = gave up after 4 s. Times are the `SHOT_*` constants. Not yet run on the robot.
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` picks the alliance (gamepad1 X/B
   during INIT, in TeleOp also while driving; kept from auto to TeleOp) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.

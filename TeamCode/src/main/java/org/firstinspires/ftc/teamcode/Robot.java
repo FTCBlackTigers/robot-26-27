@@ -2,8 +2,13 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -34,9 +39,14 @@ public class Robot {
     /** How far a trigger must be pressed (0-1) to count. */
     private static final double TRIGGER_THRESHOLD = 0.3;
 
-    /** Pointing this close to the goal counts as aimed, for the rumble. */
+    /** Pointing this close to the goal counts as aimed, for the rumble and the one-button shot. */
     private static final double SPOT_AIM_DEG = 5;
     private static final double READY_TOLERANCE_RPM = 100;
+
+    // One-button shot (driver Y)
+    public static long SHOT_SETTLE_MS = 200;         // the pause: must still be ready after this, then it feeds
+    public static long SHOT_READY_TIMEOUT_MS = 4000; // not ready by then = give up without feeding
+    public static long SHOT_FEED_MS = 1000;          // how long the funnel runs. Raise it if balls are left inside
 
     public final Drivetrain drivetrain;
     public final Intake intake;
@@ -68,18 +78,48 @@ public class Robot {
 
     /** Our goal is in view, the robot points at it, and shots work from this distance. */
     public boolean atShootingSpot() {
-        return limelight.hasGoal()
-                && Math.abs(limelight.getAimTx()) < SPOT_AIM_DEG
+        return isAimed()
                 && shootingCalc.inRange(limelight.getDistanceFromTarget());
     }
 
+    private boolean isAimed() {
+        return limelight.hasGoal() && Math.abs(limelight.getAimTx()) < SPOT_AIM_DEG;
+    }
+
+    private boolean readyToShoot() {
+        return isAimed() && !drivetrain.isMoving() && shooter.atSpeed(READY_TOLERANCE_RPM);
+    }
+
     /**
-     * gamepad1 (driver): sticks = drive, OPTIONS = reset heading, X / B = blue / red goal, RB hold = intake, LB hold = outtake
-     *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
+     * The whole shot as one command: aim and spin up together, short pause, feed, stop everything.
+     * Never feeds when the goal isn't in view or the robot isn't pointing at it: {@code onGiveUp} runs instead.
+     */
+    public Command aimAndShoot(Runnable onGiveUp) {
+        return new SequentialCommandGroup(
+                new SequentialCommandGroup(
+                        // Checked twice: while swinging past the goal it can look ready for an instant
+                        new WaitUntilCommand(this::readyToShoot),
+                        new WaitCommand(SHOT_SETTLE_MS),
+                        new WaitUntilCommand(this::readyToShoot)
+                ).withTimeout(SHOT_READY_TIMEOUT_MS),
+                new ConditionalCommand(
+                        new Funnel_In(funnel).withTimeout(SHOT_FEED_MS),
+                        new InstantCommand(onGiveUp),
+                        // With a dead encoder atSpeed() is never true: by the timeout it has spun up anyway, so shoot
+                        () -> isAimed() && (shooter.atSpeed(READY_TOLERANCE_RPM) || shooter.isEncoderBroken()))
+        ).deadlineWith(new AimAtTarget(drivetrain, limelight), shooterFromDistance());
+    }
+
+    /**
+     * gamepad1 (driver): sticks = drive (field-centric: stick up = away from the driver, whichever way the robot faces),
+     *                    OPTIONS = reset heading (point the intake away from the driver first), X / B = blue / red goal, RB hold = intake, LB hold = outtake
+     *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held),
+     *                    Y press = one-button shot: aim, spin up, pause, feed (sticks pause; press Y again to cancel).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
      *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower open/close.
-     * Rumble: gamepad1 two blips = good spot to shoot from, gamepad2 one buzz = flywheel at speed, feed now.
+     * Rumble: gamepad1 two blips = good spot to shoot from, gamepad2 one buzz = flywheel at speed, feed now,
+     *         gamepad1 one long = the one-button shot gave up (no goal in view, not aimed, or flywheel too slow).
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -93,6 +133,10 @@ public class Robot {
         // while it's held. Keep it off any button that's also used while driving.
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > TRIGGER_THRESHOLD)
                 .whileActiveOnce(new AimAtTarget(drivetrain, limelight));
+
+        // One press runs the whole shot. Not A: START + A is how a controller becomes gamepad1.
+        driver.getGamepadButton(GamepadKeys.Button.Y)
+                .toggleWhenPressed(aimAndShoot(() -> gamepad1.rumble(800)));
 
         // Driver intake. Intake commands only need the intake, so driving keeps working while held.
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
