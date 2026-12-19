@@ -58,6 +58,11 @@ public class ColorSensor extends SubsystemBase {
         return lastBall == Ball.RED || lastBall == Ball.BLUE;
     }
 
+    /** A ball of the other alliance is at the sensor now. Holding those is a foul (G408). */
+    public boolean seesOpponentBall() {
+        return current == lastBall && current == (Limelight.redAlliance ? Ball.BLUE : Ball.RED);
+    }
+
     /** Hue from red/green/blue amounts in any scale, NaN when there's no color. */
     static double hueOf(double r, double g, double b) {
         double max = Math.max(r, Math.max(g, b)), range = max - Math.min(r, Math.min(g, b));
@@ -91,6 +96,7 @@ public class ColorSensor extends SubsystemBase {
             current = seen;
         }
         telemetry.addData("Color sensor", "%s  (distance %.2f in  hue %.0f)", current, distanceIn, hue);
+        if (seesOpponentBall()) telemetry.addLine("WRONG BALL: that's the other alliance's color");
         telemetry.addData("Last ball", "%s%s", lastBall, isNectar() ? "  -> faster shot" : "");
     }
 }

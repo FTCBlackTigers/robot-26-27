@@ -43,6 +43,8 @@
   The 1000 RPM (Kobi's pick), the distance limit and the hue limits are unmeasured. Mount position not known.
 - One-button shot: gamepad2 X (`Robot.aimAndShoot`) aims + spins up, waits until ready, pauses, feeds 1 s. X again cancels.
   It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times are the `SHOT_*` constants. Not yet run on the robot.
+- `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
+  at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance choice).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` picks the alliance (gamepad1 X/B
   during INIT, in TeleOp also while driving; kept from auto to TeleOp) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.

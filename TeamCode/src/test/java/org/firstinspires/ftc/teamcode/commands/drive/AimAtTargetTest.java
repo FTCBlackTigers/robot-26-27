@@ -48,4 +48,17 @@ public class AimAtTargetTest {
         assertEquals(-AimAtTarget.MAX_POWER, AimAtTarget.turnPowerFor(100, true), DELTA);
         assertEquals(AimAtTarget.MAX_POWER, AimAtTarget.turnPowerFor(-100, true), DELTA);
     }
+
+    @Test
+    public void boostGrowsWhileStuckNearTheTargetAndIsCapped() {
+        assertEquals(0.05 + AimAtTarget.BOOST_PER_SECOND * 0.02, AimAtTarget.nextBoost(0.05, 3, 3, true, 0.02), DELTA);
+        assertEquals(AimAtTarget.MAX_BOOST, AimAtTarget.nextBoost(AimAtTarget.MAX_BOOST, 3, 3, true, 0.02), DELTA);
+    }
+
+    @Test
+    public void boostStartsOverWhenAimedPastTheTargetOrFarAway() {
+        assertEquals(0, AimAtTarget.nextBoost(0.1, 0.5, 2, false, 0.02), DELTA);
+        assertEquals(0, AimAtTarget.nextBoost(0.1, -2, 2, true, 0.02), DELTA);
+        assertEquals(0, AimAtTarget.nextBoost(0.1, 20, 20, true, 0.02), DELTA);
+    }
 }

@@ -43,6 +43,8 @@ public class Robot {
     /** Pointing this close to the goal counts as aimed, for the rumble and the one-button shot. */
     private static final double SPOT_AIM_DEG = 5;
     private static final double READY_TOLERANCE_RPM = 100;
+    /** The one-button shot waits for this; if it can't get there before its timeout, SPOT_AIM_DEG is good enough. */
+    public static double SHOT_AIM_DEG = 2;
 
     /**
      * Added to the distance RPM when the last ball seen was red / blue (bigger than yellow). Kobi's pick (2026-12-19), not measured yet: at one
@@ -97,7 +99,7 @@ public class Robot {
     }
 
     private boolean readyToShoot() {
-        return isAimed() && !drivetrain.isMoving() && shooter.atSpeed(READY_TOLERANCE_RPM);
+        return isAimed() && Math.abs(limelight.getAimTx()) < SHOT_AIM_DEG && !drivetrain.isMoving() && shooter.atSpeed(READY_TOLERANCE_RPM);
     }
 
     /**
@@ -129,7 +131,8 @@ public class Robot {
      *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower open/close,
      *                      X press = one-button shot: aim, spin up, pause, feed (driver sticks pause; X again or driver RT cancels).
      * Rumble: gamepad1 two blips = good spot to shoot from, gamepad2 one buzz = flywheel at speed, feed now,
-     *         gamepad2 one long = the one-button shot gave up (no goal in view, not aimed, or flywheel too slow).
+     *         gamepad2 one long = the one-button shot gave up (no goal in view, not aimed, or flywheel too slow),
+     *         both four blips = wrong ball, the other alliance's color is at the sensor.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -177,6 +180,11 @@ public class Robot {
         // Rumble
         new Trigger(new Debounced(this::atShootingSpot, 300))
                 .whenActive(new InstantCommand(() -> gamepad1.rumbleBlips(2)));
+        new Trigger(colorSensor::seesOpponentBall)
+                .whenActive(new InstantCommand(() -> {
+                    gamepad1.rumbleBlips(4);
+                    gamepad2.rumbleBlips(4);
+                }));
         // Buzzes again after a ball slowed the flywheel down and it has recovered
         new Trigger(new Debounced(() -> shooter.atSpeed(READY_TOLERANCE_RPM), 150))
                 .whenActive(new InstantCommand(() -> gamepad2.rumble(250)));

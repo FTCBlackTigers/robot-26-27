@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.commands.drive;
 
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.command.Subsystem;
 
@@ -30,6 +31,15 @@ public class AimAtTarget extends CommandBase {
     public static double MAX_POWER = 1.0;     // safety cap
     public static double TOLERANCE_DEG = 1.0; // closer than this counts as aimed
 
+    // Close to the target KP gives too little power to turn a heavy robot, so it would stop a few degrees short.
+    // The longer it stays off target, the more is added. Overshoots near the target: lower BOOST_PER_SECOND.
+    public static double BOOST_PER_SECOND = 0.15;
+    public static double MAX_BOOST = 0.2;
+    public static double BOOST_ZONE_DEG = 10; // farther than this KP is strong enough
+
+    private final ElapsedTime loopTimer = new ElapsedTime();
+    private double boost = 0;
+    private double lastTx = 0;
     private final Limelight limelight;
     private final DoubleConsumer turn;
 
@@ -47,8 +57,28 @@ public class AimAtTarget extends CommandBase {
     }
 
     @Override
+    public void initialize() {
+        boost = 0;
+        lastTx = 0;
+        loopTimer.reset();
+    }
+
+    @Override
     public void execute() {
-        turn.accept(turnPowerFor(limelight.getAimTx(), limelight.hasGoal()));
+        double tx = limelight.getAimTx();
+        double power = turnPowerFor(tx, limelight.hasGoal());
+        double dt = Math.min(loopTimer.seconds(), 0.1); // a slow loop must not make one big step
+        loopTimer.reset();
+
+        boost = nextBoost(boost, tx, lastTx, power != 0, dt);
+        lastTx = tx;
+        turn.accept(power == 0 ? 0 : Math.copySign(Math.min(MAX_POWER, Math.abs(power) + boost), power));
+    }
+
+    /** Extra power for the next loop. Starts over when aimed, when the target is lost, and after swinging past it. */
+    static double nextBoost(double boost, double tx, double lastTx, boolean turning, double dt) {
+        if (!turning || tx * lastTx < 0 || Math.abs(tx) > BOOST_ZONE_DEG) return 0;
+        return Math.min(MAX_BOOST, boost + BOOST_PER_SECOND * dt);
     }
 
     /**
