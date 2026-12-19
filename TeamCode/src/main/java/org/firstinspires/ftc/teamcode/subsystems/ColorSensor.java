@@ -7,19 +7,24 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.JavaUtil;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 /**
  * REV Color Sensor V3, named {@value #DEVICE_NAME} in the Driver Station configuration (type "REV Color Sensor V3").
- * For now it only shows its readings. To detect balls, write down distance and hue with and without a ball in
- * front of it, then pick a limit between them.
+ * Tells which ball is in front of it: POLLEN (yellow, 2.8 in) or NECTAR (red / blue, 3.6 in, needs a faster flywheel).
+ * The limits are starting guesses: check the telemetry with no ball and with each color, and move them if it's wrong.
  * If it isn't in the configuration, the OpMode still runs and telemetry says so.
  */
 public class ColorSensor extends SubsystemBase {
     public static final String DEVICE_NAME = "sensor";
     private static final double READ_EVERY_MS = 50; // each read takes a few ms of loop time, so not every loop
-    private static final float GAIN = 10;           // color brightness only, doesn't change the distance
+    public static double BALL_DISTANCE_IN = 2;      // closer than this = a ball is there
+    // Hue limits. This sensor's green reads strong: yellow is usually ~85, red ~15, blue ~180
+    public static double RED_YELLOW_HUE = 45;
+    public static double YELLOW_BLUE_HUE = 150;
+    public static double BLUE_RED_HUE = 300;
+
+    public enum Ball { NONE, YELLOW, RED, BLUE }
 
     private final Telemetry telemetry;
     private final RevColorSensorV3 sensor; // null when not configured
@@ -27,11 +32,12 @@ public class ColorSensor extends SubsystemBase {
     private boolean hasReading = false;
     private double distanceIn = Double.NaN;
     private double hue = Double.NaN;
+    private Ball current = Ball.NONE;
+    private Ball lastBall = Ball.NONE;
 
     public ColorSensor(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
         sensor = hardwareMap.tryGet(RevColorSensorV3.class, DEVICE_NAME);
-        if (sensor != null) sensor.setGain(GAIN);
     }
 
     /** Distance to whatever is in front of the sensor, in inches. NaN before the first reading. Only good up close (~2 in). */
@@ -44,6 +50,28 @@ public class ColorSensor extends SubsystemBase {
         return hue;
     }
 
+    /**
+     * The last ball seen was a red / blue one (NECTAR). Remembered until a different ball is seen, because the ball has
+     * already passed the sensor while the flywheel is shooting it.
+     */
+    public boolean isNectar() {
+        return lastBall == Ball.RED || lastBall == Ball.BLUE;
+    }
+
+    /** Hue from red/green/blue amounts in any scale, NaN when there's no color. */
+    static double hueOf(double r, double g, double b) {
+        double max = Math.max(r, Math.max(g, b)), range = max - Math.min(r, Math.min(g, b));
+        if (!(range > 0)) return Double.NaN;
+        double h = max == r ? (g - b) / range : max == g ? 2 + (b - r) / range : 4 + (r - g) / range;
+        return (h * 60 + 360) % 360;
+    }
+
+    static Ball classify(double distanceIn, double hue) {
+        if (!(distanceIn < BALL_DISTANCE_IN) || Double.isNaN(hue)) return Ball.NONE;
+        if (hue < RED_YELLOW_HUE || hue >= BLUE_RED_HUE) return Ball.RED;
+        return hue < YELLOW_BLUE_HUE ? Ball.YELLOW : Ball.BLUE;
+    }
+
     @Override
     public void periodic() {
         if (sensor == null) {
@@ -54,9 +82,15 @@ public class ColorSensor extends SubsystemBase {
             timer.reset();
             hasReading = true;
             NormalizedRGBA color = sensor.getNormalizedColors();
-            hue = JavaUtil.colorToHue(color.toColor());
+            hue = hueOf(color.red, color.green, color.blue);
             distanceIn = sensor.getDistance(DistanceUnit.INCH);
+
+            Ball seen = classify(distanceIn, hue);
+            // Two readings in a row, so the edge of a passing ball doesn't count as another color
+            if (seen != Ball.NONE && seen == current) lastBall = seen;
+            current = seen;
         }
-        telemetry.addData("Color sensor", "distance %.2f in  hue %.0f", distanceIn, hue);
+        telemetry.addData("Color sensor", "%s  (distance %.2f in  hue %.0f)", current, distanceIn, hue);
+        telemetry.addData("Last ball", "%s%s", lastBall, isNectar() ? "  -> faster shot" : "");
     }
 }

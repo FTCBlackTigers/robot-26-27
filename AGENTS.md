@@ -38,7 +38,9 @@
   crooked start: point the intake away from the driver and press gamepad1 OPTIONS.
   While driving with the turn stick released, `Drivetrain` holds the heading (`HOLD_KP`) and boosts strafe by the tuner's
   forward/strafe top-speed ratio. Not yet run on the robot: wiggles = lower `HOLD_KP`; still curves = raise it.
-- REV Color Sensor V3 is named `sensor` (`ColorSensor`). Telemetry only so far: its job, position and ball limits aren't known.
+- REV Color Sensor V3 is named `sensor` (`ColorSensor`). Last ball seen red/blue (NECTAR, 3.6 in; yellow POLLEN is 2.8 in)
+  adds `Robot.NECTAR_EXTRA_RPM` to the distance speed (operator A, X and autos; not manual B, so B can measure it).
+  The 200 RPM, the distance limit and the hue limits are unmeasured guesses. Mount position not known.
 - One-button shot: gamepad2 X (`Robot.aimAndShoot`) aims + spins up, waits until ready, pauses, feeds 1 s. X again cancels.
   It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times are the `SHOT_*` constants. Not yet run on the robot.
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` picks the alliance (gamepad1 X/B

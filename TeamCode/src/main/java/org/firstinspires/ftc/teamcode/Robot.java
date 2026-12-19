@@ -44,6 +44,12 @@ public class Robot {
     private static final double SPOT_AIM_DEG = 5;
     private static final double READY_TOLERANCE_RPM = 100;
 
+    /**
+     * Added to the distance RPM when the last ball seen was red / blue (bigger than yellow). A guess, not measured: at one
+     * spot find the speed that works with operator B for yellow and for red / blue, and put the difference here.
+     */
+    public static double NECTAR_EXTRA_RPM = 200;
+
     // One-button shot (operator X)
     public static long SHOT_SETTLE_MS = 200;         // the pause: must still be ready after this, then it feeds
     public static long SHOT_READY_TIMEOUT_MS = 4000; // not ready by then = give up without feeding
@@ -74,9 +80,10 @@ public class Robot {
         CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, funnel, flower, limelight, colorSensor);
     }
 
-    /** Shooter on, with the speed from the Limelight distance. A new command each time (a command can't be reused in groups). */
+    /** Shooter on, with the speed from the Limelight distance, faster for a red / blue ball. A new command each time (a command can't be reused in groups). */
     public ShooterCommand shooterFromDistance() {
-        return new ShooterCommand(shooter, () -> shootingCalc.getRPM(limelight.getDistanceFromTarget()));
+        return new ShooterCommand(shooter, () ->
+                shootingCalc.getRPM(limelight.getDistanceFromTarget()) + (colorSensor.isNectar() ? NECTAR_EXTRA_RPM : 0));
     }
 
     /** Our goal is in view, the robot points at it, and shots work from this distance. */
