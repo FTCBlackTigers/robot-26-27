@@ -47,6 +47,11 @@ public class Shooter extends SubsystemBase {
     private static final double MAX_TRIM = 0.2;   // most power KI may add or remove
     private static final double TRIM_ZONE_RPM = 500; // only near the target, so it doesn't build up while spinning up
 
+    // A ball slows the flywheel for a moment. KI must not build up during that, or the flywheel overshoots once the balls
+    // stop and the next one flies too high (suspected 2026-12-21, 4th ball). Still slow after this long = a real gap, so KI works again.
+    private static final double BALL_DROP_RPM = 100;
+    private static final double BALL_DROP_SECONDS = 1.5;
+
     // Extra power multiplier on the feedforward (load + friction). Raise if it settles below the
     // target even with the encoder broken.
     // 2026-12-18: 1.05 gave power 0.40 -> ~1865 RPM for a 2300 target with no correction, so 1.25 gets
@@ -62,7 +67,10 @@ public class Shooter extends SubsystemBase {
     private final ElapsedTime noEncoderTimer = new ElapsedTime();
     private final ElapsedTime loopTimer = new ElapsedTime();
 
+    private final ElapsedTime dropTimer = new ElapsedTime(); // since the speed was last near the target
+
     private boolean running = false;
+    private boolean reachedSpeed = false; // since the last start
     private boolean encoderBroken = false;
     private double targetRpm = TARGET_RPM;
     private double power = 0;
@@ -94,6 +102,7 @@ public class Shooter extends SubsystemBase {
         if (!running) {
             noEncoderTimer.reset();
             trim = 0;
+            reachedSpeed = false;
         }
         running = true;
         targetRpm = clamp(rpm, 0, MAX_RPM);
@@ -155,7 +164,12 @@ public class Shooter extends SubsystemBase {
             }
 
             double error = targetRpm - rpm;
-            if (Math.abs(error) < TRIM_ZONE_RPM) trim = clamp(trim + KI * error * dt, -MAX_TRIM, MAX_TRIM);
+            if (Math.abs(error) < BALL_DROP_RPM) {
+                reachedSpeed = true;
+                dropTimer.reset();
+            }
+            boolean ballDrop = reachedSpeed && error >= BALL_DROP_RPM && dropTimer.seconds() < BALL_DROP_SECONDS;
+            if (Math.abs(error) < TRIM_ZONE_RPM && !ballDrop) trim = clamp(trim + KI * error * dt, -MAX_TRIM, MAX_TRIM);
             double correction = encoderBroken ? 0 : KP * error + trim;
             power = clamp(feedforward + correction, 0, 1);
             flywheel.setPower(power);
