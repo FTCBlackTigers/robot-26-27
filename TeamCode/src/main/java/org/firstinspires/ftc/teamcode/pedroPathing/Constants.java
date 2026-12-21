@@ -6,7 +6,6 @@ import com.pedropathing.controllers.Controller;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Matrix;
 import com.pedropathing.math.Vector2D;
-import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.PinpointConfig;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
@@ -35,7 +34,7 @@ public class Constants {
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
 
         c.powerThreshold.set(0.01);
-        c.manualBrakeMode.set(true); // TeleOp: BRAKE when the sticks are released (paths always FLOAT, Pedro holds the end pose itself)
+        c.manualBrakeMode.set(true); // TeleOp: BRAKE when the sticks are released (paths FLOAT, holding the end of a path BRAKE: HoldBrakeMecanum)
     });
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
@@ -89,10 +88,13 @@ public class Constants {
             }
     );
     public static Follower createFollower(HardwareMap hardwareMap) {
-        return new Follower(
+        HoldBrakeMecanum drivetrain = new HoldBrakeMecanum(hardwareMap, drivetrainConfig);
+        Follower follower = new Follower(
                 new PinpointLocalizer(hardwareMap, localizerConfig),
-                new Mecanum(hardwareMap, drivetrainConfig),
+                drivetrain,
                 new Foresight(foresightConfig)
         );
+        drivetrain.brakeWhile(follower::holding);
+        return follower;
     }
 }

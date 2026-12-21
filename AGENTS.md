@@ -20,6 +20,9 @@
   overshoots forward/back, use the 2026-12-09 fallback values in the comment above it. The forward pod missed ~4 in on one
   hand push on 2026-12-15, so check for slipping (push out and back, x returns to 0) before tuning.
   Re-run Odometry Check, then the tuner, after drive or odometry changes.
+- Pedro drives paths AND holds their end in FLOAT, so the robot rolled freely after a path. `HoldBrakeMecanum` (used by
+  `Constants.createFollower`) brakes while holding only. Keep FLOAT during paths: the tuner measured braking that way.
+  Not yet run on the robot. Stopping the OpMode in the middle of a path still coasts.
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
 - Autos that use mechanisms extend `opmodes/AutonomousBase` and use the SolversLib commands (Kobi's decision; don't
