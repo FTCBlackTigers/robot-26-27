@@ -41,10 +41,11 @@ public class Robot {
     public static final double READY_TOLERANCE_RPM = 100;
 
     /**
-     * Added to the distance RPM when the last ball seen was red / blue (bigger than yellow). Kobi's pick (2026-12-19), not measured yet: at one
+     * Added to the distance RPM when the last ball seen was red / blue (bigger than yellow). Still a guess: 1000 until 2026-12-21, lowered
+     * because a shot went too high (~40% more speed is about twice the range). To measure: at one
      * spot find the speed that works with operator B for yellow and for red / blue, and put the difference here.
      */
-    public static double NECTAR_EXTRA_RPM = 1000;
+    public static double NECTAR_EXTRA_RPM = 300;
 
     public final Drivetrain drivetrain;
     public final Intake intake;
