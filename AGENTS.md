@@ -45,6 +45,8 @@
 - REV Color Sensor V3 is named `sensor` (`ColorSensor`). Last ball seen red/blue (NECTAR, 3.6 in; yellow POLLEN is 2.8 in)
   adds `Robot.NECTAR_EXTRA_RPM` to the distance speed (operator A, X and autos; not manual B, so B can measure it).
   The 1000 RPM (Kobi's pick), the distance limit and the hue limits are unmeasured. Mount position not known.
+  It dropped off I2C on 2026-12-21: failed reads are all zeros, so ~0.5 s of zeros forgets the last ball (no extra RPM) and telemetry
+  says COLOR SENSOR NOT ANSWERING. The speed follows the LAST ball seen, so with mixed colors loaded the first shot can get the wrong speed.
 - One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 1 s. X again cancels.
   It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg

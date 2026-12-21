@@ -24,6 +24,9 @@ public class ColorSensor extends SubsystemBase {
     public static double YELLOW_BLUE_HUE = 150;
     public static double BLUE_RED_HUE = 300;
 
+    // A failed I2C read comes back as all zeros. This many in a row (~0.5 s) = the sensor dropped out
+    static final int DEAD_READS = 10;
+
     public enum Ball { NONE, YELLOW, RED, BLUE }
 
     private final Telemetry telemetry;
@@ -34,6 +37,7 @@ public class ColorSensor extends SubsystemBase {
     private double hue = Double.NaN;
     private Ball current = Ball.NONE;
     private Ball lastBall = Ball.NONE;
+    private int zeroReads = 0;
 
     public ColorSensor(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
@@ -52,10 +56,25 @@ public class ColorSensor extends SubsystemBase {
 
     /**
      * The last ball seen was a red / blue one (NECTAR). Remembered until a different ball is seen, because the ball has
-     * already passed the sensor while the flywheel is shooting it.
+     * already passed the sensor while the flywheel is shooting it. Forgotten when the sensor drops out: on 2026-12-21 it
+     * lost its I2C connection, and an old red / blue ball would have kept the extra RPM on for every shot after that.
      */
     public boolean isNectar() {
         return lastBall == Ball.RED || lastBall == Ball.BLUE;
+    }
+
+    /** The sensor is configured but stopped answering (loose cable?). */
+    public boolean isDead() {
+        return isDead(zeroReads);
+    }
+
+    static boolean isDead(int zeroReads) {
+        return zeroReads >= DEAD_READS;
+    }
+
+    /** All-zero readings in a row, including this one. A working sensor always reads some light. */
+    static int countZeroReads(int soFar, double r, double g, double b, double rawDistance) {
+        return r == 0 && g == 0 && b == 0 && rawDistance == 0 ? soFar + 1 : 0;
     }
 
     /** A ball of the other alliance is at the sensor now. Holding those is a foul (G408). */
@@ -94,6 +113,13 @@ public class ColorSensor extends SubsystemBase {
             // Two readings in a row, so the edge of a passing ball doesn't count as another color
             if (seen != Ball.NONE && seen == current) lastBall = seen;
             current = seen;
+
+            zeroReads = countZeroReads(zeroReads, color.red, color.green, color.blue, sensor.getRawLightDetected());
+            if (isDead()) lastBall = Ball.NONE;
+        }
+        if (isDead()) {
+            telemetry.addLine("COLOR SENSOR NOT ANSWERING: check its cable. Shooting at the yellow ball speed.");
+            return;
         }
         telemetry.addData("Color sensor", "%s  (distance %.2f in  hue %.0f)", current, distanceIn, hue);
         if (seesOpponentBall()) telemetry.addLine("WRONG BALL: that's the other alliance's color");
