@@ -114,7 +114,7 @@ public class Robot {
         driver.getGamepadButton(GamepadKeys.Button.Y)
                 .whenPressed(new InstantCommand(drivetrain::toggleFieldCentric));
         // RT hold = turn to face the Limelight target. It takes over the drivetrain, so the sticks pause
-        // while it's held. Keep it off any button that's also used while driving.
+        // while it's held. Keexp it off any button that's also used while driving.
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > TRIGGER_THRESHOLD)
                 .whileActiveOnce(new AimAtTarget(drivetrain, limelight));
 
@@ -124,13 +124,6 @@ public class Robot {
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenHeld(new IntakeOut(intake));
 
-        // Operator (bumpers still run the intake too, as a backup)
-        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenHeld(new IntakeIn(intake));
-        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whenHeld(new IntakeOut(intake));
-        operator.getGamepadButton(GamepadKeys.Button.A)
-                .whenHeld(shooterFromDistance());
         operator.getGamepadButton(GamepadKeys.Button.B)
                 .whenHeld(new ManualShootingCommand(shooter));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
