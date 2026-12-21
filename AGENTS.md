@@ -31,8 +31,8 @@
   Hold-commands never finish: end them with `withTimeout` or `deadlineWith`. `AutoPath2` is the example.
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
   (dpad tunes it). The table has 5 rows, 47-65 in (2026-12-16/18; add more, steps in `shootingCalc`; measure
-  again after changing `Shooter` gains). From 44 in nothing went in at any speed (fixed angle). The 65 in row (2200) is
-  lower than 59 in (2300), which a fixed angle doesn't predict; re-test both on one goal if far shots miss. Rumble: gamepad1 two blips =
+  again after changing `Shooter` gains). From 44 in nothing went in at any speed (fixed angle). The rows are
+  smoothed from measurements that zigzagged by 100 RPM (originals in the comment there); not yet shot. Rumble: gamepad1 two blips =
   aimed and inside the table's distances, gamepad2 buzz = flywheel at speed.
   Pinpoint distance isn't used: TeleOp starts with a leftover position, so it doesn't know where the goal is.
   Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
