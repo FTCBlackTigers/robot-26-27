@@ -2,18 +2,14 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
-import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
 import org.firstinspires.ftc.teamcode.commands.drive.AimAtTarget;
 import org.firstinspires.ftc.teamcode.commands.drive.DriveWithController;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
@@ -42,20 +38,13 @@ public class Robot {
 
     /** Pointing this close to the goal counts as aimed, for the rumble and the one-button shot. */
     private static final double SPOT_AIM_DEG = 5;
-    private static final double READY_TOLERANCE_RPM = 100;
-    /** The one-button shot waits for this; if it can't get there before its timeout, SPOT_AIM_DEG is good enough. */
-    public static double SHOT_AIM_DEG = 2;
+    public static final double READY_TOLERANCE_RPM = 100;
 
     /**
      * Added to the distance RPM when the last ball seen was red / blue (bigger than yellow). Kobi's pick (2026-12-19), not measured yet: at one
      * spot find the speed that works with operator B for yellow and for red / blue, and put the difference here.
      */
     public static double NECTAR_EXTRA_RPM = 1000;
-
-    // One-button shot (operator X)
-    public static long SHOT_SETTLE_MS = 200;         // the pause: must still be ready after this, then it feeds
-    public static long SHOT_READY_TIMEOUT_MS = 4000; // not ready by then = give up without feeding
-    public static long SHOT_FEED_MS = 1000;          // how long the funnel runs. Raise it if balls are left inside
 
     public final Drivetrain drivetrain;
     public final Intake intake;
@@ -94,32 +83,9 @@ public class Robot {
                 && shootingCalc.inRange(limelight.getDistanceFromTarget());
     }
 
-    private boolean isAimed() {
+    /** Our goal is in view and the robot points roughly at it. */
+    public boolean isAimed() {
         return limelight.hasGoal() && Math.abs(limelight.getAimTx()) < SPOT_AIM_DEG;
-    }
-
-    private boolean readyToShoot() {
-        return isAimed() && Math.abs(limelight.getAimTx()) < SHOT_AIM_DEG && !drivetrain.isMoving() && shooter.atSpeed(READY_TOLERANCE_RPM);
-    }
-
-    /**
-     * The whole shot as one command: aim and spin up together, short pause, feed, stop everything.
-     * Never feeds when the goal isn't in view or the robot isn't pointing at it: {@code onGiveUp} runs instead.
-     */
-    public Command aimAndShoot(Runnable onGiveUp) {
-        return new SequentialCommandGroup(
-                new SequentialCommandGroup(
-                        // Checked twice: while swinging past the goal it can look ready for an instant
-                        new WaitUntilCommand(this::readyToShoot),
-                        new WaitCommand(SHOT_SETTLE_MS),
-                        new WaitUntilCommand(this::readyToShoot)
-                ).withTimeout(SHOT_READY_TIMEOUT_MS),
-                new ConditionalCommand(
-                        new Funnel_In(funnel).withTimeout(SHOT_FEED_MS),
-                        new InstantCommand(onGiveUp),
-                        // With a dead encoder atSpeed() is never true: by the timeout it has spun up anyway, so shoot
-                        () -> isAimed() && (shooter.atSpeed(READY_TOLERANCE_RPM) || shooter.isEncoderBroken()))
-        ).deadlineWith(new AimAtTarget(drivetrain, limelight), shooterFromDistance());
     }
 
     /**
@@ -179,7 +145,7 @@ public class Robot {
 
         // One press runs the whole shot. It turns the robot, so the driver's sticks pause until it ends.
         operator.getGamepadButton(GamepadKeys.Button.X)
-                .toggleWhenPressed(aimAndShoot(() -> gamepad2.rumble(800)));
+                .toggleWhenPressed(new AimAndShoot(this, () -> gamepad2.rumble(800)));
 
         // Rumble
         new Trigger(new Debounced(this::atShootingSpot, 300))
