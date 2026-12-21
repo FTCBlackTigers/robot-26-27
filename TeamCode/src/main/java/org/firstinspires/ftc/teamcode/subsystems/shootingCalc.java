@@ -17,14 +17,14 @@ public class shootingCalc {
     public static final ShootParams[] TABLE = {
             // new ShootParams(distance, rpm),
             // 2026-12-16, red goal, near basket up. From 44 in nothing went in at any speed: too steep for the fixed angle.
-            // Kobi's rows, 2026-12-21: the first 3 balls went in perfectly (distance not written down, not the back of the field).
-            // The 4th came late and went too high; suspected Shooter's KI overshoot after a burst, not these numbers.
-            // Older measurements (12-16/18, steps of 100): 47 = 2300, 53 = 2200, 55 = 2200, 59 = 2300, 65 = 2200.
+            // 2026-12-21, not yet shot. 47 = 2320, 53 = 2340, 55 = 2370, 59 = 2420, 65 = 2450 made 3 perfect shots from an unknown
+            // spot (not the back), then missed from another spot and from fully back. So: slower far away, around the measured 59 in row.
+            // Measured 12-16/18 in steps of 100: 47 = 2300, 53 = 2200, 55 = 2200, 59 = 2300, 65 = 2200.
             new ShootParams(47, 2320),
-            new ShootParams(53, 2340),
-            new ShootParams(55, 2370),
-            new ShootParams(59, 2420),
-            new ShootParams(65, 2450),
+            new ShootParams(53, 2300),
+            new ShootParams(55, 2300),
+            new ShootParams(59, 2300),
+            new ShootParams(65, 2320),
     };
 
     private static final double RANGE_MARGIN_IN = 2;

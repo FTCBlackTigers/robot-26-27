@@ -32,7 +32,7 @@
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
   (dpad tunes it). The table has 5 rows, 47-65 in (2026-12-16/18; add more, steps in `shootingCalc`; measure
   again after changing `Shooter` gains). From 44 in nothing went in at any speed (fixed angle). The rows are
-  Kobi's 2026-12-21 numbers (first 3 balls perfect, 4th late and too high). `Shooter` now pauses KI while a ball slows the wheel; not yet run on the robot. Rumble: gamepad1 two blips =
+  a nearly flat 2300-2320 (2026-12-21, not yet shot; history in the comment there). `Shooter` now pauses KI while a ball slows the wheel; not yet run on the robot. Rumble: gamepad1 two blips =
   aimed and inside the table's distances, gamepad2 buzz = flywheel at speed.
   Pinpoint distance isn't used: TeleOp starts with a leftover position, so it doesn't know where the goal is.
   Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
