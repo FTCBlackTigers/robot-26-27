@@ -17,14 +17,14 @@ public class shootingCalc {
     public static final ShootParams[] TABLE = {
             // new ShootParams(distance, rpm),
             // 2026-12-16, red goal, near basket up. From 44 in nothing went in at any speed: too steep for the fixed angle.
-            // Smoothed 2026-12-21, not yet shot. Measured 12-16/18 in steps of 100: 47 = 2300, 53 = 2200, 55 = 2200, 59 = 2300,
+            // Smoothed 2026-12-21, then +30 (Kobi: better slightly far than short), not yet shot. Measured 12-16/18 in steps of 100: 47 = 2300, 53 = 2200, 55 = 2200, 59 = 2300,
             // 65 = 2200. That zigzag is measuring error. With a fixed angle the speed is nearly flat here and rises up close.
             // 2320-2450 (faster with distance) was in the code on 12-21 when shots went too far.
-            new ShootParams(47, 2270),
-            new ShootParams(53, 2230),
-            new ShootParams(55, 2230),
-            new ShootParams(59, 2230),
-            new ShootParams(65, 2250),
+            new ShootParams(47, 2300),
+            new ShootParams(53, 2260),
+            new ShootParams(55, 2260),
+            new ShootParams(59, 2260),
+            new ShootParams(65, 2280),
     };
 
     private static final double RANGE_MARGIN_IN = 2;
