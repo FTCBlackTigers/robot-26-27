@@ -87,14 +87,22 @@ public class Constants {
                 c.naturalStrafeDeceleration.set(72.17693123054212);
             }
     );
+
+    /**
+     * Speed limit for every auto path (0-1, part of the top speed). Lowered 2026-12-23 because autos hit the wall. Raise it
+     * in small steps once they drive right. Pedro limits the speed, not the motor power, and braking stays full.
+     */
+    public static double AUTO_SPEED = 0.5;
+
     public static Follower createFollower(HardwareMap hardwareMap) {
+        foresightConfig.maxPathSpeed.set(AUTO_SPEED); // here, so pasting a new tuner result can't lose it
         HoldBrakeMecanum drivetrain = new HoldBrakeMecanum(hardwareMap, drivetrainConfig);
         Follower follower = new Follower(
                 new PinpointLocalizer(hardwareMap, localizerConfig),
                 drivetrain,
                 new Foresight(foresightConfig)
         );
-        drivetrain.brakeWhile(follower::holding);
+        drivetrain.setFollower(follower);
         return follower;
     }
 }

@@ -22,17 +22,18 @@ public class AutoPath3 extends AutonomousBase {
 
     // Each path starts at the pose where the last one ended. The export had separate start poses with headings that
     // didn't match (point 5 start 207 after 270, point 7 end 107 then 108), which makes the robot turn suddenly
+    // Poses are the robot CENTER, kept 14 in from the walls (2026-12-23) so it can turn without its corners hitting
     private final Pose start = poseFactory.of(56, 8, 270);
     private final Pose path1 = poseFactory.of(56, 16.9941, 270);
-    private final Pose point2 = poseFactory.of(19.6533, 8.3327, 180);
-    private final Pose point3 = poseFactory.of(10.0717, 8.746, 180);
+    private final Pose point2 = poseFactory.of(19.6533, 14, 180);
+    private final Pose point3 = poseFactory.of(14, 14, 180);
     private final Pose point4 = poseFactory.of(43.4199, 123.4056, 270);
     private final Pose point5 = poseFactory.of(60.0437, 129.719, 90);
-    private final Pose point6 = poseFactory.of(46.925, 131.8191, 90);
+    private final Pose point6 = poseFactory.of(46.925, 130, 90);
     private final Pose point7 = poseFactory.of(46.9006, 117.1271, 108);
-    private final Pose point8 = poseFactory.of(47.0191, 131.6237, 90);
+    private final Pose point8 = poseFactory.of(47.0191, 130, 90);
     private final Pose point9 = poseFactory.of(46.684, 117.0634, 108);
-    private final Pose point10 = poseFactory.of(10.6747, 116.1887, 108);
+    private final Pose point10 = poseFactory.of(14, 116.1887, 108);
 
     @Override
     protected Pose startPose() {

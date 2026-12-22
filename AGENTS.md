@@ -23,6 +23,10 @@
 - Pedro drives paths AND holds their end in FLOAT, so the robot rolled freely after a path. `HoldBrakeMecanum` (used by
   `Constants.createFollower`) brakes while holding only. Keep FLOAT during paths: the tuner measured braking that way.
   Not yet run on the robot. Stopping the OpMode in the middle of a path still coasts.
+- Autos hit a wall (reported 2026-12-23; which auto and why unknown). Added since, not yet run on the robot: `Constants.AUTO_SPEED` 0.5 (raise in
+  steps), `WallGuard` (inside `HoldBrakeMecanum`, autos only: no power toward a close wall; motors on but not moving 0.7 s = stops until the next INIT,
+  with a Driver Station warning), start pose set again at START, INIT telemetry says how to place the robot (autos start in different directions!),
+  and points at least 14 in from the walls. `WallGuardTest` simulates every auto: add new autos to its list. The runnable samples are `@Disabled`.
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
 - Autos that use mechanisms extend `opmodes/AutonomousBase` and use the SolversLib commands (Kobi's decision; don't
@@ -55,7 +59,8 @@
   during INIT, in TeleOp also while driving; kept from auto to TeleOp) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.
 - Pedro visualizer exports don't compile as-is: fix the package line, import `pedroPathing.Constants`, and change
-  `Constants.create` to `Constants.createFollower`. Points are the robot's center, so keep them off the walls.
+  `Constants.create` to `Constants.createFollower`. Points are the robot's center, so keep them 14-130.
+  In LinearOpMode exports also add `AutonomousBase.showStart` before `waitForStart()` and `follower.setPose(start)` after it (see `simpleauto`).
 - Keep Pedro revhub/path following enabled. Hardware initialization occurs at OpMode INIT.
 - Build success is not proof of hub startup; report physical startup verification separately.
 - Intake smoke test requires only `INTAKE`: gamepad1 RB/LB hold runs intake/outtake,

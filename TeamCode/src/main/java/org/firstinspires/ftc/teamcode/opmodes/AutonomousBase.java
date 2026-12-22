@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
@@ -87,7 +88,22 @@ public abstract class AutonomousBase extends CommandOpMode {
     @Override
     public void initialize_loop() {
         Limelight.chooseAlliance(gamepad1, telemetry);
+        showStart(telemetry, startPose());
         telemetry.update();
+    }
+
+    /** Runs once at START. Set again here: moving the robot after INIT changes the position the Pinpoint measured. */
+    @Override
+    public void preRun() {
+        robot.drivetrain.setPose(startPose());
+    }
+
+    /** Tells the drive team how to place the robot. The autos start in different directions, and a wrong one drives into a wall. */
+    public static void showStart(Telemetry telemetry, Pose start) {
+        String[] walls = {"RIGHT (x = 144)", "TOP (y = 144)", "LEFT (x = 0)", "BOTTOM (y = 0)"};
+        int wall = Math.floorMod((int) Math.round(Math.toDegrees(start.heading()) / 90), 4);
+        telemetry.addLine("PLACE THE ROBOT: intake points to the " + walls[wall] + " wall of the Pedro map");
+        telemetry.addData("Robot center", "x %.0f  y %.0f", start.x(), start.y());
     }
 
     @Override

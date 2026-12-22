@@ -14,21 +14,22 @@ public class AutoPath2 extends AutonomousBase {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
+    // Poses are the robot CENTER, kept 14 in from the walls (2026-12-23) so it can turn without its corners hitting
     private final Pose start = poseFactory.of(55.445, 7.406, 90);
     private final Pose fff = poseFactory.of(55.4378, 21.4555, 90);
     private final Pose point2Start = poseFactory.of(55.4378, 21.4555, 90);
     private final Pose point2 = poseFactory.of(55.5636, 121.986, 90);
     private final Pose point3Start = poseFactory.of(55.5636, 121.986, 90);
-    private final Pose point3 = poseFactory.of(47.1396, 130.4651, 90);
-    private final Pose point4Start = poseFactory.of(47.1396, 130.4651, 90);
+    private final Pose point3 = poseFactory.of(47.1396, 130, 90);
+    private final Pose point4Start = poseFactory.of(47.1396, 130, 90);
     private final Pose point4 = poseFactory.of(73.7562, 115.8647, 270);
     // The export had 90 here, but path 4 ends at 270: the robot would spin 180 at once when path 5 starts
     private final Pose point5Start = poseFactory.of(73.7562, 115.8647, 270);
     private final Pose point5 = poseFactory.of(118.304, 95.2821, 0);
     private final Pose point6Start = poseFactory.of(118.304, 95.2821, 0);
-    private final Pose point6 = poseFactory.of(131.2028, 94.8996, 0);
-    private final Pose point7Start = poseFactory.of(131.2028, 94.8996, 0);
-    private final Pose point7 = poseFactory.of(58.7262, 131.2937, 270);
+    private final Pose point6 = poseFactory.of(130, 94.8996, 0);
+    private final Pose point7Start = poseFactory.of(130, 94.8996, 0);
+    private final Pose point7 = poseFactory.of(58.7262, 130, 270);
 
     @Override
     protected Pose startPose() {

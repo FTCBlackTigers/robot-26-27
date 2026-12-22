@@ -45,7 +45,10 @@ public class coolthing extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
+        AutonomousBase.showStart(telemetry, start);
+        telemetry.update();
         waitForStart();
+        follower.setPose(start); // again: the robot may have been moved after INIT
         schedule(autoRoutine());
 
         while (opModeIsActive()) {

@@ -14,6 +14,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
             import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.opmodes.AutonomousBase;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(name = "Aviv Metsalem Manolim", group = "Autonomous")
@@ -23,26 +24,27 @@ public class Aviv_metsalem_manolim extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
+    // Poses are the robot CENTER, kept 14 in from the walls (2026-12-23) so it can turn without its corners hitting
     private final Pose start = poseFactory.of(59.5553, 8.9481, 270);
-    private final Pose point1 = poseFactory.of(59.4981, 11.9069, 270);
-    private final Pose point2Start = poseFactory.of(59.4981, 11.9069, 270);
-    private final Pose point2 = poseFactory.of(20.1232, 8.8834, 180);
-    private final Pose point3Start = poseFactory.of(20.1232, 8.8834, 180);
-    private final Pose point3 = poseFactory.of(6.1819, 7.4849, 180);
-    private final Pose point4Start = poseFactory.of(6.1819, 7.4849, 180);
-    private final Pose point4 = poseFactory.of(57.8253, 131.5655, 270);
-    private final Pose point5Start = poseFactory.of(57.8253, 131.5655, 270);
-    private final Pose point5 = poseFactory.of(46.7079, 134.9185, 90);
-    private final Pose point6Start = poseFactory.of(46.7079, 134.9185, 90);
-    private final Pose point6 = poseFactory.of(58.5841, 134.621, 90);
-    private final Pose point7Start = poseFactory.of(58.5841, 134.621, 90);
+    private final Pose point1 = poseFactory.of(59.4981, 14, 270);
+    private final Pose point2Start = poseFactory.of(59.4981, 14, 270);
+    private final Pose point2 = poseFactory.of(20.1232, 14, 180);
+    private final Pose point3Start = poseFactory.of(20.1232, 14, 180);
+    private final Pose point3 = poseFactory.of(14, 14, 180);
+    private final Pose point4Start = poseFactory.of(14, 14, 180);
+    private final Pose point4 = poseFactory.of(57.8253, 130, 270);
+    private final Pose point5Start = poseFactory.of(57.8253, 130, 270);
+    private final Pose point5 = poseFactory.of(46.7079, 130, 90);
+    private final Pose point6Start = poseFactory.of(46.7079, 130, 90);
+    private final Pose point6 = poseFactory.of(58.5841, 130, 90);
+    private final Pose point7Start = poseFactory.of(58.5841, 130, 90);
     private final Pose point7 = poseFactory.of(46.464, 126.1483, 90);
     private final Pose point8Start = poseFactory.of(46.464, 126.1483, 90);
-    private final Pose point8 = poseFactory.of(46.808, 134.6064, 90);
-    private final Pose point9Start = poseFactory.of(46.808, 134.6064, 90);
-    private final Pose point9 = poseFactory.of(58.0942, 131.8073, 90);
-    private final Pose point10Start = poseFactory.of(58.0942, 131.8073, 90);
-    private final Pose point10 = poseFactory.of(6.1255, 105.8515, 90);
+    private final Pose point8 = poseFactory.of(46.808, 130, 90);
+    private final Pose point9Start = poseFactory.of(46.808, 130, 90);
+    private final Pose point9 = poseFactory.of(58.0942, 130, 90);
+    private final Pose point10Start = poseFactory.of(58.0942, 130, 90);
+    private final Pose point10 = poseFactory.of(14, 105.8515, 90);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -67,7 +69,10 @@ public class Aviv_metsalem_manolim extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
+        AutonomousBase.showStart(telemetry, start);
+        telemetry.update();
         waitForStart();
+        follower.setPose(start); // again: the robot may have been moved after INIT
         schedule(autoRoutine());
 
         while (opModeIsActive()) {

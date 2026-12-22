@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.pedroCommand.HoldPointCommand;
 import com.seattlesolvers.solverslib.pedroCommand.TurnCommand;
@@ -23,6 +24,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
  * Shows every constructor of the Pedro commands, run one after another in a SequentialCommandGroup.
  * For a full autonomous, look at PedroAutoSample.
  */
+@Disabled // never sets a start position, so it could drive anywhere
 @Autonomous
 public class PedroCommands extends CommandOpMode {
     Follower follower;

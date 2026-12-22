@@ -13,6 +13,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import org.firstinspires.ftc.teamcode.opmodes.AutonomousBase;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(name = "idk", group = "Autonomous")
@@ -43,7 +44,10 @@ public class idk extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
+        AutonomousBase.showStart(telemetry, start);
+        telemetry.update();
         waitForStart();
+        follower.setPose(start); // again: the robot may have been moved after INIT
         schedule(autoRoutine());
 
         while (opModeIsActive()) {

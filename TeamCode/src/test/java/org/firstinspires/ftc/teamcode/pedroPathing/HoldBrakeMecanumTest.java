@@ -37,10 +37,11 @@ public class HoldBrakeMecanumTest {
         FakeLocalizer localizer = new FakeLocalizer();
         HoldBrakeMecanum drivetrain = new HoldBrakeMecanum(map, Constants.drivetrainConfig);
         Follower follower = new Follower(localizer, drivetrain, new Foresight(Constants.foresightConfig));
-        drivetrain.brakeWhile(follower::holding);
+        drivetrain.setFollower(follower);
 
-        Pose start = new Pose(0, 0, 0);
-        Pose end = new Pose(40, 0, 0);
+        Pose start = new Pose(40, 40, 0);
+        Pose end = new Pose(80, 40, 0);
+        localizer.setPose(start);
         follower.follow(Paths.line(start, end).linear(start, end));
         follower.update(0.02);
         assertEquals(ZeroPowerBehavior.FLOAT, behavior);
