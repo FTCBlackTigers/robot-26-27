@@ -18,6 +18,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class ColorSensor extends SubsystemBase {
     public static final String DEVICE_NAME = "sensor";
     private static final double READ_EVERY_MS = 50; // each read takes a few ms of loop time, so not every loop
+    // Every failed read can hold up the whole loop (driving, aiming, flywheel), so a dead sensor is only tried once a second
+    private static final double RETRY_DEAD_MS = 1000;
     public static double BALL_DISTANCE_IN = 2;      // closer than this = a ball is there
     // Hue limits. This sensor's green reads strong: yellow is usually ~85, red ~15, blue ~180
     public static double RED_YELLOW_HUE = 45;
@@ -102,7 +104,7 @@ public class ColorSensor extends SubsystemBase {
             telemetry.addData("Color sensor", "not in the configuration (name \"%s\", type REV Color Sensor V3)", DEVICE_NAME);
             return;
         }
-        if (!hasReading || timer.milliseconds() >= READ_EVERY_MS) {
+        if (!hasReading || timer.milliseconds() >= (isDead() ? RETRY_DEAD_MS : READ_EVERY_MS)) {
             timer.reset();
             hasReading = true;
             NormalizedRGBA color = sensor.getNormalizedColors();

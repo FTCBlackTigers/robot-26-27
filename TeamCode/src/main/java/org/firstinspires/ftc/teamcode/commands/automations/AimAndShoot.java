@@ -10,14 +10,14 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.drive.AimAtTarget;
-import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
+import org.firstinspires.ftc.teamcode.commands.intake.FeedAtSpeed;
 
 /**
  * The one-button shot (operator X).
  * <ol>
  *   <li>Turn to the goal and spin up the flywheel, both until the end.</li>
  *   <li>Wait until ready: aimed, standing still, flywheel at speed. Pause, then check again.</li>
- *   <li>Run the funnel to feed the balls, then stop everything.</li>
+ *   <li>Run the funnel to feed the balls, pausing while the flywheel is slow, then stop everything.</li>
  * </ol>
  * Never feeds when the goal isn't in view or the robot isn't pointing at it: {@code onGiveUp} runs instead.
  */
@@ -26,7 +26,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     public static double AIM_DEG = 2;
     public static long SETTLE_MS = 200;         // the pause: must still be ready after this, then it feeds
     public static long READY_TIMEOUT_MS = 4000; // not ready by then = feed only if roughly aimed and at speed, else give up
-    public static long FEED_MS = 1000;          // how long the funnel runs. Raise it if balls are left inside
+    public static long FEED_MS = 1000;          // how long the funnel runs, pauses for the flywheel not counted. Raise it if balls are left inside
 
     public AimAndShoot(Robot robot, Runnable onGiveUp) {
         super(
@@ -48,7 +48,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
 
     private static Command feedOrGiveUp(Robot robot, Runnable onGiveUp) {
         return new ConditionalCommand(
-                new Funnel_In(robot.funnel).withTimeout(FEED_MS),
+                new FeedAtSpeed(robot.funnel, robot.shooter, FEED_MS),
                 new InstantCommand(onGiveUp),
                 () -> canFeed(robot));
     }

@@ -68,8 +68,9 @@ public class Robot {
         flower = new Flower(hardwareMap, telemetry);
         colorSensor = new ColorSensor(hardwareMap, telemetry);
 
-        // Registered subsystems get periodic() called every loop
-        CommandScheduler.getInstance().registerSubsystem(drivetrain, intake, shooter, funnel, flower, limelight, colorSensor);
+        // Registered subsystems get periodic() called every loop, and their telemetry shows in this order. Shooter and goal first:
+        // with warnings on the Driver Station, only the first few lines fit on the screen
+        CommandScheduler.getInstance().registerSubsystem(shooter, limelight, drivetrain, intake, funnel, flower, colorSensor);
     }
 
     /** Shooter on, with the speed from the Limelight distance, faster for a red / blue ball. A new command each time (a command can't be reused in groups). */
