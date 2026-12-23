@@ -8,7 +8,8 @@ import com.pedropathing.math.Velocity;
  * Last safety check on Pedro's drive power in autos (never TeleOp driving). Two independent rules:
  * <ul>
  * <li>Close to a wall, remove the part of the power that pushes toward it. Only as good as the position.</li>
- * <li>Power on but not moving for {@link #STUCK_SECONDS}: stop driving until the next INIT. This one works with a wrong
+ * <li>Power on but not moving for {@link #STUCK_SECONDS}: stop driving until that path is given up. Only
+ * {@code driveInto} gives a path up, so any other auto stays stopped until the next INIT. This one works with a wrong
  * position too: robot placed wrong, or the Pinpoint unplugged / not answering.</li>
  * </ul>
  */
@@ -33,6 +34,7 @@ class WallGuard {
 
     /** @param following true on a path, false while holding its end (pushing without moving is normal there) */
     DrivePowers limit(DrivePowers powers, Pose pose, Velocity velocity, boolean following, double seconds) {
+        if (!following) stopped = false; // the path was given up: the next one may try, e.g. back away from the flower
         if (stopped) return DrivePowers.zero();
         powers = awayFromWalls(powers, pose, velocity);
 

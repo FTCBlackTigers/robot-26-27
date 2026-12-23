@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandBase;
 
 import org.firstinspires.ftc.teamcode.subsystems.Funnel;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 /**
@@ -17,9 +18,11 @@ public class FeedAtSpeed extends CommandBase {
     public static double RESUME_DROP_RPM = 50; // back to this close = next ball (the encoder reads in steps of ~43 RPM)
     public static double MAX_PAUSE_MS = 1500;  // never gets back to speed (weak battery, stuck ball) = feed anyway
     public static double MAX_MS = 6000;
-    public static double FUNNEL_POWER = 0.6;   // at full power two balls left 0.1 s apart, too quick to pause in between
+    // Full power: at 0.6 one ball went in, but with 4 loaded none came out (2026-12-23). Two balls can leave 0.1 s apart now
+    public static double FUNNEL_POWER = 1.0;
 
     private final Funnel funnel;
+    private final Intake intake;
     private final Shooter shooter;
     private final double feedMs;
     private final ElapsedTime total = new ElapsedTime();
@@ -27,11 +30,13 @@ public class FeedAtSpeed extends CommandBase {
     private double fedMs, pausedMs;
     private boolean feeding;
 
-    public FeedAtSpeed(Funnel funnel, Shooter shooter, long feedMs) {
+    public FeedAtSpeed(Funnel funnel, Intake intake, Shooter shooter, long feedMs) {
+        this.intake = intake;
         this.funnel = funnel;
         this.shooter = shooter;
         this.feedMs = feedMs;
-        addRequirements(funnel); // not the shooter: ShooterCommand is running it
+        // Not the shooter: ShooterCommand is running it. Not the intake: the driver pressing it must not cancel the shot
+        addRequirements(funnel);
     }
 
     @Override
@@ -51,10 +56,12 @@ public class FeedAtSpeed extends CommandBase {
         feeding = shouldFeed(feeding, shooter.getTargetRpm() - shooter.getRpm(), shooter.isEncoderBroken(), pausedMs);
         if (feeding) {
             funnel.transfer(FUNNEL_POWER);
+            intake.intake(); // pushes the balls behind up to the funnel
             fedMs += dt;
             if (pausedMs <= MAX_PAUSE_MS) pausedMs = 0; // once it gave up waiting, it keeps feeding
         } else {
             funnel.stop();
+            intake.stop();
             pausedMs += dt;
         }
     }
@@ -71,5 +78,6 @@ public class FeedAtSpeed extends CommandBase {
     @Override
     public void end(boolean interrupted) {
         funnel.stop();
+        intake.stop();
     }
 }

@@ -53,7 +53,7 @@ public class WallGuardTest {
     }
 
     @Test
-    public void stopsForGoodWhenStuckOnAPath() {
+    public void stopsWhenStuckUntilThePathIsGivenUp() {
         DrivePowers drive = new DrivePowers(0.5, 0, 0);
         Pose middle = new Pose(72, 72, 0);
         guard.limit(drive, middle, STILL, false, 0); // holding: never counts
@@ -66,6 +66,9 @@ public class WallGuardTest {
         guard.limit(drive, middle, STILL, true, 7.8);
         assertTrue(guard.stopped());
         assertEquals(0, guard.limit(drive, middle, new Velocity(20, 0, 0), true, 8).forward(), 1e-9);
+        assertEquals(0, guard.limit(drive, middle, STILL, true, 60).forward(), 1e-9);
+        guard.limit(drive, middle, STILL, false, 61);
+        assertEquals(0.5, guard.limit(drive, middle, STILL, true, 62).forward(), 1e-9);
     }
 
     /**

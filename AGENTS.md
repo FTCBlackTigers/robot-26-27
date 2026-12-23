@@ -23,7 +23,7 @@
   `Constants.createFollower`) brakes while holding only. Keep FLOAT during paths: the tuner measured braking that way.
   Not yet run on the robot. Stopping the OpMode in the middle of a path still coasts.
 - Autos hit a wall (reported 2026-12-23; which auto and why unknown). Added since, not yet run on the robot: `Constants.AUTO_SPEED` 0.5 (raise in
-  steps), `WallGuard` (inside `HoldBrakeMecanum`, autos only: no power toward a close wall; motors on but not moving 0.7 s = stops until the next INIT,
+  steps), `WallGuard` (inside `HoldBrakeMecanum`, autos only: no power toward a close wall; motors on but not moving 0.7 s = stops until that path is given up, which only `driveInto` does,
   with a Driver Station warning), start pose set again at START, INIT telemetry says how to place the robot (autos start in different directions!),
   and points at least 14 in from the walls. `WallGuardTest` simulates every auto: add new autos to its list. Neither knows the flowers or the hive frame (side bars x 47-49 and 95-97, y 52-92): AutoPath2, Aviv, fil and simpleauto still cross the frame. AutoPath hit the red-wall flower (x 0-5, y 48); rerouted 2026-12-23, not yet run. The runnable samples are `@Disabled`.
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
@@ -40,8 +40,9 @@
   Garden: the arm holds the robot off the wall but knocked a ball loose, so it goes in arm out, folds it, goes in again; not yet run. If the first shot gives up, `GideonAuto` stops.
   SolversLib `schedule()` runs the first command's `initialize()` immediately, so `AutonomousBase` schedules at START, not INIT: timers ran out during INIT and
   the first path was skipped (2026-12-23). One of those runs also had the robot placed backwards: it shot a ball at a person outside the field.
-  Flower: in the last video intake and drive motors cut out together 0.8 s after the intake started there (Stop pressed or
-  power lost, unknown; not `WallGuard`, which leaves the intake on), so that pickup is still untested. Its position there is up to ~5 in off sideways. Use `driveInto` for paths, or being blocked for
+  Start and route worked on the last 2026-12-23 run, but no preload ball came out: `FeedAtSpeed` ran the funnel at 0.6, too weak for 4 balls. Now full power plus the intake, not yet run.
+  A full robot can't collect, so the pickups are still untested. In two runs it never backed away from the flower (cause not certain; `WallGuard` stop suspected, so
+  that now ends when `driveInto` gives a path up). Its position there is up to ~5 in off sideways. Use `driveInto` for paths, or being blocked for
   0.7 s makes `WallGuard` stop driving; its `BLOCKED_SPEED` must stay above `WallGuard.STUCK_SPEED`. Battery fell to 9.2 V in one run and both hubs stopped
   answering for a moment: don't tune shots on a low battery.
   `AutoPath`'s shot and some of `AutoPath2`'s (first and fourth stop) still have the FRONT to the hive.
@@ -63,7 +64,7 @@
   The 300 RPM (a guess; was 1000 until 2026-12-21, suspected too high), the distance limit and the hue limits are unmeasured. Mount position not known.
   It dropped off I2C on 2026-12-21: failed reads are all zeros, so ~0.5 s of zeros forgets the last ball (no extra RPM) and telemetry
   says COLOR SENSOR NOT ANSWERING. The speed follows the LAST ball seen, so with mixed colors loaded the first shot can get the wrong speed.
-- One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2 s (pauses not counted). X again cancels.
+- One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2.5 s (pauses not counted). X again cancels.
   `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance choice).
