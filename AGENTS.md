@@ -34,7 +34,10 @@
   Hold-commands never finish: end them with `withTimeout` or `deadlineWith`. `AutoPath2` is the example.
   Start each path at the pose the last one ended at: export headings often differ there, and the robot spins at the stop (`GideonAuto`).
   But an export heading can be a shooting spot: newer exports turn the robot's back to the hive there, because the shooter fires
-  out the back, opposite the intake (confirmed by Kobi 2026-12-23). `AutoPath`'s shot and some of `AutoPath2`'s (first and fourth stop) still have the FRONT to the hive.
+  out the back, opposite the intake (confirmed by Kobi 2026-12-23). `GideonAuto` driven 2026-12-23 (video): start shot all in,
+  position ~1 in off at the second shot, but ~4 in left at the top flower. Garden balls: face the wall and drive into them, driving along the wall pushes
+  them away. Use `driveInto` for any path that ends against something, or `WallGuard` stops the auto. The new pickups haven't run yet.
+  `AutoPath`'s shot and some of `AutoPath2`'s (first and fourth stop) still have the FRONT to the hive.
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
   (dpad tunes it). The table has 5 rows, 47-65 in (2026-12-16/18; add more, steps in `shootingCalc`; measure
   again after changing `Shooter` gains). From 44 in nothing went in at any speed (fixed angle). The rows are

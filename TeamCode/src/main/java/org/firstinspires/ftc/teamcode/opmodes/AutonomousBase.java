@@ -2,16 +2,19 @@ package org.firstinspires.ftc.teamcode.opmodes;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
+import org.firstinspires.ftc.teamcode.util.Debounced;
 
 /**
  * Base for autos that use the robot's SolversLib commands (the same ones as TeleOp). AutoPath2 is a full example.
@@ -74,6 +77,17 @@ public abstract class AutonomousBase extends CommandOpMode {
                 ).withTimeout(READY_TIMEOUT_MS),
                 new Funnel_In(robot.funnel).withTimeout(feedMs)
         );
+    }
+
+    /**
+     * Drives a path that may end against something (balls on a wall, a flower): done when the path ends or the robot is
+     * blocked, and then it holds where it is. A plain FollowPathCommand would keep pushing, and after 0.7 s WallGuard stops
+     * the whole auto. That happened in the garden corner on 2026-12-23.
+     */
+    protected Command driveInto(Path path, double maxPower) {
+        return new FollowPathCommand(follower, path, maxPower).raceWith(new SequentialCommandGroup(
+                new WaitCommand(400), // time to get moving
+                new WaitUntilCommand(new Debounced(() -> !robot.drivetrain.isMoving(), 200))));
     }
 
     @Override
