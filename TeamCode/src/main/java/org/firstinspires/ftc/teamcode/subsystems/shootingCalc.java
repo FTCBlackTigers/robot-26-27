@@ -20,11 +20,13 @@ public class shootingCalc {
             // 2026-12-21, not yet shot. 47 = 2320, 53 = 2340, 55 = 2370, 59 = 2420, 65 = 2450 made 3 perfect shots from an unknown
             // spot (not the back), then missed from another spot and from fully back. So: slower far away, around the measured 59 in row.
             // Measured 12-16/18 in steps of 100: 47 = 2300, 53 = 2200, 55 = 2200, 59 = 2300, 65 = 2200.
-            new ShootParams(47, 2320),
-            new ShootParams(53, 2300),
-            new ShootParams(55, 2300),
-            new ShootParams(59, 2300),
-            new ShootParams(65, 2320),
+            // 2026-12-23: those 2300-2320 were too strong (drivers), so 100 less, about the measured speeds. Not yet shot. FeedAtSpeed
+            // also came in then: every ball now leaves at full speed, not only the first.
+            new ShootParams(47, 2220),
+            new ShootParams(53, 2200),
+            new ShootParams(55, 2200),
+            new ShootParams(59, 2200),
+            new ShootParams(65, 2220),
     };
 
     private static final double RANGE_MARGIN_IN = 2;

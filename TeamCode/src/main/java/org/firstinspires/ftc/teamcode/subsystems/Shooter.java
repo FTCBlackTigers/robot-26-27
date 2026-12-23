@@ -35,7 +35,7 @@ public class Shooter extends SubsystemBase {
     public static double MAX_RPM = 5500;
 
     // Flywheel RPM. Tune on the field with operator dpad up/down, then copy the telemetry number here.
-    public static double TARGET_RPM = 2400;
+    public static double TARGET_RPM = 2200; // 2400 until 2026-12-23: too strong
     public static final double RPM_STEP = 100;
 
     // Power per RPM of error, on top of the feedforward. Raise if it settles below the target, lower if
