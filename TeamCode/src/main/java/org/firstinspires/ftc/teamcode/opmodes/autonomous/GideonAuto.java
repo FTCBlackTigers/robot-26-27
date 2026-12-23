@@ -6,6 +6,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
@@ -24,12 +25,6 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
  */
 @Autonomous(name = "Bestest Goodest Autonomus by the Gideon", group = "Autonomous")
 public class GideonAuto extends AutonomousBase {
-    /**
-     * Which side of the robot points at the hive for a shot. true = the back (opposite the intake): guessed from the newer
-     * exports, which turn their back to the hive at 3 stops. If it stops with the wrong side to the hive, set false.
-     */
-    private static final boolean SHOOTS_OUT_THE_BACK = true;
-
     // Intake keeps running this long after the robot arrived
     private static final long GARDEN_COLLECT_MS = 500;
     private static final long FLOWER_COLLECT_MS = 1500;
@@ -38,24 +33,20 @@ public class GideonAuto extends AutonomousBase {
 
     // Poses are the robot CENTER. The shooting spots are farther from the hive than in the export: closer than ~47 in
     // from the camera to the tags isn't in shootingCalc.TABLE, and from 44 in nothing went in.
+    // The shooter fires out the back (opposite the intake), so at a shoot pose the BACK points at the hive.
     private final Pose start = poseFactory.of(56, 9.2349, 180);
-    private final Pose shootStart = poseFactory.of(56, 18, shotHeading(267));
+    private final Pose shootStart = poseFactory.of(56, 18, 267);
     private final Pose gardenEntry = poseFactory.of(32, 12, 180);
     // As close to the audience wall as the start: the garden balls lie against it (y 0-3, x 0-12). Facing 180 only, no turning here
     private final Pose gardenEnd = poseFactory.of(11, 9.2349, 180);
     // Bends path 4 between the flower on the red wall (x 0-5, y 48) and the hive frame (x 47)
     private final Pose aroundFlower = poseFactory.of(34, 50, 0);
     private final Pose upField = poseFactory.of(28.5376, 108.3464, 90);
-    private final Pose shootTop = poseFactory.of(59.5893, 128, shotHeading(88));
+    private final Pose shootTop = poseFactory.of(59.5893, 128, 88);
     private final Pose nearFlower = poseFactory.of(46.4037, 123.2147, 90);
     private final Pose atFlower = poseFactory.of(47.0295, 126.0556, 90);
-    private final Pose shootFlower = poseFactory.of(44, 123, shotHeading(109));
+    private final Pose shootFlower = poseFactory.of(44, 123, 109);
     private final Pose loadingZone = poseFactory.of(14, 119.3193, 0);
-
-    /** @param backToHive the heading (degrees) with the robot's back to the hive */
-    private static double shotHeading(double backToHive) {
-        return SHOOTS_OUT_THE_BACK ? backToHive : backToHive - 180;
-    }
 
     @Override
     protected Pose startPose() {
@@ -84,10 +75,12 @@ public class GideonAuto extends AutonomousBase {
                 aimAndShoot(), // garden balls
 
                 new FollowPathCommand(follower, path6()),
+                new InstantCommand(robot.flower::open, robot.flower),
                 new SequentialCommandGroup(
                         new FollowPathCommand(follower, path7()),
                         new WaitCommand(FLOWER_COLLECT_MS)
                 ).deadlineWith(new IntakeIn(robot.intake)),
+                new InstantCommand(robot.flower::close, robot.flower), // before backing off, so it can't catch on the flower
                 new FollowPathCommand(follower, path8()),
                 aimAndShoot(), // flower balls
 
