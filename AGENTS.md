@@ -32,6 +32,7 @@
   rebuild them for Ivy). Visualizer exports run Pedro's Ivy scheduler, which never calls subsystem `periodic()`, and
   `Shooter`'s speed control lives there. So copy only an export's poses and paths (steps in `AutonomousBase`).
   Hold-commands never finish: end them with `withTimeout` or `deadlineWith`. `AutoPath2` is the example.
+  Start each path at the pose the last one ended at: export headings often differ there, and the robot spins at the stop (`GideonAuto`).
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
   (dpad tunes it). The table has 5 rows, 47-65 in (2026-12-16/18; add more, steps in `shootingCalc`; measure
   again after changing `Shooter` gains). From 44 in nothing went in at any speed (fixed angle). The rows are
