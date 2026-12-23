@@ -35,12 +35,14 @@
   Start each path at the pose the last one ended at: export headings often differ there, and the robot spins at the stop (`GideonAuto`).
   But an export heading can be a shooting spot: newer exports turn the robot's back to the hive there, because the shooter fires
   out the back, opposite the intake (confirmed by Kobi 2026-12-23). `GideonAuto` driven 2026-12-23 (video): start shot all in,
-  position ~1 in off at the second shot, but ~4 in left at the top flower. `GideonAuto` has the pickups and shoots them all at the end; `GideonSafe` is
-  only preload shot + park. 0 balls were collected in every 2026-12-23 video. The `flower` servo is an ARM that swings ~10 in out in front of the intake (closed = folded on top), not a roller lift.
+  position ~1 in off at the second shot, but ~4 in left at the top flower. `GideonAuto` has the pickups and shoots them all at the end; `GideonSafe` (red) and
+  `GideonSafeBlue` only shoot the preload and park. Red worked 2026-12-23 (all balls in, hive tipped) but stopped next to the zone; the last slide into it and all of blue are not yet run.
+  Blue = red turned 180 degrees around the field center, NOT mirrored (manual figure 9-2): (x, y, h) -> (144-x, 144-y, h-180), so it starts at the FAR wall. At match start only the
+  red audience-side and blue far-side baskets are up. 0 balls were collected in every 2026-12-23 video. The `flower` servo is an ARM that swings ~10 in out in front of the intake (closed = folded on top), not a roller lift.
   Garden: the arm holds the robot off the wall but knocked a ball loose, so it goes in arm out, folds it, goes in again; not yet run. If the first shot gives up, `GideonAuto` stops.
   SolversLib `schedule()` runs the first command's `initialize()` immediately, so `AutonomousBase` schedules at START, not INIT: timers ran out during INIT and
   the first path was skipped (2026-12-23). One of those runs also had the robot placed backwards: it shot a ball at a person outside the field.
-  Start and route worked on the last 2026-12-23 run, but no preload ball came out: `FeedAtSpeed` ran the funnel at 0.6, too weak for 4 balls. Now full power plus the intake, not yet run.
+  The preload once stayed inside: `FeedAtSpeed` ran the funnel at 0.6, too weak for 4 balls. Full power plus the intake works (SAFE run).
   A full robot can't collect, so the pickups are still untested. In two runs it never backed away from the flower (cause not certain; `WallGuard` stop suspected, so
   that now ends when `driveInto` gives a path up). Its position there is up to ~5 in off sideways. Use `driveInto` for paths, or being blocked for
   0.7 s makes `WallGuard` stop driving; its `BLOCKED_SPEED` must stay above `WallGuard.STUCK_SPEED`. Battery fell to 9.2 V in one run and both hubs stopped

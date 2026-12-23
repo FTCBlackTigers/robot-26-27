@@ -21,6 +21,7 @@ import org.firstinspires.ftc.teamcode.opmodes.AutoPath3;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.Aviv_metsalem_manolim;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonAuto;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafe;
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeBlue;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.idk;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.simpleauto;
 import org.firstinspires.ftc.teamcode.opmodes.coolthing;
@@ -78,15 +79,15 @@ public class WallGuardTest {
     @Test
     public void noAutoHitsAWall() throws Exception {
         for (Class<?> auto : new Class<?>[]{AutoPath.class, AutoPath2.class, AutoPath3.class, Aviv_metsalem_manolim.class,
-                idk.class, simpleauto.class, coolthing.class, fil.class, GideonAuto.class, GideonSafe.class}) {
+                idk.class, simpleauto.class, coolthing.class, fil.class, GideonAuto.class, GideonSafe.class, GideonSafeBlue.class}) {
             Object opMode = auto.getConstructor().newInstance();
             Map<Integer, Path> paths = new TreeMap<>();
-            for (Method m : auto.getDeclaredMethods()) {
+            for (Method m : auto.getMethods()) {
                 if (m.getReturnType() == Path.class) {
                     paths.put(m.getName().equals("fff") ? 1 : Integer.parseInt(m.getName().substring(4)), (Path) m.invoke(opMode));
                 }
             }
-            Field start = auto.getDeclaredField("start");
+            Field start = (auto == GideonSafeBlue.class ? GideonSafe.class : auto).getDeclaredField("start");
             start.setAccessible(true);
             Simulation sim = new Simulation((Pose) start.get(opMode));
             for (Map.Entry<Integer, Path> path : paths.entrySet()) {
