@@ -15,9 +15,8 @@
 - The robot has goBILDA **Swingarm** pods (48 mm wheel). Until 2026-12-15 the code said 4-Bar, so distances read 2/3 of
   real. `PinpointTuner` now defaults to Swingarm. The Y pod is REVERSED (confirmed by hand push: left -> y up) and
   behind center, so `yPodOffset` is negative. The offsets are the 2026-12-14 run converted by 1.5.
-- `Constants.foresightConfig` is the 2026-12-15 tuner run, but with the 2026-12-09 forward P (0.55/0.20): the printed 4.81/1.78 made
-  the robot jitter at the end of a path (driven 2026-12-23). The replacement isn't driven yet. Weight and protection were added
-  since: re-run the Foresight Tuner, and reject a forward P far above the strafe one (~0.5). The forward pod missed ~4 in on one
+- `Constants.foresightConfig` is the 2026-12-23 tuner run as printed (after weight and protection were added), not yet driven.
+  Reject a run whose forward P is far above the strafe one: 4.81 (2026-12-15) made the robot jitter at the end of a path. The forward pod missed ~4 in on one
   hand push on 2026-12-15, so check for slipping (push out and back, x returns to 0) before tuning.
   Re-run Odometry Check, then the tuner, after drive or odometry changes.
 - Pedro drives paths AND holds their end in FLOAT, so the robot rolled freely after a path. `HoldBrakeMecanum` (used by
