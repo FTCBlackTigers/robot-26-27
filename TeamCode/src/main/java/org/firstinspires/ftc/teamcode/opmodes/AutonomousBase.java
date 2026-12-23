@@ -52,8 +52,8 @@ public abstract class AutonomousBase extends CommandOpMode {
     public static double AT_SPEED_TOLERANCE_RPM = 150;
     public static long STILL_MS = 200;
 
-    // Must be higher than WallGuard's STUCK_SPEED / STUCK_TURN_SPEED (2 in/s, 11 deg/s) and quicker than its 0.7 s. On 2026-12-23 this used
-    // isMoving() (1 in/s): the robot wobbled against the flower a bit faster than that, so WallGuard stopped the auto first.
+    // Must be higher than WallGuard's STUCK_SPEED / STUCK_TURN_SPEED (2 in/s, 11 deg/s) and quicker than its 0.7 s. Slower
+    // than that but faster than isMoving() (1 in/s) would otherwise stop the whole auto.
     public static double BLOCKED_SPEED = 3;       // inches/s
     public static double BLOCKED_TURN_SPEED = 15; // degrees/s
 

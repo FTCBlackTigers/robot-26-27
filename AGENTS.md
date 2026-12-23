@@ -35,10 +35,11 @@
   Start each path at the pose the last one ended at: export headings often differ there, and the robot spins at the stop (`GideonAuto`).
   But an export heading can be a shooting spot: newer exports turn the robot's back to the hive there, because the shooter fires
   out the back, opposite the intake (confirmed by Kobi 2026-12-23). `GideonAuto` driven 2026-12-23 (video): start shot all in,
-  position ~1 in off at the second shot, but ~4 in left at the top flower. `GideonAuto` is now only preload shot + park (the one to show); the pickups
-  are in `GideonPickupTest`. They collected 0 balls in every 2026-12-23 video: at the wall the front plates touch before the roller reaches the balls, and at the flower
-  the robot is up to ~5 in off sideways, so a plate hits it instead of the roller. Turning around on the long path up the field lost up to 7 in. Use `driveInto` for paths, or being blocked for
-  0.7 s makes `WallGuard` stop the auto; its `BLOCKED_SPEED` must stay above `WallGuard.STUCK_SPEED`. Battery fell to 9.2 V in one run and both hubs stopped
+  position ~1 in off at the second shot, but ~4 in left at the top flower. `GideonAuto` has the pickups and shoots them all at the end; `GideonSafe` is
+  only preload shot + park. 0 balls were collected in every 2026-12-23 video. Garden: with the roller down it squeezed the balls against the wall; now it drives in with the roller up
+  (`flower` servo open) and lowers it, not yet run. Flower: in the last video intake and drive motors cut out together 0.8 s after the intake started there (Stop pressed or
+  power lost, unknown; not `WallGuard`, which leaves the intake on), so that pickup is still untested. Its position there is up to ~5 in off sideways. Use `driveInto` for paths, or being blocked for
+  0.7 s makes `WallGuard` stop driving; its `BLOCKED_SPEED` must stay above `WallGuard.STUCK_SPEED`. Battery fell to 9.2 V in one run and both hubs stopped
   answering for a moment: don't tune shots on a low battery.
   `AutoPath`'s shot and some of `AutoPath2`'s (first and fourth stop) still have the FRONT to the hive.
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM

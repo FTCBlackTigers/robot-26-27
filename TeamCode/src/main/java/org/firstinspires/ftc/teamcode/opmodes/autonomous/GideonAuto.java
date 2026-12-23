@@ -6,28 +6,57 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
+import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.opmodes.AutonomousBase;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
- * The one to show and use in matches: shoot the 4 balls it starts with, then drive up the field and park. It touches nothing.
- * The garden and flower pickups are in {@link GideonPickupTest} until they work: 0 balls collected in the 2026-12-23 runs.
+ * Red side. Shoot the preload, collect the garden, collect at the top flower, shoot all of those, drive to the loading zone.
+ * One shot for both pickups: a separate garden shot took ~5 s, and then the flower balls did not fit in the 30 s.
+ * From a visualizer export (2026-12-23), with every path starting at the heading the last one ended at.
+ * <p>
+ * Shots use the same {@link AimAndShoot} as operator X: turn to the goal with the camera, wait until aimed, still and at
+ * speed, then feed. No goal in view = it gives up after 4 s without feeding, and the auto drives on.
  */
 @Autonomous(name = "Bestest Goodest Autonomus by the Gideon", group = "Autonomous")
 public class GideonAuto extends AutonomousBase {
-    private static final double SPEED = 0.5; // drove right at this speed
+    // Speed limits (0-1). On 2026-12-23 the long path up the field at 0.7, while turning around, lost ~7 in of position and the
+    // robot drove into the flower. At 0.5 it was right within ~1 in, so only the first part is fast.
+    private static final double SPEED = 0.7;
+    private static final double LONG_SPEED = 0.5;
+    private static final double PICKUP_SPEED = 0.25; // into the balls
+
+    // Intake keeps running this long after the robot arrived
+    private static final long GARDEN_COLLECT_MS = 600; // twice, including the ~0.3 s the roller needs to come down
+    private static final long FLOWER_COLLECT_MS = 1500;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    // Poses are the robot CENTER. The shooter fires out the back, so at the shoot pose the BACK points at the hive.
+    // Poses are the robot CENTER. The shooting spots are farther from the hive than in the export: closer than ~47 in
+    // from the camera to the tags isn't in shootingCalc.TABLE, and from 44 in nothing went in.
+    // The shooter fires out the back (opposite the intake), so at a shoot pose the BACK points at the hive.
     private final Pose start = poseFactory.of(56, 9.2349, 180);
     private final Pose shootStart = poseFactory.of(56, 18, 267);
-    // Same heading from the shot to the end: turning around on the way up lost up to 7 in of position on 2026-12-23
-    private final Pose besideHive = poseFactory.of(27, 30, 267); // left of the hive frame (x 47) before driving up
-    private final Pose park = poseFactory.of(27, 108, 267);      // in the open, next to the red loading zone
+    // The garden balls lie in a row against the audience wall (y 0-3, x 0-11). Next to the red wall, to reach the most of them.
+    // With the roller down it only squeezed them against the wall (2026-12-23, 0 collected). So drive in with the roller up (flower
+    // servo open), then bring it down behind the balls while it spins. Twice. Without that servo it's the old way.
+    private final Pose gardenFront = poseFactory.of(8.5, 20, 270);
+    private final Pose garden = poseFactory.of(8.5, 8.5, 270);
+    private final Pose gardenOut = poseFactory.of(26, 26, 270); // away from the red wall before turning around
+    // Bends path 7 between the flower on the red wall (x 0-5, y 48) and the hive frame (x 47)
+    private final Pose aroundFlower = poseFactory.of(32, 60, 0);
+    private final Pose upField = poseFactory.of(28.5376, 108.3464, 90);
+    private final Pose shootFlower = poseFactory.of(44, 123, 109);
+    // The flower is at x 47.4. On 2026-12-23 the robot ended up ~4 in left of its target here (measured from video) and 5 in
+    // short; aimed 1.5 in right after that, it ended up a few in too far right. So aim at the flower itself: the position is only good to a few in here
+    private final Pose nearFlower = poseFactory.of(47.4, 120, 90);
+    private final Pose atFlower = poseFactory.of(47.4, 131.5, 90);
+    private final Pose loadingZone = poseFactory.of(14, 119.3193, 0);
 
     @Override
     protected Pose startPose() {
@@ -42,12 +71,50 @@ public class GideonAuto extends AutonomousBase {
 
     @Override
     protected Command routine() {
+        // driveInto everywhere: something in the way then costs one path, not the rest of the auto (WallGuard)
         return new SequentialCommandGroup(
                 driveInto(path1(), SPEED),
-                new AimAndShoot(robot, () -> gamepad2.rumble(800)),
+                aimAndShoot(), // preload
+
+                rollerUp(),
                 driveInto(path2(), SPEED),
-                driveInto(path3(), SPEED)
+                new SequentialCommandGroup(
+                        driveInto(path3(), PICKUP_SPEED),
+                        rollerDown(),
+                        new WaitCommand(GARDEN_COLLECT_MS),
+                        driveInto(path4(), LONG_SPEED),
+                        rollerUp(),
+                        driveInto(path5(), PICKUP_SPEED),
+                        rollerDown(),
+                        new WaitCommand(GARDEN_COLLECT_MS),
+                        driveInto(path6(), LONG_SPEED) // intake still on, for a ball that is only half in
+                ).deadlineWith(new IntakeIn(robot.intake)),
+                driveInto(path7(), LONG_SPEED),
+                driveInto(path8(), LONG_SPEED),
+
+                // Roller down here: up, it hits the flower's pipes and can't reach the balls at the bottom
+                new SequentialCommandGroup(
+                        driveInto(path9(), PICKUP_SPEED),
+                        new WaitCommand(FLOWER_COLLECT_MS)
+                ).deadlineWith(new IntakeIn(robot.intake)),
+                driveInto(path10(), LONG_SPEED),
+                aimAndShoot(), // garden and flower balls
+
+                driveInto(path11(), LONG_SPEED)
         );
+    }
+
+    /** The "flower" servo lifts the intake's front roller. */
+    private Command rollerUp() {
+        return new InstantCommand(robot.flower::open);
+    }
+
+    private Command rollerDown() {
+        return new InstantCommand(robot.flower::close);
+    }
+
+    private Command aimAndShoot() {
+        return new AimAndShoot(robot, () -> gamepad2.rumble(800));
     }
 
     public Path path1() {
@@ -55,10 +122,42 @@ public class GideonAuto extends AutonomousBase {
     }
 
     public Path path2() {
-        return Paths.line(shootStart, besideHive).linear(shootStart, besideHive);
+        return Paths.line(shootStart, gardenFront).linear(shootStart, gardenFront);
     }
 
     public Path path3() {
-        return Paths.line(besideHive, park).linear(besideHive, park);
+        return Paths.line(gardenFront, garden).linear(gardenFront, garden);
+    }
+
+    public Path path4() {
+        return Paths.line(garden, gardenFront).linear(garden, gardenFront);
+    }
+
+    public Path path5() {
+        return Paths.line(gardenFront, garden).linear(gardenFront, garden);
+    }
+
+    public Path path6() {
+        return Paths.line(garden, gardenOut).linear(garden, gardenOut);
+    }
+
+    public Path path7() {
+        return Paths.curve(gardenOut, aroundFlower, upField).linear(gardenOut, upField);
+    }
+
+    public Path path8() {
+        return Paths.line(upField, nearFlower).linear(upField, nearFlower);
+    }
+
+    public Path path9() {
+        return Paths.line(nearFlower, atFlower).linear(nearFlower, atFlower);
+    }
+
+    public Path path10() {
+        return Paths.line(atFlower, shootFlower).linear(atFlower, shootFlower);
+    }
+
+    public Path path11() {
+        return Paths.line(shootFlower, loadingZone).linear(shootFlower, loadingZone);
     }
 }
