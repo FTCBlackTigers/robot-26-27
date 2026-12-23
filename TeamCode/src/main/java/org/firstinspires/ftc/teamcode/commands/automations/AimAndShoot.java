@@ -26,7 +26,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     public static double AIM_DEG = 2;
     public static long SETTLE_MS = 200;         // the pause: must still be ready after this, then it feeds
     public static long READY_TIMEOUT_MS = 4000; // not ready by then = feed only if roughly aimed and at speed, else give up
-    public static long FEED_MS = 1000;          // how long the funnel runs, pauses for the flywheel not counted. Raise it if balls are left inside
+    public static long FEED_MS = 2000;          // how long the funnel runs, pauses for the flywheel not counted. Raise it if balls are left inside
 
     public AimAndShoot(Robot robot, Runnable onGiveUp) {
         super(

@@ -52,6 +52,11 @@ public abstract class AutonomousBase extends CommandOpMode {
     public static double AT_SPEED_TOLERANCE_RPM = 150;
     public static long STILL_MS = 200;
 
+    // Must be higher than WallGuard's STUCK_SPEED / STUCK_TURN_SPEED (2 in/s, 11 deg/s) and quicker than its 0.7 s. On 2026-12-23 this used
+    // isMoving() (1 in/s): the robot wobbled against the flower a bit faster than that, so WallGuard stopped the auto first.
+    public static double BLOCKED_SPEED = 3;       // inches/s
+    public static double BLOCKED_TURN_SPEED = 15; // degrees/s
+
     protected Robot robot;
     protected Follower follower;
 
@@ -87,7 +92,11 @@ public abstract class AutonomousBase extends CommandOpMode {
     protected Command driveInto(Path path, double maxPower) {
         return new FollowPathCommand(follower, path, maxPower).raceWith(new SequentialCommandGroup(
                 new WaitCommand(400), // time to get moving
-                new WaitUntilCommand(new Debounced(() -> !robot.drivetrain.isMoving(), 200))));
+                new WaitUntilCommand(new Debounced(this::isBlocked, 200))));
+    }
+
+    private boolean isBlocked() {
+        return robot.drivetrain.getSpeed() < BLOCKED_SPEED && Math.abs(robot.drivetrain.getTurnSpeed()) < BLOCKED_TURN_SPEED;
     }
 
     @Override

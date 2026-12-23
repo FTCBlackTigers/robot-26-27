@@ -35,10 +35,11 @@
   Start each path at the pose the last one ended at: export headings often differ there, and the robot spins at the stop (`GideonAuto`).
   But an export heading can be a shooting spot: newer exports turn the robot's back to the hive there, because the shooter fires
   out the back, opposite the intake (confirmed by Kobi 2026-12-23). `GideonAuto` driven 2026-12-23 (video): start shot all in,
-  position ~1 in off at the second shot, but ~4 in left at the top flower. Third run the same day (0.7 speed): lost ~7 in on the long turning
-  path up the field and hit the flower, so that part is back at 0.5; robot was also placed ~3.5 in too far right. Garden balls: along the wall pushes them away, head-on
-  the front plates touch the wall before the roller reaches them; now two pushes (not yet run). Use `driveInto` for paths, or being blocked for 0.7 s makes `WallGuard`
-  stop the auto. Battery fell to 9.2 V in those runs and both hubs stopped answering for a moment: don't tune shots on a low battery.
+  position ~1 in off at the second shot, but ~4 in left at the top flower. `GideonAuto` is now only preload shot + park (the one to show); the pickups
+  are in `GideonPickupTest`. They collected 0 balls in every 2026-12-23 video: at the wall the front plates touch before the roller reaches the balls, and at the flower
+  the robot is up to ~5 in off sideways, so a plate hits it instead of the roller. Turning around on the long path up the field lost up to 7 in. Use `driveInto` for paths, or being blocked for
+  0.7 s makes `WallGuard` stop the auto; its `BLOCKED_SPEED` must stay above `WallGuard.STUCK_SPEED`. Battery fell to 9.2 V in one run and both hubs stopped
+  answering for a moment: don't tune shots on a low battery.
   `AutoPath`'s shot and some of `AutoPath2`'s (first and fourth stop) still have the FRONT to the hive.
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
   (dpad tunes it). The table has 5 rows, 47-65 in (2026-12-16/18; add more, steps in `shootingCalc`; measure
@@ -58,8 +59,8 @@
   The 300 RPM (a guess; was 1000 until 2026-12-21, suspected too high), the distance limit and the hue limits are unmeasured. Mount position not known.
   It dropped off I2C on 2026-12-21: failed reads are all zeros, so ~0.5 s of zeros forgets the last ball (no extra RPM) and telemetry
   says COLOR SENSOR NOT ANSWERING. The speed follows the LAST ball seen, so with mixed colors loaded the first shot can get the wrong speed.
-- One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 1 s. X again cancels.
-  `FeedAtSpeed` pauses the funnel while a ball slows the wheel (dpad-left feeding doesn't). It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
+- One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2 s (pauses not counted). X again cancels.
+  `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance choice).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` picks the alliance (gamepad1 X/B

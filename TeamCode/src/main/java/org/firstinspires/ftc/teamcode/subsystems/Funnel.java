@@ -33,6 +33,11 @@ public class Funnel extends SubsystemBase {
         funnel.setPower(-1);
     }
 
+    /** Toward the shooter, slower (0-1): more time between two balls. */
+    public void transfer(double power) {
+        funnel.setPower(-power);
+    }
+
     /** Away from the shooter. */
     public void transfer_out() {
         funnel.setPower(1);

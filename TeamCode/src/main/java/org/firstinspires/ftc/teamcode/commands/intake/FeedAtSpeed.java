@@ -12,9 +12,12 @@ import org.firstinspires.ftc.teamcode.subsystems.Shooter;
  * Finishes by itself after {@code feedMs} of feeding, pauses not counted, or after {@link #MAX_MS} in total.
  */
 public class FeedAtSpeed extends CommandBase {
-    public static double MAX_DROP_RPM = 100; // slower than the target by more than this = pause
-    public static double MAX_PAUSE_MS = 700; // never gets back to speed (weak battery, stuck ball) = feed anyway
-    public static double MAX_MS = 3000;
+    // 2026-12-23: with one limit of 100 the first ball went in and the next two, fed up to 100 RPM slow, fell short
+    public static double PAUSE_DROP_RPM = 90;  // a ball slowed the flywheel by this much = pause
+    public static double RESUME_DROP_RPM = 50; // back to this close = next ball (the encoder reads in steps of ~43 RPM)
+    public static double MAX_PAUSE_MS = 1500;  // never gets back to speed (weak battery, stuck ball) = feed anyway
+    public static double MAX_MS = 6000;
+    public static double FUNNEL_POWER = 0.6;   // at full power two balls left 0.1 s apart, too quick to pause in between
 
     private final Funnel funnel;
     private final Shooter shooter;
@@ -22,6 +25,7 @@ public class FeedAtSpeed extends CommandBase {
     private final ElapsedTime total = new ElapsedTime();
     private final ElapsedTime loop = new ElapsedTime();
     private double fedMs, pausedMs;
+    private boolean feeding;
 
     public FeedAtSpeed(Funnel funnel, Shooter shooter, long feedMs) {
         this.funnel = funnel;
@@ -34,6 +38,7 @@ public class FeedAtSpeed extends CommandBase {
     public void initialize() {
         fedMs = 0;
         pausedMs = 0;
+        feeding = false; // the first ball waits for the exact speed too
         total.reset();
         loop.reset();
     }
@@ -43,8 +48,9 @@ public class FeedAtSpeed extends CommandBase {
         double dt = loop.milliseconds();
         loop.reset();
         // With a dead encoder the speed reads 0, so there is nothing to wait for
-        if (shouldFeed(shooter.getTargetRpm() - shooter.getRpm(), shooter.isEncoderBroken(), pausedMs)) {
-            funnel.transfer();
+        feeding = shouldFeed(feeding, shooter.getTargetRpm() - shooter.getRpm(), shooter.isEncoderBroken(), pausedMs);
+        if (feeding) {
+            funnel.transfer(FUNNEL_POWER);
             fedMs += dt;
             if (pausedMs <= MAX_PAUSE_MS) pausedMs = 0; // once it gave up waiting, it keeps feeding
         } else {
@@ -53,8 +59,8 @@ public class FeedAtSpeed extends CommandBase {
         }
     }
 
-    static boolean shouldFeed(double dropRpm, boolean encoderBroken, double pausedMs) {
-        return encoderBroken || dropRpm < MAX_DROP_RPM || pausedMs > MAX_PAUSE_MS;
+    static boolean shouldFeed(boolean feeding, double dropRpm, boolean encoderBroken, double pausedMs) {
+        return encoderBroken || dropRpm < (feeding ? PAUSE_DROP_RPM : RESUME_DROP_RPM) || pausedMs > MAX_PAUSE_MS;
     }
 
     @Override
