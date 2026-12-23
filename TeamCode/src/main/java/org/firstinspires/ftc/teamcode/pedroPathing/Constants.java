@@ -58,14 +58,14 @@ public class Constants {
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
-    // Foresight Tuner run 2026-12-15 (second run, Swingarm pods), exactly as the tuner printed it.
-    // Not yet driven. If the robot shakes or overshoots forward/back, suspect the Forward Translational step: its P
-    // implies a 3.2 s speed-up time (P / kV / 10.2^2), other runs gave 0.1-0.2 s. Fallback from 2026-12-09 (converted):
-    // forward P 0.5504383822826858 / 0.20337227426899698, coast 0.027320813419687534, brake 0.023222691406734403.
+    // Foresight Tuner run 2026-12-15 (second run, Swingarm pods), as the tuner printed it except the
+    // two forward P: it gave 4.812206306158908 / 1.7779816456050406 (9x the strafe ones) and the robot jittered a lot at the
+    // end of a path (coolthing, 2026-12-23). They are from the 2026-12-09 run (converted) until the re-tune, which is
+    // needed anyway: parts and weight were added. A good forward P is near the strafe one; if far above it, run again.
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(4.812206306158908);
-                Controller secondaryTranslationalForward = Controller.proportional(1.7779816456050406);
+                Controller primaryTranslationalForward = Controller.proportional(0.5504383822826858);
+                Controller secondaryTranslationalForward = Controller.proportional(0.20337227426899698);
                 Controller primaryTranslationalLateral = Controller.proportional(0.5150791967931047);
                 Controller secondaryTranslationalLateral = Controller.proportional(0.19030800004543394);
 

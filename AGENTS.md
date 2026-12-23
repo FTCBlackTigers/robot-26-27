@@ -15,9 +15,9 @@
 - The robot has goBILDA **Swingarm** pods (48 mm wheel). Until 2026-12-15 the code said 4-Bar, so distances read 2/3 of
   real. `PinpointTuner` now defaults to Swingarm. The Y pod is REVERSED (confirmed by hand push: left -> y up) and
   behind center, so `yPodOffset` is negative. The offsets are the 2026-12-14 run converted by 1.5.
-- `Constants.foresightConfig` is the 2026-12-15 tuner run exactly as printed (Kobi's decision), not yet driven. Its forward
-  P (4.81) implies a 3.2 s speed-up time (P / kV / 10.2^2) where other runs gave 0.1-0.2 s; if the robot shakes or
-  overshoots forward/back, use the 2026-12-09 fallback values in the comment above it. The forward pod missed ~4 in on one
+- `Constants.foresightConfig` is the 2026-12-15 tuner run, but with the 2026-12-09 forward P (0.55/0.20): the printed 4.81/1.78 made
+  the robot jitter at the end of a path (driven 2026-12-23). The replacement isn't driven yet. Weight and protection were added
+  since: re-run the Foresight Tuner, and reject a forward P far above the strafe one (~0.5). The forward pod missed ~4 in on one
   hand push on 2026-12-15, so check for slipping (push out and back, x returns to 0) before tuning.
   Re-run Odometry Check, then the tuner, after drive or odometry changes.
 - Pedro drives paths AND holds their end in FLOAT, so the robot rolled freely after a path. `HoldBrakeMecanum` (used by
@@ -26,7 +26,7 @@
 - Autos hit a wall (reported 2026-12-23; which auto and why unknown). Added since, not yet run on the robot: `Constants.AUTO_SPEED` 0.5 (raise in
   steps), `WallGuard` (inside `HoldBrakeMecanum`, autos only: no power toward a close wall; motors on but not moving 0.7 s = stops until the next INIT,
   with a Driver Station warning), start pose set again at START, INIT telemetry says how to place the robot (autos start in different directions!),
-  and points at least 14 in from the walls. `WallGuardTest` simulates every auto: add new autos to its list. The runnable samples are `@Disabled`.
+  and points at least 14 in from the walls. `WallGuardTest` simulates every auto: add new autos to its list. Neither knows the flowers or the hive frame (side bars x 47-49 and 95-97, y 52-92): AutoPath2, Aviv, fil and simpleauto still cross the frame. AutoPath hit the red-wall flower (x 0-5, y 48); rerouted 2026-12-23, not yet run. The runnable samples are `@Disabled`.
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
 - Autos that use mechanisms extend `opmodes/AutonomousBase` and use the SolversLib commands (Kobi's decision; don't

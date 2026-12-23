@@ -21,8 +21,10 @@ public class AutoPath extends AutonomousBase {
     private final Pose point2Start = poseFactory.of(59.9657, 14.3331, 90);
     private final Pose point2 = poseFactory.of(60.0171, 14, 180);
     private final Pose point3Start = poseFactory.of(60.0171, 14, 180);
-    private final Pose point3 = poseFactory.of(14, 14, 90);
-    private final Pose point4 = poseFactory.of(14, 106.16, -93.4461);
+    // x was 14 until 2026-12-23: backing up path 4 passed the flower on the red wall (x 0-5, y 48) with 0.7 in to spare, and
+    // the robot hit the wall and then the flower. Now ~10 in from it, and the 180 turn at point 3 has room too
+    private final Pose point3 = poseFactory.of(24, 22, 90);
+    private final Pose point4 = poseFactory.of(22, 106.16, -93.4461);
 
     @Override
     protected Pose startPose() {
