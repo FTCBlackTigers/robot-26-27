@@ -12,9 +12,9 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.commands.drive.UntilBlocked;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
-import org.firstinspires.ftc.teamcode.util.Debounced;
 
 /**
  * Base for autos that use the robot's SolversLib commands (the same ones as TeleOp). AutoPath2 is a full example.
@@ -45,7 +45,7 @@ import org.firstinspires.ftc.teamcode.util.Debounced;
  * it forever. Give them an end: {@code .withTimeout(ms)}, or {@code something.deadlineWith(command)}.
  * A command object can be used only once: write {@code new ...} each time.
  * <p>
- * The routine is built during INIT and starts on START (the scheduler doesn't run during INIT).
+ * The routine is built during INIT and scheduled at START. Not earlier: schedule() starts the first command at once, timers and all.
  */
 public abstract class AutonomousBase extends CommandOpMode {
     public static long READY_TIMEOUT_MS = 2000;         // shoot anyway if not ready by then
@@ -59,6 +59,7 @@ public abstract class AutonomousBase extends CommandOpMode {
 
     protected Robot robot;
     protected Follower follower;
+    private Command routine;
 
     /** Where the robot is placed on the field, in Pedro coordinates (inches, radians). */
     protected abstract Pose startPose();
@@ -90,9 +91,7 @@ public abstract class AutonomousBase extends CommandOpMode {
      * the whole auto. That happened in the garden corner on 2026-12-23.
      */
     protected Command driveInto(Path path, double maxPower) {
-        return new FollowPathCommand(follower, path, maxPower).raceWith(new SequentialCommandGroup(
-                new WaitCommand(400), // time to get moving
-                new WaitUntilCommand(new Debounced(this::isBlocked, 200))));
+        return new FollowPathCommand(follower, path, maxPower).raceWith(new UntilBlocked(this::isBlocked));
     }
 
     private boolean isBlocked() {
@@ -104,7 +103,7 @@ public abstract class AutonomousBase extends CommandOpMode {
         robot = new Robot(hardwareMap, telemetry);
         follower = robot.drivetrain.getFollower();
         robot.drivetrain.setPose(startPose());
-        schedule(routine());
+        routine = routine();
     }
 
     /** Runs during INIT. Only picks the goal: the paths stay the same. */
@@ -119,13 +118,14 @@ public abstract class AutonomousBase extends CommandOpMode {
     @Override
     public void preRun() {
         robot.drivetrain.setPose(startPose());
+        schedule(routine);
     }
 
     /** Tells the drive team how to place the robot. The autos start in different directions, and a wrong one drives into a wall. */
     public static void showStart(Telemetry telemetry, Pose start) {
-        String[] walls = {"RIGHT (x = 144)", "TOP (y = 144)", "LEFT (x = 0)", "BOTTOM (y = 0)"};
+        String[] walls = {"BLUE (x = 144)", "FAR (y = 144)", "RED (x = 0)", "AUDIENCE (y = 0)"};
         int wall = Math.floorMod((int) Math.round(Math.toDegrees(start.heading()) / 90), 4);
-        telemetry.addLine("PLACE THE ROBOT: intake points to the " + walls[wall] + " wall of the Pedro map");
+        telemetry.addLine("PLACE THE ROBOT: intake points to the " + walls[wall] + " wall");
         telemetry.addData("Robot center", "x %.0f  y %.0f", start.x(), start.y());
     }
 

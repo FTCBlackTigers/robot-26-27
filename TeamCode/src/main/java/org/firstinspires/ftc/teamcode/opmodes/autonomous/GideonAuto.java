@@ -5,7 +5,9 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
@@ -21,7 +23,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
  * From a visualizer export (2026-12-23), with every path starting at the heading the last one ended at.
  * <p>
  * Shots use the same {@link AimAndShoot} as operator X: turn to the goal with the camera, wait until aimed, still and at
- * speed, then feed. No goal in view = it gives up after 4 s without feeding, and the auto drives on.
+ * speed, then feed. No goal in view = it gives up after 4 s without feeding. If that
+ * is the first shot, the auto stops there.
  */
 @Autonomous(name = "Bestest Goodest Autonomus by the Gideon", group = "Autonomous")
 public class GideonAuto extends AutonomousBase {
@@ -32,7 +35,7 @@ public class GideonAuto extends AutonomousBase {
     private static final double PICKUP_SPEED = 0.25; // into the balls
 
     // Intake keeps running this long after the robot arrived
-    private static final long GARDEN_COLLECT_MS = 600; // twice, including the ~0.3 s the roller needs to come down
+    private static final long GARDEN_COLLECT_MS = 600; // twice. The arm needs ~0.7 s to swing
     private static final long FLOWER_COLLECT_MS = 1500;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -43,9 +46,9 @@ public class GideonAuto extends AutonomousBase {
     private final Pose start = poseFactory.of(56, 9.2349, 180);
     private final Pose shootStart = poseFactory.of(56, 18, 267);
     // The garden balls lie in a row against the audience wall (y 0-3, x 0-11). Next to the red wall, to reach the most of them.
-    // With the roller down it only squeezed them against the wall (2026-12-23, 0 collected). So drive in with the roller up (flower
-    // servo open), then bring it down behind the balls while it spins. Twice. Without that servo it's the old way.
-    private final Pose gardenFront = poseFactory.of(8.5, 20, 270);
+    // The intake alone only squeezed them against the wall (2026-12-23, 0 collected). The "flower" arm swings out ~10 in in front:
+    // it touches the wall first and knocked a ball loose. So go in with the arm out, fold it, then go in again with the intake.
+    private final Pose gardenFront = poseFactory.of(8.5, 22, 270); // room for the arm
     private final Pose garden = poseFactory.of(8.5, 8.5, 270);
     private final Pose gardenOut = poseFactory.of(26, 26, 270); // away from the red wall before turning around
     // Bends path 7 between the flower on the red wall (x 0-5, y 48) and the hive frame (x 47)
@@ -57,6 +60,8 @@ public class GideonAuto extends AutonomousBase {
     private final Pose nearFlower = poseFactory.of(47.4, 120, 90);
     private final Pose atFlower = poseFactory.of(47.4, 131.5, 90);
     private final Pose loadingZone = poseFactory.of(14, 119.3193, 0);
+
+    private boolean gaveUp = false; // a shot was skipped
 
     @Override
     protected Pose startPose() {
@@ -75,24 +80,28 @@ public class GideonAuto extends AutonomousBase {
         return new SequentialCommandGroup(
                 driveInto(path1(), SPEED),
                 aimAndShoot(), // preload
+                // No shot = robot placed wrong or no goal in view, and it is still full of balls. Driving on would be blind
+                new ConditionalCommand(pickupsAndShot(), new InstantCommand(() -> RobotLog.addGlobalWarningMessage(
+                        "Auto stopped: no first shot. Was the intake pointing at the RED wall? Check the camera too.")), () -> !gaveUp)
+        );
+    }
 
-                rollerUp(),
+    private Command pickupsAndShot() {
+        return new SequentialCommandGroup(
+                armOut(),
                 driveInto(path2(), SPEED),
                 new SequentialCommandGroup(
-                        driveInto(path3(), PICKUP_SPEED),
-                        rollerDown(),
+                        driveInto(path3(), PICKUP_SPEED), // ends when the arm is against the wall
+                        armIn(),
                         new WaitCommand(GARDEN_COLLECT_MS),
                         driveInto(path4(), LONG_SPEED),
-                        rollerUp(),
                         driveInto(path5(), PICKUP_SPEED),
-                        rollerDown(),
                         new WaitCommand(GARDEN_COLLECT_MS),
                         driveInto(path6(), LONG_SPEED) // intake still on, for a ball that is only half in
                 ).deadlineWith(new IntakeIn(robot.intake)),
                 driveInto(path7(), LONG_SPEED),
                 driveInto(path8(), LONG_SPEED),
 
-                // Roller down here: up, it hits the flower's pipes and can't reach the balls at the bottom
                 new SequentialCommandGroup(
                         driveInto(path9(), PICKUP_SPEED),
                         new WaitCommand(FLOWER_COLLECT_MS)
@@ -104,17 +113,20 @@ public class GideonAuto extends AutonomousBase {
         );
     }
 
-    /** The "flower" servo lifts the intake's front roller. */
-    private Command rollerUp() {
+    /** The "flower" servo's arm: folded on top of the robot, or out in front of the intake. */
+    private Command armOut() {
         return new InstantCommand(robot.flower::open);
     }
 
-    private Command rollerDown() {
+    private Command armIn() {
         return new InstantCommand(robot.flower::close);
     }
 
     private Command aimAndShoot() {
-        return new AimAndShoot(robot, () -> gamepad2.rumble(800));
+        return new AimAndShoot(robot, () -> {
+            gaveUp = true;
+            gamepad2.rumble(800);
+        });
     }
 
     public Path path1() {

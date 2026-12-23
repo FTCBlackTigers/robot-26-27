@@ -36,8 +36,11 @@
   But an export heading can be a shooting spot: newer exports turn the robot's back to the hive there, because the shooter fires
   out the back, opposite the intake (confirmed by Kobi 2026-12-23). `GideonAuto` driven 2026-12-23 (video): start shot all in,
   position ~1 in off at the second shot, but ~4 in left at the top flower. `GideonAuto` has the pickups and shoots them all at the end; `GideonSafe` is
-  only preload shot + park. 0 balls were collected in every 2026-12-23 video. Garden: with the roller down it squeezed the balls against the wall; now it drives in with the roller up
-  (`flower` servo open) and lowers it, not yet run. Flower: in the last video intake and drive motors cut out together 0.8 s after the intake started there (Stop pressed or
+  only preload shot + park. 0 balls were collected in every 2026-12-23 video. The `flower` servo is an ARM that swings ~10 in out in front of the intake (closed = folded on top), not a roller lift.
+  Garden: the arm holds the robot off the wall but knocked a ball loose, so it goes in arm out, folds it, goes in again; not yet run. If the first shot gives up, `GideonAuto` stops.
+  SolversLib `schedule()` runs the first command's `initialize()` immediately, so `AutonomousBase` schedules at START, not INIT: timers ran out during INIT and
+  the first path was skipped (2026-12-23). One of those runs also had the robot placed backwards: it shot a ball at a person outside the field.
+  Flower: in the last video intake and drive motors cut out together 0.8 s after the intake started there (Stop pressed or
   power lost, unknown; not `WallGuard`, which leaves the intake on), so that pickup is still untested. Its position there is up to ~5 in off sideways. Use `driveInto` for paths, or being blocked for
   0.7 s makes `WallGuard` stop driving; its `BLOCKED_SPEED` must stay above `WallGuard.STUCK_SPEED`. Battery fell to 9.2 V in one run and both hubs stopped
   answering for a moment: don't tune shots on a low battery.
