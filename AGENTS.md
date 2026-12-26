@@ -43,7 +43,7 @@
   Garden: the arm holds the robot off the wall but knocked a ball loose, so it goes in arm out, folds it, goes in again; not yet run. If the first shot gives up, `GideonAuto` stops.
   SolversLib `schedule()` runs the first command's `initialize()` immediately, so `AutonomousBase` schedules at START, not INIT: timers ran out during INIT and
   the first path was skipped (2026-12-23). One of those runs also had the robot placed backwards: it shot a ball at a person outside the field.
-  The preload once stayed inside: `FeedAtSpeed` ran the funnel at 0.6, too weak for 4 balls. Full power plus the intake worked (SAFE run); full power without the intake is not yet run.
+  The preload once stayed inside: `FeedAtSpeed` ran the funnel at 0.6, too weak for 4 balls. Full power plus the intake worked (SAFE run); full power without the intake also fired all 4 (Red2, 2026-12-26).
   A full robot can't collect, so the pickups are still untested. In two runs it never backed away from the flower (cause not certain; `WallGuard` stop suspected, so
   that now ends when `driveInto` gives a path up). Its position there is up to ~5 in off sideways. Use `driveInto` for paths, or being blocked for
   0.7 s makes `WallGuard` stop driving; its `BLOCKED_SPEED` must stay above `WallGuard.STUCK_SPEED`. Battery fell to 9.2 V in one run and both hubs stopped
@@ -80,7 +80,8 @@
   0.15 s apart, then nothing for the rest of the feeding; the other 2 stayed inside by the green intake wheels. So the last balls don't always reach the
   funnel: look there before the RPM table. Since then autos feed 4.5 s (`AUTO_FEED_MS`). `GideonAuto` is `@Disabled` (Kobi, 2026-12-26). It drives 25 s in the simulation, so with two shots it
   doesn't fit in 30 s: its second shot probably gets cut off. `GideonSafeBlue` on 2026-12-26 also shot only 2 of 4, then drove off. Likely cause: since 8845344 the
-  intake kept pushing while the funnel was paused; the intake was then removed from the shot, not yet run on the robot. Red2 was stopped by hand while turning, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
+  intake kept pushing while the funnel was paused; the intake was then removed from the shot, not yet run on the robot. Run 3 (funnel only): all 4 fired, all missed, too close to the hive, so the
+  funnel alone does empty the robot; the garden shooting spot then moved ~9 in back to (26, 17), not yet run. Red2 was stopped by hand while turning in run 2, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode

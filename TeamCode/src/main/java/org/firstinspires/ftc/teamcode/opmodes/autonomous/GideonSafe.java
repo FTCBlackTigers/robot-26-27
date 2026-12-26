@@ -57,11 +57,12 @@ public class GideonSafe extends AutonomousBase {
         this(false, false);
     }
 
-    /** @param byGarden start 22 in closer to our own wall, next to the garden. Shoots at an angle. Not yet run on the robot. */
+    /** @param byGarden start 22 in closer to our own wall, next to the garden. Shoots at an angle. */
     protected GideonSafe(boolean blue, boolean byGarden) {
         this.blue = blue;
         start = pose(byGarden ? 34 : 56, 9.2349, 180);
-        shootStart = byGarden ? pose(34, 22, 238) : pose(56, 18, 267);
+        // By the garden: from (34, 22) all 4 balls missed, too close (2026-12-26). This is about 9 in farther from the basket
+        shootStart = byGarden ? pose(26, 17, 233) : pose(56, 18, 267);
         // Same heading from here to the end: turning around on the way up lost up to 7 in of position on 2026-12-23
         besideHive = pose(27, 30, 267); // left of the hive frame (x 47) before driving up
     }
