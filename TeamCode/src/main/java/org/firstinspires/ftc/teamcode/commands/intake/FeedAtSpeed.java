@@ -116,9 +116,9 @@ public class FeedAtSpeed extends CommandBase {
             if (pausedMs <= MAX_PAUSE_MS) pausedMs = 0; // once it gave up waiting, it keeps feeding
         } else {
             funnel.stop();
-            // Keeps running, so the last balls move up to the stopped funnel meanwhile. Before 2026-12-26 it paused too, and the
-            // 4th ball only started moving once the flywheel was back
-            intake.intake();
+            // Pauses too, so it doesn't push the balls against the stopped funnel. It kept running on 2026-12-26, and in two autos
+            // only 2 of 4 balls came out (probably jammed). With this pause all 4 went in on 2026-12-23
+            intake.stop();
             pausedMs += dt;
             waitedMs += dt;
         }

@@ -65,7 +65,7 @@
   says COLOR SENSOR NOT ANSWERING. The speed follows the LAST ball seen, so with mixed colors loaded the first shot can get the wrong speed.
 - One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2.5 s (pauses not counted). X again, or the driver's turn stick / RT / LT, cancels.
   Since 2026-12-26 the driver's left stick keeps driving during the shot (and during driver RT); nothing is fed until the robot is still and aimed again (`DriverGate`).
-  The intake also keeps running while the funnel waits for the flywheel, and `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
+  The intake must pause together with the funnel (see the SAFE runs below). `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
   Telemetry `Last shot` says where the time went: read it before tuning the shot. `last ball at` = feeding time after which nothing more came out: lower `FEED_MS` to a bit above it.
   `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
 - gamepad2 LT hold = `EjectAll` (shooter, funnel, intake in reverse), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
@@ -77,7 +77,8 @@
   0.15 s apart, then nothing for the rest of the feeding; the other 2 stayed inside by the green intake wheels. So the last balls don't always reach the
   funnel: look there before the RPM table. Since then autos feed 4.5 s (`AUTO_FEED_MS`) and turn the intake backward for 0.15 s whenever no ball left for 0.7 s
   (`FeedAtSpeed.shakingLoose`, autos only; not yet run on the robot). `GideonAuto` drives 25 s in the simulation, so with two shots it
-  doesn't fit in 30 s: its second shot probably gets cut off. Stopped by hand while turning, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
+  doesn't fit in 30 s: its second shot probably gets cut off. `GideonSafeBlue` on 2026-12-26 also shot only 2 of 4, then drove off. Likely cause: since 8845344 the
+  intake kept pushing while the funnel was paused; undone the same evening, not yet confirmed on the robot. Red2 was stopped by hand while turning, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode

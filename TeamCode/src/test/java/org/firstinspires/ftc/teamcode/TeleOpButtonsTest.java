@@ -43,7 +43,7 @@ import java.util.Map;
 public class TeleOpButtonsTest {
     private final Map<String, Double> power = new HashMap<>();
     private final Gamepad driver = new Gamepad(), operator = new Gamepad();
-    private double aimTx = 0;
+    private double aimTx = 0, flywheelRpm = 2200;
     private long feedMs, autoFeedMs;
     private Robot robot;
 
@@ -137,6 +137,22 @@ public class TeleOpButtonsTest {
         run(600);
         assertEquals("over", 0, power.get("INTAKE2"), 0);
         assertEquals("over", 0, power.get("SHOOTER"), 0);
+    }
+
+    /** Pushing balls against the stopped funnel probably jammed them on 2026-12-26. */
+    @Test
+    public void intakeAndFunnelPauseTogetherAfterABall() throws Exception {
+        pressX();
+        run(350);
+        assertTrue(power.get("INTAKE2") < 0);
+        flywheelRpm = 2000;
+        run(60);
+        assertEquals("funnel", 0, power.get("INTAKE2"), 0);
+        assertEquals("intake", 0, power.get("INTAKE"), 0);
+        flywheelRpm = 2200;
+        run(60);
+        assertTrue(power.get("INTAKE2") < 0);
+        assertTrue(power.get("INTAKE") > 0);
     }
 
     @Test
@@ -252,13 +268,13 @@ public class TeleOpButtonsTest {
         }
     }
 
-    /** Remembers its power. The flywheel is always at 2200 RPM (the table's speed at 55 in). */
+    /** Remembers its power. The flywheel is at 2200 RPM (the table's speed at 55 in) unless a test slows it. */
     private DcMotorEx motor(String name) {
         power.put(name, 0.0);
         return (DcMotorEx) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{DcMotorEx.class}, (p, m, a) -> {
             if (m.getName().equals("setPower")) power.put(name, (Double) a[0]);
             if (m.getName().equals("getPower")) return power.get(name);
-            if (m.getName().equals("getVelocity")) return 2200 * Shooter.TICKS_PER_FLYWHEEL_REV / 60;
+            if (m.getName().equals("getVelocity")) return flywheelRpm * Shooter.TICKS_PER_FLYWHEEL_REV / 60;
             return m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == boolean.class ? (Object) false : null;
         });
     }
