@@ -151,6 +151,11 @@ public class Shooter extends SubsystemBase {
         return rpm;
     }
 
+    /** Battery voltage, read every {@link #VOLTAGE_EVERY_MS} while the flywheel runs. */
+    public double getVoltage() {
+        return voltage;
+    }
+
     public double getTargetRpm() {
         return running ? targetRpm : 0;
     }

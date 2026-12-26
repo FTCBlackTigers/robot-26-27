@@ -208,6 +208,28 @@ public class TeleOpButtonsTest {
         for (String motor : new String[]{"INTAKE", "INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
     }
 
+    /** Mentor request 2026-12-26: arm down = intake on, arm up = off. */
+    @Test
+    public void intakeFollowsTheFlowerArmExceptWhileShooting() throws Exception {
+        assertEquals(0, power.get("INTAKE"), 0);
+        pressY();
+        assertTrue("arm down", power.get("INTAKE") > 0);
+        driver.left_bumper = true;
+        run(60);
+        assertTrue("LB still works", power.get("INTAKE") < 0);
+        driver.left_bumper = false;
+        run(60);
+        assertTrue("on again", power.get("INTAKE") > 0);
+        pressX();
+        run(350);
+        assertTrue("shooting", power.get("INTAKE2") < 0);
+        assertEquals("no intake in a shot", 0, power.get("INTAKE"), 0);
+        run(600);
+        assertTrue("on again after the shot", power.get("INTAKE") > 0);
+        pressY();
+        assertEquals("arm up", 0, power.get("INTAKE"), 0);
+    }
+
     @Test
     public void shakeMovesOnlyWhileHeld() throws Exception {
         driver.left_trigger = 1;
@@ -248,6 +270,13 @@ public class TeleOpButtonsTest {
         public Command routine() {
             return super.routine();
         }
+    }
+
+    private void pressY() throws Exception {
+        operator.y = true;
+        run(40);
+        operator.y = false;
+        run(40);
     }
 
     private void pressX() throws Exception {

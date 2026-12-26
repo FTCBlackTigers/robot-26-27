@@ -44,6 +44,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     private BooleanSupplier cancelWhen = () -> false;
     private Runnable onCancel = () -> { };
     private boolean cancelled;
+    private String firstBall; // what the shot looked like when feeding started
 
     /** For autos: nothing else drives the robot. */
     public AimAndShoot(Robot robot, Runnable onGiveUp) {
@@ -82,9 +83,20 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     @Override
     public void initialize() {
         cancelled = false;
+        firstBall = null;
         total.reset();
         feed.clearTimes();
         super.initialize();
+    }
+
+    @Override
+    public void execute() {
+        super.execute();
+        if (firstBall == null && feed.getFedMs() > 0) {
+            firstBall = String.format(Locale.US, "%.1f in, aim %.1f deg, %.0f of %.0f RPM, %.1f V%s",
+                    robot.limelight.getDistanceFromTarget(), robot.limelight.getAimTx(), robot.shooter.getRpm(),
+                    robot.shooter.getTargetRpm(), robot.shooter.getVoltage(), robot.colorSensor.isNectar() ? ", RED/BLUE BALL SPEED" : "");
+        }
     }
 
     @Override
@@ -103,6 +115,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
         double feeding = feed.getFedMs() / 1000, flywheel = feed.getWaitedMs() / 1000;
         String times = String.format(Locale.US, "%.1f s%s: feeding %.1f (last ball at %.1f), waiting for flywheel %.1f, aiming + spin-up + driving %.1f",
                 total.seconds(), interrupted ? " (cancelled)" : "", feeding, feed.getLastBallMs() / 1000, flywheel, total.seconds() - feeding - flywheel);
+        times = (firstBall == null ? "nothing fed" : firstBall) + "; " + times;
         robot.shooter.setLastShot(times);
         RobotLog.ii("AimAndShoot", times);
     }

@@ -66,8 +66,10 @@
 - One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2.5 s (pauses not counted). X again, or the driver's turn stick / RT / LT, cancels.
   Since 2026-12-26 the driver's left stick keeps driving during the shot (and during driver RT); nothing is fed until the robot is still and aimed again (`DriverGate`).
   Only the funnel feeds: the intake is off during every shot (team decision 2026-12-26; don't add it back without asking). `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
-  Telemetry `Last shot` says where the time went: read it before tuning the shot. `last ball at` = feeding time after which nothing more came out: lower `FEED_MS` to a bit above it.
+  Telemetry `Last shot` says the distance, aim, RPM and battery at the first ball and where the time went (also in the robot log as `AimAndShoot`): read it before tuning the shot. `last ball at` = feeding time after which nothing more came out: lower `FEED_MS` to a bit above it.
   `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
+- Flower arm down (operator Y, `Flower.OPEN` = 1.0) = the intake runs by itself in TeleOp, arm up = off (`IntakeWithFlower`, mentor request 2026-12-26; the
+  mentors' exact wish and "down = 1.0" are not confirmed). Off while the flywheel runs. Not yet run on the robot.
 - gamepad2 LT hold = `EjectAll` (shooter, funnel, intake in reverse), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
   command that finishes and has to stop motors. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
@@ -75,7 +77,7 @@
 - `GideonSafe` has INIT choices on gamepad1: dpad up/down = wait 0-8 s, left/right = where to park. `GideonSafeRed2` / `GideonSafeBlue2` start by the garden (x 34),
   Red2 run twice on 2026-12-26, blue2 not yet. Run 1 (no video, cause unknown): first 3 balls missed, the 4th left very late. Run 2 (video): 2 balls in,
   0.15 s apart, then nothing for the rest of the feeding; the other 2 stayed inside by the green intake wheels. So the last balls don't always reach the
-  funnel: look there before the RPM table. Since then autos feed 4.5 s (`AUTO_FEED_MS`). `GideonAuto` drives 25 s in the simulation, so with two shots it
+  funnel: look there before the RPM table. Since then autos feed 4.5 s (`AUTO_FEED_MS`). `GideonAuto` is `@Disabled` (Kobi, 2026-12-26). It drives 25 s in the simulation, so with two shots it
   doesn't fit in 30 s: its second shot probably gets cut off. `GideonSafeBlue` on 2026-12-26 also shot only 2 of 4, then drove off. Likely cause: since 8845344 the
   intake kept pushing while the funnel was paused; the intake was then removed from the shot, not yet run on the robot. Red2 was stopped by hand while turning, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
@@ -89,7 +91,7 @@
 - Keep Pedro revhub/path following enabled. Hardware initialization occurs at OpMode INIT.
 - Build success is not proof of hub startup; report physical startup verification separately.
 - Intake smoke test requires only `INTAKE`: gamepad1 RB/LB hold runs intake/outtake,
-  release stops. Main TeleOp uses the same commands on gamepad2 and also requires drive hardware.
+  release stops. Main TeleOp uses the same buttons, also on gamepad1 (the operator has none since 2026-12-21), and also requires drive hardware.
 
 | Skill | Use |
 |---|---|

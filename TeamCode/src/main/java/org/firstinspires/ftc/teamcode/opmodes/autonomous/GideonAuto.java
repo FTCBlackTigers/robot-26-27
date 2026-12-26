@@ -5,6 +5,7 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
@@ -25,7 +26,9 @@ import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
  * Shots use the same {@link AimAndShoot} as operator X: turn to the goal with the camera, wait until aimed, still and at
  * speed, then feed. No goal in view = it gives up after 4 s without feeding. If that
  * is the first shot, the auto stops there.
+
  */
+@Disabled
 @Autonomous(name = "Bestest Goodest Autonomus by the Gideon", group = "Autonomous", preselectTeleOp = MainTeleOpRed.NAME)
 public class GideonAuto extends AutonomousBase {
     // Speed limits (0-1). On 2026-12-23 the long path up the field at 0.7, while turning around, lost ~7 in of position and the

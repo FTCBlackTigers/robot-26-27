@@ -9,15 +9,16 @@ import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import java.util.function.BooleanSupplier;
 
 /**
- * Feeds the balls to the shooter, but pauses the funnel while the flywheel is too slow. Every ball slows the flywheel. With the
+ * Feeds the balls to the shooter, but pauses the funnel until the flywheel is at speed. Every ball slows the flywheel. With the
  * funnel always on, 4 balls left within half a second on 2026-12-23: some hit the rim or fell short (battery was low too).
  * Finishes by itself after {@code feedMs} of feeding, pauses not counted, or {@link #MAX_EXTRA_MS} later than that in total.
- * Only the funnel: the intake stays off during a shot (team decision 2026-12-26). The operator can still hold RB to add it.
+ * Only the funnel: the intake stays off during a shot (team decision 2026-12-26). The driver can still hold RB to add it.
  */
 public class FeedAtSpeed extends CommandBase {
     // 2026-12-23: with one limit of 100 the first ball went in and the next two, fed up to 100 RPM slow, fell short
     public static double PAUSE_DROP_RPM = 90;  // a ball slowed the flywheel by this much = pause
     public static double RESUME_DROP_RPM = 50; // back to this close = next ball (the encoder reads in steps of ~43 RPM)
+    public static double RESUME_OVER_RPM = 80; // same, above the target: right after a ball the flywheel can overshoot, and the next one flies too far
     public static double MAX_PAUSE_MS = 1000;  // never gets back to speed (weak battery, stuck ball) = feed anyway
     public static double MAX_EXTRA_MS = 3500;  // most time all pauses together may add
     // Full power: at 0.6 one ball went in, but with 4 loaded none came out (2026-12-23). Two balls can leave 0.1 s apart now
@@ -104,7 +105,8 @@ public class FeedAtSpeed extends CommandBase {
     }
 
     static boolean shouldFeed(boolean feeding, double dropRpm, boolean encoderBroken, double pausedMs) {
-        return encoderBroken || dropRpm < (feeding ? PAUSE_DROP_RPM : RESUME_DROP_RPM) || pausedMs > MAX_PAUSE_MS;
+        if (encoderBroken || pausedMs > MAX_PAUSE_MS) return true;
+        return feeding ? dropRpm < PAUSE_DROP_RPM : dropRpm < RESUME_DROP_RPM && dropRpm > -RESUME_OVER_RPM;
     }
 
     @Override

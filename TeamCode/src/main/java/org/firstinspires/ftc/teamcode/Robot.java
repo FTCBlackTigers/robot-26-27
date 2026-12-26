@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.commands.drive.DriveWithController;
 import org.firstinspires.ftc.teamcode.commands.drive.Shake;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeOut;
+import org.firstinspires.ftc.teamcode.commands.intake.IntakeWithFlower;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_Out;
 import org.firstinspires.ftc.teamcode.commands.shooter.ManualShootingCommand;
@@ -97,9 +98,9 @@ public class Robot {
      *                    RB hold = intake, LB hold = outtake
      *                    (driving keeps working), RT hold = turn to face the Limelight target (left stick keeps driving),
      *                    LT hold = shake: small moves right, left, forward, back (balls stuck while the ramp is in the flower).
-     * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
+     * gamepad2 (operator): A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
-     *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower open/close,
+     *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower arm down/up (down = the intake runs by itself, except while shooting),
      *                      X press = one-button shot: aim, spin up, pause, feed. The left stick keeps driving (no feeding while moving).
      *                      Cancel: X again, or the driver's turn stick / RT / LT,
      *                      LT hold = eject: shooter, funnel and intake all in reverse.
@@ -120,6 +121,7 @@ public class Robot {
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > TRIGGER_THRESHOLD)
                 .whileActiveOnce(new Shake(drivetrain));
 
+        intake.setDefaultCommand(new IntakeWithFlower(intake, flower, shooter));
         // Driver intake. Intake commands only need the intake, so driving keeps working while held.
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenHeld(new IntakeIn(intake));
