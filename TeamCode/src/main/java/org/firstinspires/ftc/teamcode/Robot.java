@@ -95,7 +95,7 @@ public class Robot {
     /**
      * gamepad1 (driver): sticks = drive (field-centric: stick up = away from the driver, whichever way the robot faces),
      *                    dpad up = reset heading (point the intake away from the driver first),
-     *                    Y = switch field-centric / robot-centric, X / B = blue / red goal, RB hold = intake, LB hold = outtake
+     *                    Y = switch field-centric / robot-centric, RB hold = intake, LB hold = outtake
      *                    (driving keeps working), RT hold = turn to face the Limelight target (left stick keeps driving),
      *                    LT hold = shake: small moves right, left, forward, back (balls stuck while the ramp is in the flower).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),

@@ -5,7 +5,7 @@
 | `Robot.java` | Creates every subsystem once and holds all TeleOp button bindings. Every OpMode builds one. |
 | `subsystems/` | One class per mechanism (SolversLib `SubsystemBase`), each adds its own telemetry. `Intake` uses the `INTAKE` motor. `Shooter` uses the `SHOOTER` motor and its encoder. `Drivetrain` (Pedro follower, shared by TeleOp and auto) is live. `Limelight` (Limelight 3A) is live and shows its status on telemetry. |
 | `commands/` | One folder per subsystem (+ `automations/` for multi-subsystem sequences, when needed). Mostly empty on purpose; has its own README explaining the SolversLib command system. |
-| `opmodes/` | `MainTeleOp` (a few lines, everything is in `Robot`) and `AutonomousBase` (extend it for each auto). |
+| `opmodes/` | `MainTeleOp` (a few lines, everything is in `Robot`; run it as `MainTeleOpRed` / `MainTeleOpBlue`) and `AutonomousBase` (extend it for each auto). |
 | `opmodes/utilities/` | Hardware checks: `MotorTest` (all 6 motors, no gamepad), `LimelightTest` (camera, hidden with `@Disabled` until vision is turned on). |
 | `pedroPathing/` | Pedro Pathing 3 config (`Constants`), AutoTune entry point (`Tuning`) and its `procedures/`. |
 | `samples/` | Reference Pedro + SolversLib OpModes. Copy from them, don't build on them. |
@@ -22,7 +22,7 @@ Drive: `LF`, `LB`, `RF`, `RB`. Others: `INTAKE`, `SHOOTER` (used by `MotorTest`)
 
 `Smoke: IntakeIn Command Test` needs only the `INTAKE` motor. On gamepad1, hold RB to
 intake or LB to outtake; release to stop. It stays stopped at START until a bumper is held.
-`Main TeleOp` uses these controls on gamepad2 and also requires the configured drive motors
+`Main TeleOp RED` / `BLUE` use these controls on gamepad2 and also require the configured drive motors
 and Pinpoint. Hold operator A to run the shooter at the manual speed (dpad up/down = ±100 RPM), B for the camera speed (`CameraShooterCommand.TABLE`).
 
 Use Android Studio's **TeamCode** Run configuration for a full APK install. Sloth hot reload

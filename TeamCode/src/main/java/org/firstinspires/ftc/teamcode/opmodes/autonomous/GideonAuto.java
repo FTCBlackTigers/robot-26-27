@@ -15,6 +15,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.opmodes.AutonomousBase;
+import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
@@ -26,7 +27,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
  * speed, then feed. No goal in view = it gives up after 4 s without feeding. If that
  * is the first shot, the auto stops there.
  */
-@Autonomous(name = "Bestest Goodest Autonomus by the Gideon", group = "Autonomous")
+@Autonomous(name = "Bestest Goodest Autonomus by the Gideon", group = "Autonomous", preselectTeleOp = MainTeleOpRed.NAME)
 public class GideonAuto extends AutonomousBase {
     // Speed limits (0-1). On 2026-12-23 the long path up the field at 0.7, while turning around, lost ~7 in of position and the
     // robot drove into the flower. At 0.5 it was right within ~1 in, so only the first part is fast.

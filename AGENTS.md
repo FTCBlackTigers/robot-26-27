@@ -74,13 +74,14 @@
 - gamepad2 LT hold = `EjectAll` (shooter, funnel, intake in reverse), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
   command that finishes and has to stop motors. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
+- Shared TeleOp code is `MainTeleOp`; the red and blue autos preselect their TeleOp on the Driver Station (`preselectTeleOp`).
 - TeleOp right after an auto (60 s, autos on `AutonomousBase` only) takes forward from the auto's heading and the alliance (`MainTeleOp.driverHeading`), not from where the intake points.
 - `GideonSafe` has INIT choices on gamepad1: dpad up/down = wait 0-10 s, left/right = where to park. `GideonSafeRed2` / `GideonSafeBlue2` start by the garden (x 34),
   not yet run. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
-  at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance choice).
-- Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` picks the alliance (gamepad1 X/B
-  during INIT, in TeleOp also while driving; kept from auto to TeleOp) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
+  at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
+- Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode
+  (`Main TeleOp RED` / `BLUE`: fixed, no button changes it, so an accidental press can't (Kobi's decision 2026-12-26); autos: gamepad1 X/B during INIT) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.
 - Pedro visualizer exports don't compile as-is: fix the package line, import `pedroPathing.Constants`, and change
   `Constants.create` to `Constants.createFollower`. Points are the robot's center, so keep them 14-130.

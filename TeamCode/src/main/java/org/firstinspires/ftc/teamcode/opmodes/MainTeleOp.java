@@ -1,21 +1,26 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
- * Main driver-controlled OpMode. Everything (subsystems, controls) lives in {@link Robot};
- * see {@link Robot#configureTeleOp} for the button map.
+ * Main driver-controlled OpMode. On the Driver Station it is {@link MainTeleOpRed} and {@link MainTeleOpBlue}: change
+ * things here, for both. Everything (subsystems, controls) lives in {@link Robot}; see {@link Robot#configureTeleOp} for the
+ * button map.
  */
-@TeleOp(name = "Main TeleOp", group = "Competition")
-public class MainTeleOp extends CommandOpMode {
+public abstract class MainTeleOp extends CommandOpMode {
+    private final boolean red;
     private Robot robot;
+
+    protected MainTeleOp(boolean red) {
+        this.red = red;
+    }
 
     @Override
     public void initialize() {
+        Limelight.redAlliance = red; // here, not in the constructor: the other alliance's OpMode is constructed too
         robot = new Robot(hardwareMap, telemetry);
         robot.configureTeleOp(gamepad1, gamepad2);
     }
@@ -23,12 +28,12 @@ public class MainTeleOp extends CommandOpMode {
     /** Runs during INIT. */
     @Override
     public void initialize_loop() {
-        Limelight.chooseAlliance(gamepad1, telemetry);
+        showAlliance();
         if (Double.isNaN(AutonomousBase.headingAfterAuto())) {
             telemetry.addLine("Point the INTAKE AWAY FROM THE DRIVER before START: that becomes forward");
         } else {
             telemetry.addLine("Right after an auto: DON'T TURN THE ROBOT. Forward = away from the "
-                    + (Limelight.redAlliance ? "RED" : "BLUE") + " drivers");
+                    + (red ? "RED" : "BLUE") + " drivers");
         }
         telemetry.update();
     }
@@ -44,7 +49,7 @@ public class MainTeleOp extends CommandOpMode {
         if (Double.isNaN(heading)) {
             robot.drivetrain.resetHeading();
         } else {
-            robot.drivetrain.setHeading(driverHeading(heading, Limelight.redAlliance));
+            robot.drivetrain.setHeading(driverHeading(heading, red));
         }
     }
 
@@ -58,11 +63,14 @@ public class MainTeleOp extends CommandOpMode {
 
     @Override
     public void run() {
-        // Also while driving, in case it was forgotten during INIT
-        Limelight.chooseAlliance(gamepad1, telemetry);
+        showAlliance();
         // Runs the command scheduler, which calls every subsystem's periodic() (that's where
         // telemetry lines are added and the Pedro follower is updated)
         super.run();
         telemetry.update();
+    }
+
+    private void showAlliance() {
+        telemetry.addData("ALLIANCE", red ? "RED" : "BLUE");
     }
 }

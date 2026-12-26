@@ -53,7 +53,7 @@ public class Limelight extends SubsystemBase {
     private static final int TAGS_PER_FACE = 4;
     private static final double IN_LINE_DEG = 15; // two faces closer together than this count as one behind the other
 
-    /** Whose goal to shoot at. Static, so the choice made in auto is still there in TeleOp. */
+    /** Whose goal to shoot at. Set by the OpMode: Main TeleOp RED / BLUE, or the auto. */
     public static boolean redAlliance = false;
 
     private final Limelight3A limelight; // null when not configured

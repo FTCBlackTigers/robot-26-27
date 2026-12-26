@@ -11,6 +11,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
 import org.firstinspires.ftc.teamcode.opmodes.AutonomousBase;
+import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
@@ -22,7 +23,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
  * park. Both robots leaving the wall and parking is a ranking point (SWARM, 16 points), and the zone is only 23 in wide,
  * so with a partner that parks too, take different ends.
  */
-@Autonomous(name = "Gideon SAFE RED (shoot + park)", group = "Autonomous")
+@Autonomous(name = "Gideon SAFE RED (shoot + park)", group = "Autonomous", preselectTeleOp = MainTeleOpRed.NAME)
 public class GideonSafe extends AutonomousBase {
     private static final double SPEED = 0.5; // drove right at this speed
     private static final int MAX_WAIT_S = 10; // longer and the park may not finish within the 30 s
