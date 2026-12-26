@@ -29,14 +29,14 @@ ul{margin:0;padding-left:20px}li{margin-bottom:4px}
 <li>If your partner parks too, take different ends of the loading zone, and never the middle: it leaves no room. Near means nearer to where you start.</li></ul></section>
 <p class="note" style="margin-top:20px">Distances are measured from your own drivers' wall to the front of the intake, good to about an inch. Paths and times come from a laptop simulation. On the robot, only SAFE RED (up to the last slide into the zone) has worked so far.</p>
 </main><script>{
-const safe=b=>[[b?34:56,9.23,180],b?[26,17,233]:[56,18,267],[27,30,267],[27,94,267],[11,94,267]];
+const safe=b=>[[b?34:56,9.23,180],b?[30,22,233]:[56,18,266],b?[26,17,233]:[56,14,266],[27,30,267],[27,94,267],[11,94,267]];
 const S='The front edge of the intake is on the second tile seam from your drivers: 48 in from the wall.';
 const G='The front edge of the intake is 2 in past the first tile seam from your drivers: 26 in from the wall.';
 const A=[
-{n:'Gideon SAFE RED',p:safe(0),l:['<b>Against the audience wall.</b>',S,'Shoots 4, then parks. About 10 to 12 s.']},
-{n:'Gideon SAFE BLUE',b:1,p:safe(0),l:['<b>Against the far wall</b>, across from the audience.',S,'Shoots 4, then parks. About 10 to 12 s.']},
-{n:'Gideon SAFE RED 2',p:safe(1),l:['<b>Against the audience wall, by the garden.</b> For when your partner wants the normal spot.',G,'Shoots 4, then parks. About 10 to 12 s.']},
-{n:'Gideon SAFE BLUE 2',b:1,p:safe(1),l:['<b>Against the far wall, by the garden.</b> For when your partner wants the normal spot.',G,'Shoots 4, then parks. About 10 to 12 s.']}];
+{n:'Gideon SAFE RED',p:safe(0),l:['<b>Against the audience wall.</b>',S,'Shoots 4, then parks. About 15 s.']},
+{n:'Gideon SAFE BLUE',b:1,p:safe(0),l:['<b>Against the far wall</b>, across from the audience.',S,'Shoots 4, then parks. About 15 s.']},
+{n:'Gideon SAFE RED 2',p:safe(1),l:['<b>Against the audience wall, by the garden.</b> For when your partner wants the normal spot.',G,'Shoots 4, then parks. About 15 s.']},
+{n:'Gideon SAFE BLUE 2',b:1,p:safe(1),l:['<b>Against the far wall, by the garden.</b> For when your partner wants the normal spot.',G,'Shoots 4, then parks. About 15 s.']}];
 const rect=(x,y,w,h,s)=>`<rect x="${x}" y="${144-y-h}" width="${w}" height="${h}" style="${s}"/>`;
 const text=(x,y,t,a='middle')=>`<text x="${x}" y="${144-y}" text-anchor="${a}">${t}</text>`;
 const bot=([x,y,h],ghost)=>`<g transform="translate(${x} ${144-y}) rotate(${-h})" ${ghost?'opacity=".45"':''}><rect x="-8" y="-9.2" width="16" height="18.4" rx="1.5" style="fill:${ghost?'none':'var(--bot)'};stroke:var(--bot);stroke-width:1"/><rect x="5" y="-9.2" width="3" height="18.4" style="fill:var(--intake)"/>${ghost?'':'<path d="M-5 0H1M-2 -3.5L2 0L-2 3.5" style="fill:none;stroke:var(--botin);stroke-width:1.6"/>'}</g>`;
@@ -51,7 +51,7 @@ const draw=a=>{
  let d='M'+q(P[0]);P.slice(1).forEach((p,i)=>d+=a.curve&&i==4?`Q32 84 ${q(p)}`:'L'+q(p));
  s+=`<path d="${d}" style="fill:none;stroke:${c};stroke-width:1.5;stroke-dasharray:3 2"/>`;
  s+=bot(P.at(-1),1)+bot(P[0]);
- const m=a.b?-1:1,st=P[0],pk=P.at(-1),sh=P[1];
+ const m=a.b?-1:1,st=P[0],pk=P.at(-1),sh=P[2];
  s+=`<circle cx="${sh[0]}" cy="${144-sh[1]}" r="2" style="fill:${c};stroke:var(--botin);stroke-width:.6"/>`;
  s+=text(st[0]+m*12,st[1]-2,'START',a.b?'end':'start')+text(pk[0]+m*(a.curve?-4:13),a.curve?pk[1]+13:pk[1]+5,'PARK',a.b?'end':'start');
  s+=text(72,-7,'AUDIENCE');

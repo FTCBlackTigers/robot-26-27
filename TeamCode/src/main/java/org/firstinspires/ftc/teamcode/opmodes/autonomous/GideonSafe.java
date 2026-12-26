@@ -48,7 +48,7 @@ public class GideonSafe extends AutonomousBase {
     private final boolean blue;
 
     // Poses are the robot CENTER. The shooter fires out the back, so at the shoot pose the BACK points at the hive.
-    private final Pose start, shootStart, besideHive;
+    private final Pose start, turnSpot, shootStart, besideHive;
 
     private Park park = Park.NEAR; // the middle blocked the whole zone (2026-12-26)
     private int waitSeconds = 0;
@@ -61,8 +61,10 @@ public class GideonSafe extends AutonomousBase {
     protected GideonSafe(boolean blue, boolean byGarden) {
         this.blue = blue;
         start = pose(byGarden ? 34 : 56, 9.2349, 180);
-        // By the garden: from (34, 22) all 4 balls missed, too close (2026-12-26). This is about 9 in farther from the basket
-        shootStart = byGarden ? pose(26, 17, 233) : pose(56, 18, 267);
+        // Too close and the balls miss: by the garden all 4 did from (34, 22) (2026-12-26). So shoot from as far back as fits: about
+        // 48 in from the basket here, 56 in by the garden. Turning needs more room to the wall than that, so turn first, then back up
+        turnSpot = byGarden ? pose(30, 22, 233) : pose(56, 18, 266);
+        shootStart = byGarden ? pose(26, 17, 233) : pose(56, 14, 266);
         // Same heading from here to the end: turning around on the way up lost up to 7 in of position on 2026-12-23
         besideHive = pose(27, 30, 267); // left of the hive frame (x 47) before driving up
     }
@@ -107,32 +109,36 @@ public class GideonSafe extends AutonomousBase {
     protected Command routine() {
         SequentialCommandGroup routine = new SequentialCommandGroup(
                 new WaitCommand(waitSeconds * 1000L),
-                driveSpinningUp(path1(), SPEED),
+                new SequentialCommandGroup(driveInto(path1(), SPEED), driveInto(path2(), SPEED)).deadlineWith(robot.shooterFromDistance()),
                 new AimAndShoot(robot, () -> gamepad2.rumble(800))
         );
         if (park != Park.STAY) {
             routine.addCommands(
-                    driveInto(path2(), SPEED),
                     driveInto(path3(), SPEED),
-                    driveInto(path4(), SPEED)
+                    driveInto(path4(), SPEED),
+                    driveInto(path5(), SPEED)
             );
         }
         return routine;
     }
 
     public Path path1() {
-        return Paths.line(start, shootStart).linear(start, shootStart);
+        return Paths.line(start, turnSpot).linear(start, turnSpot);
     }
 
     public Path path2() {
-        return Paths.line(shootStart, besideHive).linear(shootStart, besideHive);
+        return Paths.line(turnSpot, shootStart).linear(turnSpot, shootStart);
     }
 
     public Path path3() {
-        return Paths.line(besideHive, besideZone()).linear(besideHive, besideZone());
+        return Paths.line(shootStart, besideHive).linear(shootStart, besideHive);
     }
 
     public Path path4() {
+        return Paths.line(besideHive, besideZone()).linear(besideHive, besideZone());
+    }
+
+    public Path path5() {
         Pose parked = pose(11, park.y, 267); // about 8 in of the robot is inside
         return Paths.line(besideZone(), parked).linear(besideZone(), parked);
     }

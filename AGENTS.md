@@ -81,7 +81,8 @@
   funnel: look there before the RPM table. Since then autos feed 4.5 s (`AUTO_FEED_MS`). `GideonAuto` is `@Disabled` (Kobi, 2026-12-26). It drives 25 s in the simulation, so with two shots it
   doesn't fit in 30 s: its second shot probably gets cut off. `GideonSafeBlue` on 2026-12-26 also shot only 2 of 4, then drove off. Likely cause: since 8845344 the
   intake kept pushing while the funnel was paused; the intake was then removed from the shot, not yet run on the robot. Run 3 (funnel only): all 4 fired, all missed, too close to the hive, so the
-  funnel alone does empty the robot; the garden shooting spot then moved ~9 in back to (26, 17), not yet run. Red2 was stopped by hand while turning in run 2, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
+  funnel alone does empty the robot; the garden shooting spot then moved ~9 in back to (26, 17). The normal spot moved 4 in back
+  to (56, 14), as far as the wall allows (it turns at y 18 first); it did work from y 18 on 2026-12-23. Neither yet run. Red2 was stopped by hand while turning in run 2, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode
