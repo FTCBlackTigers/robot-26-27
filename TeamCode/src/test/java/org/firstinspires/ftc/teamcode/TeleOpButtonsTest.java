@@ -77,7 +77,6 @@ public class TeleOpButtonsTest {
         set(drivetrain, "telemetry", telemetry);
         set(drivetrain, "lastPose", follower.pose());
         set(drivetrain, "speedMultiplier", 0.7);
-        set(drivetrain, "heldHeading", Double.NaN);
 
         CommandScheduler.getInstance().reset();
         robot = allocate(Robot.class);
@@ -113,6 +112,18 @@ public class TeleOpButtonsTest {
     public void tearDown() {
         AimAndShoot.FEED_MS = feedMs;
         CommandScheduler.getInstance().reset();
+    }
+
+    /** Stick up = toward the intake at any heading, and driver Y (used to switch the mode) changes nothing. */
+    @Test
+    public void stickUpDrivesTowardTheIntake() throws Exception {
+        robot.drivetrain.setPose(new Pose(0, 0, Math.PI / 2));
+        driver.y = true;
+        run(40);
+        driver.y = false;
+        driver.left_stick_y = -1;
+        run(60);
+        for (String wheel : new String[]{"LF", "RF", "LB", "RB"}) assertEquals(wheel, 0.7, power.get(wheel), 0.01);
     }
 
     @Test

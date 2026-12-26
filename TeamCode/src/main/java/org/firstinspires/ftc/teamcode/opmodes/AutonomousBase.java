@@ -55,11 +55,6 @@ public abstract class AutonomousBase extends CommandOpMode {
     protected Follower follower;
     private Command routine;
 
-    /** After this long TeleOp no longer trusts the auto's heading: someone probably moved the robot. */
-    private static final double HEADING_VALID_SECONDS = 60;
-    private static double lastHeading = Double.NaN; // radians, survives until the next OpMode
-    private static long lastHeadingNanos;
-
     /** Whose goal it shoots at. Fixed by the auto: no button changes it, so an accidental press can't. */
     protected abstract boolean isRed();
 
@@ -116,14 +111,6 @@ public abstract class AutonomousBase extends CommandOpMode {
         routine = routine();
     }
 
-    /**
-     * The heading the last auto ended with, in radians on the field, for TeleOp's field-centric driving. NaN when no auto ran
-     * just before. Only autos that extend this class report it.
-     */
-    public static double headingAfterAuto() {
-        return (System.nanoTime() - lastHeadingNanos) / 1e9 < HEADING_VALID_SECONDS ? lastHeading : Double.NaN;
-    }
-
     /** Runs once at START. Set again here: moving the robot after INIT changes the position the Pinpoint measured. */
     @Override
     public void preRun() {
@@ -143,8 +130,6 @@ public abstract class AutonomousBase extends CommandOpMode {
     public void run() {
         // Runs the commands and every subsystem's periodic() (follower update, shooter speed control, telemetry)
         super.run();
-        lastHeading = follower.pose().heading();
-        lastHeadingNanos = System.nanoTime();
         telemetry.update();
     }
 }

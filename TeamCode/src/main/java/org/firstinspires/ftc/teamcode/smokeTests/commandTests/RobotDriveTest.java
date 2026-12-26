@@ -3,9 +3,7 @@ package org.firstinspires.ftc.teamcode.smokeTests.commandTests;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
-import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.commands.drive.DriveWithController;
@@ -25,12 +23,10 @@ public class RobotDriveTest {
         CommandScheduler.getInstance().registerSubsystem(drivetrain);
     }
 
-    /** gamepad1 only: sticks = drive, dpad up = reset heading. Same driving as Main TeleOp. */
+    /** gamepad1 only: sticks = drive. Same driving as Main TeleOp. */
     public void configureTeleOp(Gamepad gamepad1) {
         GamepadEx driver = new GamepadEx(gamepad1);
 
         drivetrain.setDefaultCommand(new DriveWithController(drivetrain, driver));
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whenPressed(new InstantCommand(drivetrain::resetHeading));
     }
 }

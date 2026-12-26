@@ -56,11 +56,8 @@
   Pinpoint distance isn't used: TeleOp starts with a leftover position, so it doesn't know where the goal is.
   Autos use the same table; the path before a shot is `driveSpinningUp`, so the flywheel is ready on arrival (2026-12-26, not yet run on the robot). Or a fixed speed with
   `new ShooterCommand(robot.shooter, () -> rpm)`. `Shooter` reads the encoder once per loop and the battery every 100 ms: hub reads slow the loop.
-- TeleOp driving is field-centric (2026-12-19, driver request). 0 = where the intake points at START (`MainTeleOp.preRun`; after an auto see below); gamepad1 dpad up resets it,
-  Y switches to robot-centric. The Pinpoint keeps its pose between OpModes (Pedro's default `RECALIBRATE_IMU` doesn't zero it), so any
-  OpMode that uses the heading must set it. Don't use OPTIONS for anything: the SDK aliases it to START (START + A connects a gamepad).
-  While driving with the turn stick released, `Drivetrain` holds the heading (`HOLD_KP`) and boosts strafe by the tuner's
-  forward/strafe top-speed ratio. Not yet run on the robot: wiggles = lower `HOLD_KP`; still curves = raise it.
+- TeleOp driving is robot-centric only (2026-12-26, team request): stick up = toward the intake. No Y switch, no heading reset. The field-centric mode, its
+  heading hold and the forward-after-an-auto code are in git at 6a544b0. Don't use OPTIONS for anything: the SDK aliases it to START (START + A connects a gamepad).
 - REV Color Sensor V3 is named `sensor` (`ColorSensor`). Last ball seen red/blue (NECTAR, 3.6 in; yellow POLLEN is 2.8 in)
   adds `Robot.NECTAR_EXTRA_RPM` to the distance speed (operator A, X and autos; not manual B, so B can measure it).
   The 300 RPM (a guess; was 1000 until 2026-12-21, suspected too high), the distance limit and the hue limits are unmeasured. Mount position not known.
@@ -75,7 +72,6 @@
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
   command that finishes and has to stop motors. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
 - Shared TeleOp code is `MainTeleOp`; the red and blue autos preselect their TeleOp on the Driver Station (`preselectTeleOp`).
-- TeleOp right after an auto (60 s, autos on `AutonomousBase` only) takes forward from the auto's heading and the alliance (`MainTeleOp.driverHeading`), not from where the intake points.
 - `GideonSafe` has INIT choices on gamepad1: dpad up/down = wait 0-10 s, left/right = where to park. `GideonSafeRed2` / `GideonSafeBlue2` start by the garden (x 34),
   not yet run. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg

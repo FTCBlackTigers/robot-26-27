@@ -13,12 +13,6 @@ public class RobotDriveOpmode extends CommandOpMode {
         robot.configureTeleOp(gamepad1);
     }
 
-    /** Forward = where the intake points at START; the Pinpoint keeps its old heading otherwise (see MainTeleOp). */
-    @Override
-    public void preRun() {
-        robot.drivetrain.resetHeading();
-    }
-
     @Override
     public void run() {
         // Runs the command scheduler, which calls every subsystem's periodic() (that's where
