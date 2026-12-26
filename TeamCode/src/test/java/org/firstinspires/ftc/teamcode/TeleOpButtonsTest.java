@@ -139,20 +139,20 @@ public class TeleOpButtonsTest {
         assertEquals("over", 0, power.get("SHOOTER"), 0);
     }
 
-    /** Pushing balls against the stopped funnel probably jammed them on 2026-12-26. */
+    /** Only the funnel shoots (team decision 2026-12-26); it waits for the flywheel after a ball. */
     @Test
-    public void intakeAndFunnelPauseTogetherAfterABall() throws Exception {
+    public void shotUsesOnlyTheFunnel() throws Exception {
         pressX();
         run(350);
         assertTrue(power.get("INTAKE2") < 0);
+        assertEquals("intake", 0, power.get("INTAKE"), 0);
         flywheelRpm = 2000;
         run(60);
-        assertEquals("funnel", 0, power.get("INTAKE2"), 0);
+        assertEquals("funnel waits", 0, power.get("INTAKE2"), 0);
         assertEquals("intake", 0, power.get("INTAKE"), 0);
         flywheelRpm = 2200;
         run(60);
         assertTrue(power.get("INTAKE2") < 0);
-        assertTrue(power.get("INTAKE") > 0);
     }
 
     @Test
@@ -232,12 +232,8 @@ public class TeleOpButtonsTest {
         assertEquals("not feeding yet", 0, power.get("INTAKE2"), 0);
         run(750);
         assertTrue("feeding", power.get("INTAKE2") < 0);
-        boolean shook = false;
-        for (int i = 0; i < 100; i++) {
-            run(10);
-            shook |= power.get("INTAKE") < 0 && power.get("INTAKE2") < 0;
-        }
-        assertTrue("no ball left, so the intake shakes", shook);
+        assertEquals("without the intake", 0, power.get("INTAKE"), 0);
+        run(1000);
         run(2400);
         for (String motor : new String[]{"INTAKE", "INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
     }

@@ -34,7 +34,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     public static long SETTLE_MS = 200;         // the pause: must still be ready after this, then it feeds
     public static long READY_TIMEOUT_MS = 4000; // not ready by then = feed only if roughly aimed and at speed, else give up
     public static long FEED_MS = 2500;          // how long the funnel runs, pauses for the flywheel not counted. Raise it if balls are left inside
-    public static long AUTO_FEED_MS = 4500;     // longer in autos: time to free stuck balls (FeedAtSpeed.shakingLoose)
+    public static long AUTO_FEED_MS = 4500;     // longer in autos: every ball should be out before driving off
 
     public static double CANCEL_STICK = 0.3;    // driver's turn stick farther than this = cancel
 
@@ -48,7 +48,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     /** For autos: nothing else drives the robot. */
     public AimAndShoot(Robot robot, Runnable onGiveUp) {
         this(robot, onGiveUp, new AimAtTarget(robot.drivetrain, robot.limelight),
-                new FeedAtSpeed(robot.funnel, robot.intake, robot.shooter, AUTO_FEED_MS).shakingLoose());
+                new FeedAtSpeed(robot.funnel, robot.shooter, AUTO_FEED_MS));
     }
 
     /**
@@ -60,7 +60,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
                 () -> Math.hypot(driver.getLeftX(), driver.getLeftY()) >= Drivetrain.STICK_DEADBAND,
                 () -> robot.isAimed() && !robot.drivetrain.isMoving());
         AimAndShoot shot = new AimAndShoot(robot, onGiveUp, new AimAtTarget(robot.drivetrain, robot.limelight, driver),
-                new FeedAtSpeed(robot.funnel, robot.intake, robot.shooter, FEED_MS, gate));
+                new FeedAtSpeed(robot.funnel, robot.shooter, FEED_MS, gate));
         // Not raceWith / interruptOn: SolversLib 0.3.6 doesn't call end() on the command that finished by itself in a race, so
         // after a normal shot the flywheel and the aiming would stay on forever
         shot.cancelWhen = () -> Math.abs(driver.getRightX()) > CANCEL_STICK;
