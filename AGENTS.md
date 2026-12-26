@@ -73,7 +73,9 @@
   command that finishes and has to stop motors. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
 - Shared TeleOp code is `MainTeleOp`; the red and blue autos preselect their TeleOp on the Driver Station (`preselectTeleOp`).
 - `GideonSafe` has INIT choices on gamepad1: dpad up/down = wait 0-10 s, left/right = where to park. `GideonSafeRed2` / `GideonSafeBlue2` start by the garden (x 34),
-  not yet run. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
+  Red2 run twice on 2026-12-26, blue2 not yet. Run 1 (no video, cause unknown): first 3 balls missed, the 4th left very late. Run 2 (video): 2 balls in,
+  0.15 s apart, then nothing for the rest of the feeding; the other 2 stayed inside by the green intake wheels. So the last balls don't always reach the
+  funnel: look there before the RPM table. Stopped by hand while turning, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode
