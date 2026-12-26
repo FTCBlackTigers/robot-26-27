@@ -44,13 +44,15 @@ public class TeleOpButtonsTest {
     private final Map<String, Double> power = new HashMap<>();
     private final Gamepad driver = new Gamepad(), operator = new Gamepad();
     private double aimTx = 0;
-    private long feedMs;
+    private long feedMs, autoFeedMs;
     private Robot robot;
 
     @Before
     public void setUp() throws Exception {
         feedMs = AimAndShoot.FEED_MS;
         AimAndShoot.FEED_MS = 400;
+        autoFeedMs = AimAndShoot.AUTO_FEED_MS;
+        AimAndShoot.AUTO_FEED_MS = 1000;
 
         HardwareMap map = new HardwareMap(null, null) {
             @Override
@@ -111,6 +113,7 @@ public class TeleOpButtonsTest {
     @After
     public void tearDown() {
         AimAndShoot.FEED_MS = feedMs;
+        AimAndShoot.AUTO_FEED_MS = autoFeedMs;
         CommandScheduler.getInstance().reset();
     }
 
@@ -213,7 +216,13 @@ public class TeleOpButtonsTest {
         assertEquals("not feeding yet", 0, power.get("INTAKE2"), 0);
         run(750);
         assertTrue("feeding", power.get("INTAKE2") < 0);
-        run(2800);
+        boolean shook = false;
+        for (int i = 0; i < 100; i++) {
+            run(10);
+            shook |= power.get("INTAKE") < 0 && power.get("INTAKE2") < 0;
+        }
+        assertTrue("no ball left, so the intake shakes", shook);
+        run(2400);
         for (String motor : new String[]{"INTAKE", "INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
     }
 

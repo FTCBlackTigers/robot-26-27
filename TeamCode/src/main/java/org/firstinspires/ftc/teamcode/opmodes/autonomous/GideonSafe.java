@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
 @Autonomous(name = "Gideon SAFE RED (shoot + park)", group = "Autonomous", preselectTeleOp = MainTeleOpRed.NAME)
 public class GideonSafe extends AutonomousBase {
     private static final double SPEED = 0.5; // drove right at this speed
-    private static final int MAX_WAIT_S = 10; // longer and the park may not finish within the 30 s
+    private static final int MAX_WAIT_S = 8; // longer and the park may not finish within the 30 s
 
     /** Where in the loading zone (red: x 0-11, y 96-119) the robot's center ends up. Each one is partly inside: that counts. */
     public enum Park {
