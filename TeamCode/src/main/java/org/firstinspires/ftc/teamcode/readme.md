@@ -5,7 +5,7 @@
 | `Robot.java` | Creates every subsystem once and holds all TeleOp button bindings. Every OpMode builds one. |
 | `subsystems/` | One class per mechanism (SolversLib `SubsystemBase`), each adds its own telemetry. `Intake` uses the `INTAKE` motor. `Shooter` uses the `SHOOTER` motor and its encoder. `Drivetrain` (Pedro follower, shared by TeleOp and auto) is live. `Limelight` (Limelight 3A) is live and shows its status on telemetry. |
 | `commands/` | One folder per subsystem (+ `automations/` for multi-subsystem sequences, when needed). Mostly empty on purpose; has its own README explaining the SolversLib command system. |
-| `opmodes/` | `MainTeleOp` (a few lines, everything is in `Robot`; run it as `MainTeleOpRed` / `MainTeleOpBlue`) and `AutonomousBase` (extend it for each auto). |
+| `opmodes/` | `MainTeleOp` (a few lines, everything is in `Robot`; run it as `MainTeleOpRed` / `MainTeleOpBlue`) and `AutonomousBase` (extend it for each auto; where to place the robot: `docs/auto-placement.html`). |
 | `opmodes/utilities/` | Hardware checks: `MotorTest` (all 6 motors, no gamepad), `LimelightTest` (camera, hidden with `@Disabled` until vision is turned on). |
 | `pedroPathing/` | Pedro Pathing 3 config (`Constants`), AutoTune entry point (`Tuning`) and its `procedures/`. |
 | `samples/` | Reference Pedro + SolversLib OpModes. Copy from them, don't build on them. |

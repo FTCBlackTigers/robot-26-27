@@ -5,37 +5,35 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
-import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.drive.UntilBlocked;
-import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
- * Base for autos that use the robot's SolversLib commands (the same ones as TeleOp). AutoPath2 is a full example.
+ * Base for autos that use the robot's SolversLib commands (the same ones as TeleOp). GideonSafe is a short example, GideonAuto a full one.
  * <p>
  * From a Pedro visualizer export: copy its poses and path methods into a class like this, and write the routine with
- * FollowPathCommand instead of follow(). Don't copy its runOpMode(): this class creates the robot and runs the loop.
+ * {@link #driveInto} instead of follow(). Don't copy its runOpMode(): this class creates the robot and runs the loop.
  * <pre>
  * &#64;Autonomous(name = "Red Goal", group = "Autonomous")
  * public class RedGoal extends AutonomousBase {
  *     // poses from the export
  *
+ *     protected boolean isRed() { return true; }
+ *
  *     protected Pose startPose() { return start; }
  *
  *     protected Command routine() {
  *         return new SequentialCommandGroup(
- *                 new FollowPathCommand(follower, path1()),
- *                 shoot(1000),
- *                 new FollowPathCommand(follower, path2()).deadlineWith(new IntakeIn(robot.intake)), // collect while driving
- *                 new FollowPathCommand(follower, path3()),
- *                 shoot(1000)
- *         ).deadlineWith(robot.shooterFromDistance()); // flywheel on for the whole auto
+ *                 driveSpinningUp(path1(), 0.5),
+ *                 new AimAndShoot(robot, () -> gamepad2.rumble(800)),
+ *                 driveInto(path2(), 0.5).deadlineWith(new IntakeIn(robot.intake)), // collect while driving
+ *                 driveSpinningUp(path3(), 0.5),
+ *                 new AimAndShoot(robot, () -> gamepad2.rumble(800))
+ *         );
  *     }
  *
  *     // path methods from the export
@@ -48,10 +46,6 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
  * The routine is built during INIT and scheduled at START. Not earlier: schedule() starts the first command at once, timers and all.
  */
 public abstract class AutonomousBase extends CommandOpMode {
-    public static long READY_TIMEOUT_MS = 2000;         // shoot anyway if not ready by then
-    public static double AT_SPEED_TOLERANCE_RPM = 150;
-    public static long STILL_MS = 200;
-
     // Must be higher than WallGuard's STUCK_SPEED / STUCK_TURN_SPEED (2 in/s, 11 deg/s) and quicker than its 0.7 s. Slower
     // than that but faster than isMoving() (1 in/s) would otherwise stop the whole auto.
     public static double BLOCKED_SPEED = 3;       // inches/s
@@ -66,6 +60,9 @@ public abstract class AutonomousBase extends CommandOpMode {
     private static double lastHeading = Double.NaN; // radians, survives until the next OpMode
     private static long lastHeadingNanos;
 
+    /** Whose goal it shoots at. Fixed by the auto: no button changes it, so an accidental press can't. */
+    protected abstract boolean isRed();
+
     /** Where the robot is placed on the field, in Pedro coordinates (inches, radians). */
     protected abstract Pose startPose();
 
@@ -73,21 +70,11 @@ public abstract class AutonomousBase extends CommandOpMode {
     protected abstract Command routine();
 
     /**
-     * Wait until the robot stands still and the flywheel is at speed (max {@link #READY_TIMEOUT_MS}), then run the
-     * funnel for {@code feedMs}. The flywheel itself has to be on already: see deadlineWith in the example above.
+     * {@link #driveInto} with the flywheel already spinning up, for the path before a shot: the shot then doesn't start from a
+     * standstill. Until the goal is in view it runs at the manual speed, which is about the same as the table's.
      */
-    protected Command shoot(long feedMs) {
-        return new SequentialCommandGroup(
-                new SequentialCommandGroup(
-                        // An overshoot also has zero speed for an instant, when it turns back, so check again after a moment
-                        new WaitUntilCommand(() -> !robot.drivetrain.isMoving()),
-                        new WaitCommand(STILL_MS),
-                        // With a dead encoder atSpeed() is never true, so don't wait for it
-                        new WaitUntilCommand(() -> !robot.drivetrain.isMoving()
-                                && (robot.shooter.atSpeed(AT_SPEED_TOLERANCE_RPM) || robot.shooter.isEncoderBroken()))
-                ).withTimeout(READY_TIMEOUT_MS),
-                new Funnel_In(robot.funnel).withTimeout(feedMs)
-        );
+    protected Command driveSpinningUp(Path path, double maxPower) {
+        return driveInto(path, maxPower).deadlineWith(robot.shooterFromDistance());
     }
 
     /**
@@ -105,16 +92,17 @@ public abstract class AutonomousBase extends CommandOpMode {
 
     @Override
     public void initialize() {
+        Limelight.redAlliance = isRed();
         robot = new Robot(hardwareMap, telemetry);
         follower = robot.drivetrain.getFollower();
         robot.drivetrain.setPose(startPose());
         routine = routine();
     }
 
-    /** Runs during INIT. Only picks the goal: the paths stay the same. */
+    /** Runs during INIT. */
     @Override
     public void initialize_loop() {
-        Limelight.chooseAlliance(gamepad1, telemetry);
+        telemetry.addData("ALLIANCE", isRed() ? "RED" : "BLUE");
         chooseOptions();
         showStart(telemetry, startPose());
         telemetry.update();

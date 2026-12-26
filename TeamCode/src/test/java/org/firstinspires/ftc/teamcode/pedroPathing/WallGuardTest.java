@@ -15,19 +15,11 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.opmodes.AutoPath;
-import org.firstinspires.ftc.teamcode.opmodes.AutoPath2;
-import org.firstinspires.ftc.teamcode.opmodes.AutoPath3;
-import org.firstinspires.ftc.teamcode.opmodes.autonomous.Aviv_metsalem_manolim;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonAuto;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafe;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeBlue;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeBlue2;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeRed2;
-import org.firstinspires.ftc.teamcode.opmodes.autonomous.idk;
-import org.firstinspires.ftc.teamcode.opmodes.autonomous.simpleauto;
-import org.firstinspires.ftc.teamcode.opmodes.coolthing;
-import org.firstinspires.ftc.teamcode.opmodes.fil;
 import org.junit.Test;
 
 import java.lang.reflect.Field;
@@ -80,8 +72,7 @@ public class WallGuardTest {
      */
     @Test
     public void noAutoHitsAWall() throws Exception {
-        for (Class<?> auto : new Class<?>[]{AutoPath.class, AutoPath2.class, AutoPath3.class, Aviv_metsalem_manolim.class,
-                idk.class, simpleauto.class, coolthing.class, fil.class, GideonAuto.class, GideonSafe.class, GideonSafeBlue.class,
+        for (Class<?> auto : new Class<?>[]{GideonAuto.class, GideonSafe.class, GideonSafeBlue.class,
                 GideonSafeRed2.class, GideonSafeBlue2.class}) {
             for (GideonSafe.Park park : GideonSafe.Park.values()) {
                 boolean safe = GideonSafe.class.isAssignableFrom(auto);
@@ -97,7 +88,7 @@ public class WallGuardTest {
         Map<Integer, Path> paths = new TreeMap<>();
         for (Method m : auto.getMethods()) {
             if (m.getReturnType() == Path.class) {
-                paths.put(m.getName().equals("fff") ? 1 : Integer.parseInt(m.getName().substring(4)), (Path) m.invoke(opMode));
+                paths.put(Integer.parseInt(m.getName().substring(4)), (Path) m.invoke(opMode));
             }
         }
         Field start = (opMode instanceof GideonSafe ? GideonSafe.class : auto).getDeclaredField("start");

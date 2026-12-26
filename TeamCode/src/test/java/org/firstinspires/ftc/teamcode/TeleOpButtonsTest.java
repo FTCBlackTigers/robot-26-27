@@ -14,10 +14,12 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafe;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.pedroPathing.HoldBrakeMecanum;
 import org.firstinspires.ftc.teamcode.subsystems.ColorSensor;
@@ -37,12 +39,13 @@ import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Presses the real TeleOp buttons on a fake robot: a wrong command setup would otherwise only crash at INIT on the robot. */
+/** Presses the real TeleOp buttons, and runs the SAFE auto, on a fake robot: a wrong command setup would otherwise only crash at INIT on the robot. */
 public class TeleOpButtonsTest {
     private final Map<String, Double> power = new HashMap<>();
     private final Gamepad driver = new Gamepad(), operator = new Gamepad();
     private double aimTx = 0;
     private long feedMs;
+    private Robot robot;
 
     @Before
     public void setUp() throws Exception {
@@ -77,7 +80,7 @@ public class TeleOpButtonsTest {
         set(drivetrain, "heldHeading", Double.NaN);
 
         CommandScheduler.getInstance().reset();
-        Robot robot = allocate(Robot.class);
+        robot = allocate(Robot.class);
         set(robot, "drivetrain", drivetrain);
         set(robot, "intake", new Intake(map, telemetry));
         set(robot, "shooter", new Shooter(map, telemetry));
@@ -187,6 +190,32 @@ public class TeleOpButtonsTest {
         run(60);
         assertEquals(0, power.get("LF"), 0.01);
         assertFalse(power.get("RB") > 0.01);
+    }
+
+    /** The fake robot never moves, so every path is given up as blocked after ~0.6 s. */
+    @Test
+    public void safeAutoSpinsUpWhileDrivingThenShoots() throws Exception {
+        assertEquals(0, power.get("SHOOTER"), 0);
+        CommandScheduler.getInstance().schedule(new TestSafe(robot).routine());
+        run(300);
+        assertTrue("flywheel on during path 1", power.get("SHOOTER") > 0);
+        assertEquals("not feeding yet", 0, power.get("INTAKE2"), 0);
+        run(750);
+        assertTrue("feeding", power.get("INTAKE2") < 0);
+        run(2800);
+        for (String motor : new String[]{"INTAKE", "INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
+    }
+
+    private static class TestSafe extends GideonSafe {
+        TestSafe(Robot robot) {
+            this.robot = robot;
+            follower = robot.drivetrain.getFollower();
+        }
+
+        @Override
+        public Command routine() {
+            return super.routine();
+        }
     }
 
     private void pressX() throws Exception {

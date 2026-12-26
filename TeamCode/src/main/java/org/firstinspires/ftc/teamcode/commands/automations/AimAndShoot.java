@@ -102,8 +102,8 @@ public class AimAndShoot extends ParallelDeadlineGroup {
         interrupted |= cancelled; // else the funnel would keep running: a group only stops its current step when interrupted
         super.end(interrupted);
         double feeding = feed.getFedMs() / 1000, flywheel = feed.getWaitedMs() / 1000;
-        String times = String.format(Locale.US, "%.1f s%s: feeding %.1f, waiting for flywheel %.1f, aiming + spin-up + driving %.1f",
-                total.seconds(), interrupted ? " (cancelled)" : "", feeding, flywheel, total.seconds() - feeding - flywheel);
+        String times = String.format(Locale.US, "%.1f s%s: feeding %.1f (last ball at %.1f), waiting for flywheel %.1f, aiming + spin-up + driving %.1f",
+                total.seconds(), interrupted ? " (cancelled)" : "", feeding, feed.getLastBallMs() / 1000, flywheel, total.seconds() - feeding - flywheel);
         robot.shooter.setLastShot(times);
         RobotLog.ii("AimAndShoot", times);
     }

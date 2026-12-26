@@ -65,6 +65,7 @@ public class Shooter extends SubsystemBase {
     private static final double ENCODER_OK_RPM = 300; // a reading this high means the encoder works again
 
     private static final double NOMINAL_VOLTAGE = 12.0;
+    private static final double VOLTAGE_EVERY_MS = 100;
 
     private final Telemetry telemetry;
     private final DcMotorEx flywheel;
@@ -72,6 +73,7 @@ public class Shooter extends SubsystemBase {
     private final ElapsedTime noEncoderTimer = new ElapsedTime();
     private final ElapsedTime loopTimer = new ElapsedTime();
 
+    private final ElapsedTime voltageTimer = new ElapsedTime();
     private final ElapsedTime dropTimer = new ElapsedTime(); // since the speed was last near the target
 
     private boolean running = false;
@@ -79,6 +81,8 @@ public class Shooter extends SubsystemBase {
     private boolean encoderBroken = false;
     private double targetRpm = TARGET_RPM;
     private double power = 0;
+    private double rpm = 0;
+    private double voltage = NOMINAL_VOLTAGE;
     private double trim = 0; // what KI has added so far
     private String speedSource = "manual";
     private String lastShot = "none yet";
@@ -88,6 +92,7 @@ public class Shooter extends SubsystemBase {
 
         flywheel = hardwareMap.get(DcMotorEx.class, "SHOOTER");
         battery = hardwareMap.voltageSensor.iterator().next();
+        voltage = battery.getVoltage();
         // We set the power ourselves; getVelocity() still reads the encoder in this mode
         flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -140,9 +145,10 @@ public class Shooter extends SubsystemBase {
     }
 
     /** Measured flywheel RPM. Sign ignored: the flywheel only spins one way, and a reversed encoder
-     * reading negative is what made the old speed control run away. */
+     * reading negative is what made the old speed control run away. Read once per loop: every read of the hub takes a few ms,
+     * and a slower loop reacts later to a ball and aims worse. */
     public double getRpm() {
-        return Math.abs(flywheel.getVelocity()) * 60.0 / TICKS_PER_FLYWHEEL_REV;
+        return rpm;
     }
 
     public double getTargetRpm() {
@@ -161,12 +167,15 @@ public class Shooter extends SubsystemBase {
 
     @Override
     public void periodic() {
-        double rpm = getRpm();
+        rpm = Math.abs(flywheel.getVelocity()) * 60.0 / TICKS_PER_FLYWHEEL_REV;
         double dt = Math.min(loopTimer.seconds(), 0.1); // a slow loop must not make one big step
         loopTimer.reset();
 
         if (running) {
-            double voltage = battery.getVoltage();
+            if (voltageTimer.milliseconds() >= VOLTAGE_EVERY_MS) { // also a slow hub read
+                voltageTimer.reset();
+                voltage = battery.getVoltage();
+            }
             double feedforward = targetRpm / FREE_SPEED_RPM * KF_SCALE
                     * NOMINAL_VOLTAGE / Math.max(voltage, 8.0);
 

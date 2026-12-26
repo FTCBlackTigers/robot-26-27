@@ -25,13 +25,14 @@
 - Autos hit a wall (reported 2026-12-23; which auto and why unknown). Added since, not yet run on the robot: `Constants.AUTO_SPEED` 0.5 (raise in
   steps), `WallGuard` (inside `HoldBrakeMecanum`, autos only: no power toward a close wall; motors on but not moving 0.7 s = stops until that path is given up, which only `driveInto` does,
   with a Driver Station warning), start pose set again at START, INIT telemetry says how to place the robot (autos start in different directions!),
-  and points at least 14 in from the walls. `WallGuardTest` simulates every auto: add new autos to its list. Neither knows the flowers or the hive frame (side bars x 47-49 and 95-97, y 52-92): AutoPath2, Aviv, fil and simpleauto still cross the frame. AutoPath hit the red-wall flower (x 0-5, y 48); rerouted 2026-12-23, not yet run. The runnable samples are `@Disabled`.
+  and points at least 14 in from the walls. `WallGuardTest` simulates every auto: add new autos to its list. Neither knows the flowers (red wall: x 0-5, y 48) or the hive frame (side bars x 47-49 and 95-97, y 52-92). The runnable samples are `@Disabled`.
+- Only the Gideon autos are left (Kobi's decision 2026-12-26; the others are in git at 373681c). `docs/auto-placement.html` shows where to place the robot for each: update it when poses in `GideonSafe` / `GideonAuto` change.
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests (needs `JAVA_HOME` on Java 21; Gradle 9.1 fails on 27). Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
 - Autos that use mechanisms extend `opmodes/AutonomousBase` and use the SolversLib commands (Kobi's decision; don't
   rebuild them for Ivy). Visualizer exports run Pedro's Ivy scheduler, which never calls subsystem `periodic()`, and
   `Shooter`'s speed control lives there. So copy only an export's poses and paths (steps in `AutonomousBase`).
-  Hold-commands never finish: end them with `withTimeout` or `deadlineWith`. `AutoPath2` is the example.
+  Hold-commands never finish: end them with `withTimeout` or `deadlineWith`. `GideonAuto` is the example.
   Start each path at the pose the last one ended at: export headings often differ there, and the robot spins at the stop (`GideonAuto`).
   But an export heading can be a shooting spot: newer exports turn the robot's back to the hive there, because the shooter fires
   out the back, opposite the intake (confirmed by Kobi 2026-12-23). `GideonAuto` driven 2026-12-23 (video): start shot all in,
@@ -47,15 +48,14 @@
   that now ends when `driveInto` gives a path up). Its position there is up to ~5 in off sideways. Use `driveInto` for paths, or being blocked for
   0.7 s makes `WallGuard` stop driving; its `BLOCKED_SPEED` must stay above `WallGuard.STUCK_SPEED`. Battery fell to 9.2 V in one run and both hubs stopped
   answering for a moment: don't tune shots on a low battery.
-  `AutoPath`'s shot and some of `AutoPath2`'s (first and fourth stop) still have the FRONT to the hive.
 - Shooter speed from distance: operator A = Limelight distance (inches) through `shootingCalc.TABLE`, B = manual RPM
   (dpad tunes it). The table has 5 rows, 47-65 in (2026-12-16/18; add more, steps in `shootingCalc`; measure
   again after changing `Shooter` gains). From 44 in nothing went in at any speed (fixed angle). The rows are
   a nearly flat 2200-2220 (2026-12-23, 100 less because shots were too strong; not yet shot; history in the comment there). `Shooter` now pauses KI while a ball slows the wheel; not yet run on the robot. Rumble: gamepad1 two blips =
   aimed and inside the table's distances, gamepad2 buzz = flywheel at speed.
   Pinpoint distance isn't used: TeleOp starts with a leftover position, so it doesn't know where the goal is.
-  Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
-  `new ShooterCommand(robot.shooter, () -> rpm)`.
+  Autos use the same table; the path before a shot is `driveSpinningUp`, so the flywheel is ready on arrival (2026-12-26, not yet run on the robot). Or a fixed speed with
+  `new ShooterCommand(robot.shooter, () -> rpm)`. `Shooter` reads the encoder once per loop and the battery every 100 ms: hub reads slow the loop.
 - TeleOp driving is field-centric (2026-12-19, driver request). 0 = where the intake points at START (`MainTeleOp.preRun`; after an auto see below); gamepad1 dpad up resets it,
   Y switches to robot-centric. The Pinpoint keeps its pose between OpModes (Pedro's default `RECALIBRATE_IMU` doesn't zero it), so any
   OpMode that uses the heading must set it. Don't use OPTIONS for anything: the SDK aliases it to START (START + A connects a gamepad).
@@ -69,7 +69,7 @@
 - One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2.5 s (pauses not counted). X again, or the driver's turn stick / RT / LT, cancels.
   Since 2026-12-26 the driver's left stick keeps driving during the shot (and during driver RT); nothing is fed until the robot is still and aimed again (`DriverGate`).
   The intake also keeps running while the funnel waits for the flywheel, and `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
-  Telemetry `Last shot` says where the time went: read it before tuning the shot.
+  Telemetry `Last shot` says where the time went: read it before tuning the shot. `last ball at` = feeding time after which nothing more came out: lower `FEED_MS` to a bit above it.
   `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
 - gamepad2 LT hold = `EjectAll` (shooter, funnel, intake in reverse), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
@@ -81,11 +81,11 @@
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode
-  (`Main TeleOp RED` / `BLUE`: fixed, no button changes it, so an accidental press can't (Kobi's decision 2026-12-26); autos: gamepad1 X/B during INIT) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
+  (`Main TeleOp RED` / `BLUE`, autos: `isRed()`; fixed, no button changes it, so an accidental press can't: Kobi's decision 2026-12-26) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.
 - Pedro visualizer exports don't compile as-is: fix the package line, import `pedroPathing.Constants`, and change
   `Constants.create` to `Constants.createFollower`. Points are the robot's center, so keep them 14-130.
-  In LinearOpMode exports also add `AutonomousBase.showStart` before `waitForStart()` and `follower.setPose(start)` after it (see `simpleauto`).
+  In LinearOpMode exports also add `AutonomousBase.showStart` before `waitForStart()` and `follower.setPose(start)` after it.
 - Keep Pedro revhub/path following enabled. Hardware initialization occurs at OpMode INIT.
 - Build success is not proof of hub startup; report physical startup verification separately.
 - Intake smoke test requires only `INTAKE`: gamepad1 RB/LB hold runs intake/outtake,

@@ -30,7 +30,7 @@ public class FeedAtSpeed extends CommandBase {
     private final BooleanSupplier mayFeed;
     private final ElapsedTime total = new ElapsedTime();
     private final ElapsedTime loop = new ElapsedTime();
-    private double fedMs, pausedMs, waitedMs;
+    private double fedMs, pausedMs, waitedMs, lastBallMs;
     private boolean feeding;
 
     public FeedAtSpeed(Funnel funnel, Intake intake, Shooter shooter, long feedMs) {
@@ -58,7 +58,16 @@ public class FeedAtSpeed extends CommandBase {
         return waitedMs;
     }
 
+    /**
+     * How long the funnel had run when the last ball slowed the flywheel. Feeding longer than this did nothing, so it shows how
+     * far {@code AimAndShoot.FEED_MS} can go down. 0 = no ball slowed it by {@link #PAUSE_DROP_RPM}.
+     */
+    public double getLastBallMs() {
+        return lastBallMs;
+    }
+
     public void clearTimes() {
+        lastBallMs = 0;
         fedMs = 0;
         pausedMs = 0;
         waitedMs = 0;
@@ -83,7 +92,9 @@ public class FeedAtSpeed extends CommandBase {
             return;
         }
         // With a dead encoder the speed reads 0, so there is nothing to wait for
+        boolean wasFeeding = feeding;
         feeding = shouldFeed(feeding, shooter.getTargetRpm() - shooter.getRpm(), shooter.isEncoderBroken(), pausedMs);
+        if (wasFeeding && !feeding) lastBallMs = fedMs;
         if (feeding) {
             funnel.transfer(FUNNEL_POWER);
             intake.intake(); // pushes the balls behind up to the funnel

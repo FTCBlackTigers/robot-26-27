@@ -116,7 +116,9 @@ public class ColorSensor extends SubsystemBase {
             if (seen != Ball.NONE && seen == current) lastBall = seen;
             current = seen;
 
-            zeroReads = countZeroReads(zeroReads, color.red, color.green, color.blue, sensor.getRawLightDetected());
+            // The extra (slow) read only when the colors are all zero, else it can't be a failed read anyway
+            boolean black = color.red == 0 && color.green == 0 && color.blue == 0;
+            zeroReads = black ? countZeroReads(zeroReads, 0, 0, 0, sensor.getRawLightDetected()) : 0;
             if (isDead()) lastBall = Ball.NONE;
         }
         if (isDead()) {

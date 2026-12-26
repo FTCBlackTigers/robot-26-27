@@ -12,7 +12,6 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
 import org.firstinspires.ftc.teamcode.opmodes.AutonomousBase;
 import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
-import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
  * Shoot the 4 balls it starts with, drive up the field and park in the loading zone. Red worked on 2026-12-23, except that
@@ -80,9 +79,8 @@ public class GideonSafe extends AutonomousBase {
     }
 
     @Override
-    public void initialize() {
-        Limelight.redAlliance = !blue; // gamepad1 X / B can still change it during INIT
-        super.initialize();
+    protected boolean isRed() {
+        return !blue;
     }
 
     @Override
@@ -107,7 +105,7 @@ public class GideonSafe extends AutonomousBase {
     protected Command routine() {
         SequentialCommandGroup routine = new SequentialCommandGroup(
                 new WaitCommand(waitSeconds * 1000L),
-                driveInto(path1(), SPEED),
+                driveSpinningUp(path1(), SPEED),
                 new AimAndShoot(robot, () -> gamepad2.rumble(800))
         );
         if (park != Park.STAY) {

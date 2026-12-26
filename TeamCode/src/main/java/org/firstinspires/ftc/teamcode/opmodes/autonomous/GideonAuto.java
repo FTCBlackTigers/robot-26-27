@@ -16,7 +16,6 @@ import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.opmodes.AutonomousBase;
 import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
-import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 
 /**
  * Red side. Shoot the preload, collect the garden, collect at the top flower, shoot all of those, drive to the loading zone.
@@ -70,16 +69,15 @@ public class GideonAuto extends AutonomousBase {
     }
 
     @Override
-    public void initialize() {
-        Limelight.redAlliance = true; // this auto is for the red side (gamepad1 X / B can still change it during INIT)
-        super.initialize();
+    protected boolean isRed() {
+        return true;
     }
 
     @Override
     protected Command routine() {
         // driveInto everywhere: something in the way then costs one path, not the rest of the auto (WallGuard)
         return new SequentialCommandGroup(
-                driveInto(path1(), SPEED),
+                driveSpinningUp(path1(), SPEED),
                 aimAndShoot(), // preload
                 // No shot = robot placed wrong or no goal in view, and it is still full of balls. Driving on would be blind
                 new ConditionalCommand(pickupsAndShot(), new InstantCommand(() -> RobotLog.addGlobalWarningMessage(
@@ -107,7 +105,7 @@ public class GideonAuto extends AutonomousBase {
                         driveInto(path9(), PICKUP_SPEED),
                         new WaitCommand(FLOWER_COLLECT_MS)
                 ).deadlineWith(new IntakeIn(robot.intake)),
-                driveInto(path10(), LONG_SPEED),
+                driveSpinningUp(path10(), LONG_SPEED),
                 aimAndShoot(), // garden and flower balls
 
                 driveInto(path11(), LONG_SPEED)
