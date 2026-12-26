@@ -25,11 +25,11 @@ ul{margin:0;padding-left:20px}li{margin-bottom:4px}
 <div class="grid" id="g"></div>
 <section class="key"><h2>During INIT, on gamepad1 (SAFE autos only)</h2>
 <ul><li>Dpad up / down: wait 0 to 8 seconds before moving, so your partner can go first.</li>
-<li>Dpad left / right: where to park (middle, near end, far end, or don't drive).</li>
-<li>If your partner parks too, take different ends of the loading zone. Near means nearer to where you start.</li></ul></section>
+<li>Dpad left / right: where to park (near end is the default, then far end, middle, or don't drive).</li>
+<li>If your partner parks too, take different ends of the loading zone, and never the middle: it leaves no room. Near means nearer to where you start.</li></ul></section>
 <p class="note" style="margin-top:20px">Distances are measured from your own drivers' wall to the front of the intake, good to about an inch. Paths and times come from a laptop simulation. On the robot, only SAFE RED (up to the last slide into the zone) has worked so far.</p>
 </main><script>{
-const safe=b=>[[b?34:56,9.23,180],b?[34,22,238]:[56,18,267],[27,30,267],[27,108,267],[11,108,267]];
+const safe=b=>[[b?34:56,9.23,180],b?[34,22,238]:[56,18,267],[27,30,267],[27,94,267],[11,94,267]];
 const S='The front edge of the intake is on the second tile seam from your drivers: 48 in from the wall.';
 const G='The front edge of the intake is 2 in past the first tile seam from your drivers: 26 in from the wall.';
 const A=[

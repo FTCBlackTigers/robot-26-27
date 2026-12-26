@@ -5,6 +5,9 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -51,6 +54,8 @@ public abstract class AutonomousBase extends CommandOpMode {
     public static double BLOCKED_SPEED = 3;       // inches/s
     public static double BLOCKED_TURN_SPEED = 15; // degrees/s
 
+    private static final long RELEASE_AFTER_MS = 500; // still holding: time to stop exactly at the end of the path
+
     protected Robot robot;
     protected Follower follower;
     private Command routine;
@@ -63,6 +68,18 @@ public abstract class AutonomousBase extends CommandOpMode {
 
     /** The whole autonomous as one command, usually a SequentialCommandGroup. */
     protected abstract Command routine();
+
+    /**
+     * After the last path Pedro keeps holding the robot there, so a partner that pushed it out of the way got pushed back
+     * (2026-12-26). So let go at the end: the wheels only brake.
+     */
+    protected Command routineThenRelease() {
+        return new SequentialCommandGroup(
+                routine(),
+                new WaitCommand(RELEASE_AFTER_MS),
+                new InstantCommand(robot.drivetrain::stop, robot.drivetrain)
+        );
+    }
 
     /**
      * {@link #driveInto} with the flywheel already spinning up, for the path before a shot: the shot then doesn't start from a
@@ -91,7 +108,7 @@ public abstract class AutonomousBase extends CommandOpMode {
         robot = new Robot(hardwareMap, telemetry);
         follower = robot.drivetrain.getFollower();
         robot.drivetrain.setPose(startPose());
-        routine = routine();
+        routine = routineThenRelease();
     }
 
     /** Runs during INIT. */
@@ -108,7 +125,7 @@ public abstract class AutonomousBase extends CommandOpMode {
     }
 
     protected void rebuildRoutine() {
-        routine = routine();
+        routine = routineThenRelease();
     }
 
     /** Runs once at START. Set again here: moving the robot after INIT changes the position the Pinpoint measured. */

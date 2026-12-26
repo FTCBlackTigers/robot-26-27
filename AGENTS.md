@@ -74,7 +74,8 @@
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
   command that finishes and has to stop motors. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
 - Shared TeleOp code is `MainTeleOp`; the red and blue autos preselect their TeleOp on the Driver Station (`preselectTeleOp`).
-- `GideonSafe` has INIT choices on gamepad1: dpad up/down = wait 0-8 s, left/right = where to park. `GideonSafeRed2` / `GideonSafeBlue2` start by the garden (x 34),
+- `GideonSafe` has INIT choices on gamepad1: dpad up/down = wait 0-8 s, left/right = where to park (default NEAR end since 2026-12-26: the middle left no room for the partner). Every auto lets go 0.5 s after its end
+  (`routineThenRelease`, brakes only), so a pushed robot stays pushed. Neither yet run on the robot. `GideonSafeRed2` / `GideonSafeBlue2` start by the garden (x 34),
   Red2 run twice on 2026-12-26, blue2 not yet. Run 1 (no video, cause unknown): first 3 balls missed, the 4th left very late. Run 2 (video): 2 balls in,
   0.15 s apart, then nothing for the rest of the feeding; the other 2 stayed inside by the green intake wheels. So the last balls don't always reach the
   funnel: look there before the RPM table. Since then autos feed 4.5 s (`AUTO_FEED_MS`). `GideonAuto` is `@Disabled` (Kobi, 2026-12-26). It drives 25 s in the simulation, so with two shots it

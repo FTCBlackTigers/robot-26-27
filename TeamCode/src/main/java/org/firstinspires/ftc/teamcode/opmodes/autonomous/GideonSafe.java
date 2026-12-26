@@ -29,9 +29,10 @@ public class GideonSafe extends AutonomousBase {
 
     /** Where in the loading zone (red: x 0-11, y 96-119) the robot's center ends up. Each one is partly inside: that counts. */
     public enum Park {
-        MIDDLE("middle of the loading zone", 108),
-        NEAR("loading zone, end NEAR our start (partner takes the far end)", 98),
-        FAR("loading zone, end FAR from our start (partner takes the near end)", 117),
+        // The ends: about 7 in of the robot's 18 is inside, which leaves 16 of the zone's 23 in for the partner
+        NEAR("loading zone, end NEAR our start (partner takes the far end)", 94),
+        FAR("loading zone, end FAR from our start (partner takes the near end)", 121),
+        MIDDLE("MIDDLE of the loading zone: NO ROOM for a partner", 108),
         STAY("don't drive: stay where it shot (partner needs the way)", Double.NaN);
 
         final String text;
@@ -49,7 +50,7 @@ public class GideonSafe extends AutonomousBase {
     // Poses are the robot CENTER. The shooter fires out the back, so at the shoot pose the BACK points at the hive.
     private final Pose start, shootStart, besideHive;
 
-    private Park park = Park.MIDDLE;
+    private Park park = Park.NEAR; // the middle blocked the whole zone (2026-12-26)
     private int waitSeconds = 0;
 
     public GideonSafe() {

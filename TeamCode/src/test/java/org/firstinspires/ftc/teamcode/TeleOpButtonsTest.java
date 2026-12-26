@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
@@ -248,7 +249,7 @@ public class TeleOpButtonsTest {
     @Test
     public void safeAutoSpinsUpWhileDrivingThenShoots() throws Exception {
         assertEquals(0, power.get("SHOOTER"), 0);
-        CommandScheduler.getInstance().schedule(new TestSafe(robot).routine());
+        CommandScheduler.getInstance().schedule(new TestSafe(robot).routineThenRelease());
         run(300);
         assertTrue("flywheel on during path 1", power.get("SHOOTER") > 0);
         assertEquals("not feeding yet", 0, power.get("INTAKE2"), 0);
@@ -260,6 +261,27 @@ public class TeleOpButtonsTest {
         for (String motor : new String[]{"INTAKE", "INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
     }
 
+    /** Pedro holds the end of the last path, and a partner that pushed the robot away got pushed back (2026-12-26). */
+    @Test
+    public void autoLetsGoAfterParking() throws Exception {
+        CommandScheduler.getInstance().reset(); // no stick driving in an auto: it would let go by itself
+        CommandScheduler.getInstance().registerSubsystem(robot.drivetrain);
+        Follower follower = robot.drivetrain.getFollower();
+        CommandScheduler.getInstance().schedule(new TestSafe(robot) {
+            @Override
+            protected Command routine() {
+                return new InstantCommand(() -> follower.hold(new Pose(60, 60, 0)));
+            }
+        }.routineThenRelease());
+        run(100);
+        assertTrue("holding right after the path", follower.holding());
+        follower.setPose(new Pose(50, 60, 0));
+        run(100);
+        assertTrue("drives back while holding", Math.abs(power.get("LF")) > 0.1);
+        run(500);
+        for (String wheel : new String[]{"LF", "RF", "LB", "RB"}) assertEquals(wheel, 0, power.get(wheel), 0);
+    }
+
     private static class TestSafe extends GideonSafe {
         TestSafe(Robot robot) {
             this.robot = robot;
@@ -267,8 +289,8 @@ public class TeleOpButtonsTest {
         }
 
         @Override
-        public Command routine() {
-            return super.routine();
+        public Command routineThenRelease() {
+            return super.routineThenRelease();
         }
     }
 
