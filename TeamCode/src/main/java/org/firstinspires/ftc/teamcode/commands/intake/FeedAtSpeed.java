@@ -7,6 +7,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Funnel;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * Feeds the balls to the shooter, but pauses the funnel while the flywheel is too slow. Every ball slows the flywheel. With the
  * funnel always on, 4 balls left within half a second on 2026-12-23: some hit the rim or fell short (battery was low too).
@@ -16,7 +18,7 @@ public class FeedAtSpeed extends CommandBase {
     // 2026-12-23: with one limit of 100 the first ball went in and the next two, fed up to 100 RPM slow, fell short
     public static double PAUSE_DROP_RPM = 90;  // a ball slowed the flywheel by this much = pause
     public static double RESUME_DROP_RPM = 50; // back to this close = next ball (the encoder reads in steps of ~43 RPM)
-    public static double MAX_PAUSE_MS = 1500;  // never gets back to speed (weak battery, stuck ball) = feed anyway
+    public static double MAX_PAUSE_MS = 1000;  // never gets back to speed (weak battery, stuck ball) = feed anyway
     public static double MAX_MS = 6000;
     // Full power: at 0.6 one ball went in, but with 4 loaded none came out (2026-12-23). Two balls can leave 0.1 s apart now
     public static double FUNNEL_POWER = 1.0;
@@ -25,12 +27,19 @@ public class FeedAtSpeed extends CommandBase {
     private final Intake intake;
     private final Shooter shooter;
     private final double feedMs;
+    private final BooleanSupplier mayFeed;
     private final ElapsedTime total = new ElapsedTime();
     private final ElapsedTime loop = new ElapsedTime();
-    private double fedMs, pausedMs;
+    private double fedMs, pausedMs, waitedMs;
     private boolean feeding;
 
     public FeedAtSpeed(Funnel funnel, Intake intake, Shooter shooter, long feedMs) {
+        this(funnel, intake, shooter, feedMs, () -> true);
+    }
+
+    /** @param mayFeed while false nothing is fed, whatever the flywheel does (e.g. the driver is driving) */
+    public FeedAtSpeed(Funnel funnel, Intake intake, Shooter shooter, long feedMs, BooleanSupplier mayFeed) {
+        this.mayFeed = mayFeed;
         this.intake = intake;
         this.funnel = funnel;
         this.shooter = shooter;
@@ -39,10 +48,25 @@ public class FeedAtSpeed extends CommandBase {
         addRequirements(funnel);
     }
 
-    @Override
-    public void initialize() {
+    /** Milliseconds the funnel ran in the last shot. */
+    public double getFedMs() {
+        return fedMs;
+    }
+
+    /** Milliseconds the last shot spent waiting for the flywheel. */
+    public double getWaitedMs() {
+        return waitedMs;
+    }
+
+    public void clearTimes() {
         fedMs = 0;
         pausedMs = 0;
+        waitedMs = 0;
+    }
+
+    @Override
+    public void initialize() {
+        clearTimes();
         feeding = false; // the first ball waits for the exact speed too
         total.reset();
         loop.reset();
@@ -52,6 +76,12 @@ public class FeedAtSpeed extends CommandBase {
     public void execute() {
         double dt = loop.milliseconds();
         loop.reset();
+        if (!mayFeed.getAsBoolean()) {
+            feeding = false;
+            funnel.stop();
+            intake.stop();
+            return;
+        }
         // With a dead encoder the speed reads 0, so there is nothing to wait for
         feeding = shouldFeed(feeding, shooter.getTargetRpm() - shooter.getRpm(), shooter.isEncoderBroken(), pausedMs);
         if (feeding) {
@@ -61,8 +91,11 @@ public class FeedAtSpeed extends CommandBase {
             if (pausedMs <= MAX_PAUSE_MS) pausedMs = 0; // once it gave up waiting, it keeps feeding
         } else {
             funnel.stop();
-            intake.stop();
+            // Keeps running, so the last balls move up to the stopped funnel meanwhile. Before 2026-12-26 it paused too, and the
+            // 4th ball only started moving once the flywheel was back
+            intake.intake();
             pausedMs += dt;
+            waitedMs += dt;
         }
     }
 

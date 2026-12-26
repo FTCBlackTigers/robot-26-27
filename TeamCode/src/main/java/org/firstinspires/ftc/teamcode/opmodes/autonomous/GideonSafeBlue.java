@@ -6,6 +6,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 @Autonomous(name = "Gideon SAFE BLUE (shoot + park)", group = "Autonomous")
 public class GideonSafeBlue extends GideonSafe {
     public GideonSafeBlue() {
-        super(true);
+        super(true, false);
     }
 }

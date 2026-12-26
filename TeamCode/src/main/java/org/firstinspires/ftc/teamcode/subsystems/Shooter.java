@@ -44,6 +44,10 @@ public class Shooter extends SubsystemBase {
     // Slowly adds power while it stays below the target (and removes it above), so it ends up exactly on it.
     // Without this it sat at 2229 with a 2400 target (2026-12-16). Lower if the speed swings slowly up and down.
     public static double KI = 0.0005;             // power per RPM of error per second
+    // Extra push on top of KP, only while it is below the target after having been at speed: a ball just slowed it. KP alone took
+    // over a second to get back in a simulation (2026-12-26), and the next ball waits for that. Not yet run on the robot. Lower it if
+    // the speed jumps well above the target after a ball.
+    public static double RECOVERY_KP = 0.0008;
     private static final double MAX_TRIM = 0.2;   // most power KI may add or remove
     private static final double TRIM_ZONE_RPM = 500; // only near the target, so it doesn't build up while spinning up
 
@@ -57,6 +61,7 @@ public class Shooter extends SubsystemBase {
     // 2026-12-18: 1.05 gave power 0.40 -> ~1865 RPM for a 2300 target with no correction, so 1.25 gets
     // much closer on its own (KI trims the rest). Lower it if the speed overshoots the target on spin-up.
     public static double KF_SCALE = 1.25;
+    public static double REVERSE_POWER = 0.4; // for EjectAll
     private static final double ENCODER_OK_RPM = 300; // a reading this high means the encoder works again
 
     private static final double NOMINAL_VOLTAGE = 12.0;
@@ -76,6 +81,7 @@ public class Shooter extends SubsystemBase {
     private double power = 0;
     private double trim = 0; // what KI has added so far
     private String speedSource = "manual";
+    private String lastShot = "none yet";
 
     public Shooter(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
@@ -113,6 +119,18 @@ public class Shooter extends SubsystemBase {
         running = false;
         power = 0;
         flywheel.setPower(0);
+    }
+
+    /** Slowly backward, to push a ball back out toward the funnel. Runs until {@link #stop()}. */
+    public void reverse() {
+        running = false;
+        power = -REVERSE_POWER;
+        flywheel.setPower(power);
+    }
+
+    /** Shown on telemetry: how long the last one-button shot took, and where the time went. */
+    public void setLastShot(String text) {
+        lastShot = text;
     }
 
     /** Changes the manual target by {@code deltaRpm}; applies right away if spinning manually. */
@@ -170,7 +188,7 @@ public class Shooter extends SubsystemBase {
             }
             boolean ballDrop = reachedSpeed && error >= BALL_DROP_RPM && dropTimer.seconds() < BALL_DROP_SECONDS;
             if (Math.abs(error) < TRIM_ZONE_RPM && !ballDrop) trim = clamp(trim + KI * error * dt, -MAX_TRIM, MAX_TRIM);
-            double correction = encoderBroken ? 0 : KP * error + trim;
+            double correction = encoderBroken ? 0 : correction(error, trim, reachedSpeed);
             power = clamp(feedforward + correction, 0, 1);
             flywheel.setPower(power);
         }
@@ -178,9 +196,15 @@ public class Shooter extends SubsystemBase {
         telemetry.addData("Shooter", "%s  target %.0f  actual %.0f RPM  power %.2f",
                 running ? speedSource : "off", getTargetRpm(), rpm, power);
         telemetry.addData("Shooter manual RPM (dpad)", "%.0f", TARGET_RPM);
+        telemetry.addData("Last shot", lastShot);
         if (encoderBroken) {
             telemetry.addLine("SHOOTER ENCODER NOT READING: check its cable / port. Running without correction.");
         }
+    }
+
+    /** Power added to the feedforward. Pure math, unit tested. */
+    static double correction(double error, double trim, boolean reachedSpeed) {
+        return KP * error + trim + (reachedSpeed && error > 0 ? RECOVERY_KP * error : 0);
     }
 
     private static double clamp(double value, double min, double max) {

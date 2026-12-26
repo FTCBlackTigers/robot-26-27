@@ -7,6 +7,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
 import org.firstinspires.ftc.teamcode.opmodes.AutonomousBase;
@@ -15,29 +16,53 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 /**
  * Shoot the 4 balls it starts with, drive up the field and park in the loading zone. Red worked on 2026-12-23, except that
  * it stopped next to the zone; the last slide into it is new. {@link GideonSafeBlue} is the same auto for blue.
+ * {@link GideonSafeRed2} / {@link GideonSafeBlue2} start next to the garden, for when the partner needs the normal spot.
+ * <p>
+ * Agree with the alliance partner during INIT (gamepad1): dpad up / down = wait before moving, dpad left / right = where to
+ * park. Both robots leaving the wall and parking is a ranking point (SWARM, 16 points), and the zone is only 23 in wide,
+ * so with a partner that parks too, take different ends.
  */
 @Autonomous(name = "Gideon SAFE RED (shoot + park)", group = "Autonomous")
 public class GideonSafe extends AutonomousBase {
     private static final double SPEED = 0.5; // drove right at this speed
+    private static final int MAX_WAIT_S = 10; // longer and the park may not finish within the 30 s
+
+    /** Where in the loading zone (red: x 0-11, y 96-119) the robot's center ends up. Each one is partly inside: that counts. */
+    public enum Park {
+        MIDDLE("middle of the loading zone", 108),
+        NEAR("loading zone, end NEAR our start (partner takes the far end)", 98),
+        FAR("loading zone, end FAR from our start (partner takes the near end)", 117),
+        STAY("don't drive: stay where it shot (partner needs the way)", Double.NaN);
+
+        final String text;
+        final double y;
+
+        Park(String text, double y) {
+            this.text = text;
+            this.y = y;
+        }
+    }
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final boolean blue;
 
     // Poses are the robot CENTER. The shooter fires out the back, so at the shoot pose the BACK points at the hive.
-    private final Pose start, shootStart, besideHive, besideZone, park;
+    private final Pose start, shootStart, besideHive;
+
+    private Park park = Park.MIDDLE;
+    private int waitSeconds = 0;
 
     public GideonSafe() {
-        this(false);
+        this(false, false);
     }
 
-    protected GideonSafe(boolean blue) {
+    /** @param byGarden start 22 in closer to our own wall, next to the garden. Shoots at an angle. Not yet run on the robot. */
+    protected GideonSafe(boolean blue, boolean byGarden) {
         this.blue = blue;
-        start = pose(56, 9.2349, 180);
-        shootStart = pose(56, 18, 267);
-        // Same heading from the shot to the end: turning around on the way up lost up to 7 in of position on 2026-12-23
+        start = pose(byGarden ? 34 : 56, 9.2349, 180);
+        shootStart = byGarden ? pose(34, 22, 238) : pose(56, 18, 267);
+        // Same heading from here to the end: turning around on the way up lost up to 7 in of position on 2026-12-23
         besideHive = pose(27, 30, 267); // left of the hive frame (x 47) before driving up
-        besideZone = pose(27, 108, 267);
-        park = pose(11, 108, 267);      // the loading zone is x 0-11, y 96-119: about 8 in of the robot is inside
     }
 
     /**
@@ -60,14 +85,38 @@ public class GideonSafe extends AutonomousBase {
     }
 
     @Override
+    protected void chooseOptions() {
+        int oldWait = waitSeconds;
+        Park oldPark = park;
+        if (gamepad1.dpadUpWasPressed()) waitSeconds = Math.min(MAX_WAIT_S, waitSeconds + 1);
+        if (gamepad1.dpadDownWasPressed()) waitSeconds = Math.max(0, waitSeconds - 1);
+        int step = (gamepad1.dpadRightWasPressed() ? 1 : 0) - (gamepad1.dpadLeftWasPressed() ? 1 : 0);
+        choosePark(Park.values()[Math.floorMod(park.ordinal() + step, Park.values().length)]);
+        if (waitSeconds != oldWait || park != oldPark) rebuildRoutine();
+
+        telemetry.addData("WAIT before moving (dpad up / down)", "%d s", waitSeconds);
+        telemetry.addData("PARK (dpad left / right)", park.text);
+    }
+
+    public void choosePark(Park park) {
+        this.park = park;
+    }
+
+    @Override
     protected Command routine() {
-        return new SequentialCommandGroup(
+        SequentialCommandGroup routine = new SequentialCommandGroup(
+                new WaitCommand(waitSeconds * 1000L),
                 driveInto(path1(), SPEED),
-                new AimAndShoot(robot, () -> gamepad2.rumble(800)),
-                driveInto(path2(), SPEED),
-                driveInto(path3(), SPEED),
-                driveInto(path4(), SPEED)
+                new AimAndShoot(robot, () -> gamepad2.rumble(800))
         );
+        if (park != Park.STAY) {
+            routine.addCommands(
+                    driveInto(path2(), SPEED),
+                    driveInto(path3(), SPEED),
+                    driveInto(path4(), SPEED)
+            );
+        }
+        return routine;
     }
 
     public Path path1() {
@@ -79,10 +128,15 @@ public class GideonSafe extends AutonomousBase {
     }
 
     public Path path3() {
-        return Paths.line(besideHive, besideZone).linear(besideHive, besideZone);
+        return Paths.line(besideHive, besideZone()).linear(besideHive, besideZone());
     }
 
     public Path path4() {
-        return Paths.line(besideZone, park).linear(besideZone, park);
+        Pose parked = pose(11, park.y, 267); // about 8 in of the robot is inside
+        return Paths.line(besideZone(), parked).linear(besideZone(), parked);
+    }
+
+    private Pose besideZone() {
+        return pose(27, park.y, 267);
     }
 }

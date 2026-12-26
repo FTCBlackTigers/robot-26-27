@@ -24,17 +24,36 @@ public class MainTeleOp extends CommandOpMode {
     @Override
     public void initialize_loop() {
         Limelight.chooseAlliance(gamepad1, telemetry);
-        telemetry.addLine("Point the INTAKE AWAY FROM THE DRIVER before START: that becomes forward");
+        if (Double.isNaN(AutonomousBase.headingAfterAuto())) {
+            telemetry.addLine("Point the INTAKE AWAY FROM THE DRIVER before START: that becomes forward");
+        } else {
+            telemetry.addLine("Right after an auto: DON'T TURN THE ROBOT. Forward = away from the "
+                    + (Limelight.redAlliance ? "RED" : "BLUE") + " drivers");
+        }
         telemetry.update();
     }
 
     /**
-     * Runs once at START: forward = where the intake points right now. Needed every time: the Pinpoint keeps its heading
+     * Runs once at START. Right after an auto the robot stands at any angle, so forward comes from the auto's heading and
+     * the alliance. Otherwise forward = where the intake points right now. Needed every time: the Pinpoint keeps its heading
      * between OpModes (Pedro only recalibrates it at INIT), so without this, forward is an angle left from the last run.
      */
     @Override
     public void preRun() {
-        robot.drivetrain.resetHeading();
+        double heading = AutonomousBase.headingAfterAuto();
+        if (Double.isNaN(heading)) {
+            robot.drivetrain.resetHeading();
+        } else {
+            robot.drivetrain.setHeading(driverHeading(heading, Limelight.redAlliance));
+        }
+    }
+
+    /**
+     * Field heading -> heading as the driver sees it (0 = away from the driver), radians. The red drivers stand at the x = 0
+     * wall (manual section 9.5), so away from them is +x = 0 degrees. For blue it is the other way.
+     */
+    static double driverHeading(double fieldHeading, boolean red) {
+        return red ? fieldHeading : fieldHeading - Math.PI;
     }
 
     @Override

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.commands.automations;
 
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.RobotLog;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
@@ -7,10 +9,15 @@ import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.drive.AimAtTarget;
 import org.firstinspires.ftc.teamcode.commands.intake.FeedAtSpeed;
+import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
+
+import java.util.Locale;
+import java.util.function.BooleanSupplier;
 
 /**
  * The one-button shot (operator X).
@@ -28,13 +35,95 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     public static long READY_TIMEOUT_MS = 4000; // not ready by then = feed only if roughly aimed and at speed, else give up
     public static long FEED_MS = 2500;          // how long the funnel runs, pauses for the flywheel not counted. Raise it if balls are left inside
 
+    public static double CANCEL_STICK = 0.3;    // driver's turn stick farther than this = cancel
+
+    private final Robot robot;
+    private final FeedAtSpeed feed;
+    private final ElapsedTime total = new ElapsedTime();
+    private BooleanSupplier cancelWhen = () -> false;
+    private Runnable onCancel = () -> { };
+    private boolean cancelled;
+
+    /** For autos: nothing else drives the robot. */
     public AimAndShoot(Robot robot, Runnable onGiveUp) {
+        this(robot, onGiveUp, new AimAtTarget(robot.drivetrain, robot.limelight), () -> true);
+    }
+
+    /**
+     * For TeleOp: the driver's left stick keeps driving while the robot aims, and nothing is fed until it stands still and
+     * aimed again. The turn stick ends the shot at once ({@code onCancel}), because the robot can't turn two ways.
+     */
+    public static Command forTeleOp(Robot robot, GamepadEx driver, Runnable onGiveUp, Runnable onCancel) {
+        DriverGate gate = new DriverGate(
+                () -> Math.hypot(driver.getLeftX(), driver.getLeftY()) >= Drivetrain.STICK_DEADBAND,
+                () -> robot.isAimed() && !robot.drivetrain.isMoving());
+        AimAndShoot shot = new AimAndShoot(robot, onGiveUp, new AimAtTarget(robot.drivetrain, robot.limelight, driver), gate);
+        // Not raceWith / interruptOn: SolversLib 0.3.6 doesn't call end() on the command that finished by itself in a race, so
+        // after a normal shot the flywheel and the aiming would stay on forever
+        shot.cancelWhen = () -> Math.abs(driver.getRightX()) > CANCEL_STICK;
+        shot.onCancel = onCancel;
+        return shot;
+    }
+
+    private AimAndShoot(Robot robot, Runnable onGiveUp, AimAtTarget aim, BooleanSupplier mayFeed) {
+        this(robot, onGiveUp, aim, new FeedAtSpeed(robot.funnel, robot.intake, robot.shooter, FEED_MS, mayFeed));
+    }
+
+    private AimAndShoot(Robot robot, Runnable onGiveUp, AimAtTarget aim, FeedAtSpeed feed) {
         super(
                 // The first command decides when the shot is over, the other two run next to it
-                new SequentialCommandGroup(waitUntilReady(robot), feedOrGiveUp(robot, onGiveUp)),
-                new AimAtTarget(robot.drivetrain, robot.limelight),
+                new SequentialCommandGroup(waitUntilReady(robot), feedOrGiveUp(robot, feed, onGiveUp)),
+                aim,
                 robot.shooterFromDistance()
         );
+        this.robot = robot;
+        this.feed = feed;
+    }
+
+    @Override
+    public void initialize() {
+        cancelled = false;
+        total.reset();
+        feed.clearTimes();
+        super.initialize();
+    }
+
+    @Override
+    public boolean isFinished() {
+        if (!cancelled && cancelWhen.getAsBoolean()) {
+            cancelled = true;
+            onCancel.run();
+        }
+        return cancelled || super.isFinished();
+    }
+
+    @Override
+    public void end(boolean interrupted) {
+        interrupted |= cancelled; // else the funnel would keep running: a group only stops its current step when interrupted
+        super.end(interrupted);
+        double feeding = feed.getFedMs() / 1000, flywheel = feed.getWaitedMs() / 1000;
+        String times = String.format(Locale.US, "%.1f s%s: feeding %.1f, waiting for flywheel %.1f, aiming + spin-up + driving %.1f",
+                total.seconds(), interrupted ? " (cancelled)" : "", feeding, flywheel, total.seconds() - feeding - flywheel);
+        robot.shooter.setLastShot(times);
+        RobotLog.ii("AimAndShoot", times);
+    }
+
+    /** Closed from the moment the driver drives until the robot is still and aimed again. Open if they never drive. */
+    static class DriverGate implements BooleanSupplier {
+        private final BooleanSupplier driving, settled;
+        private boolean open = true;
+
+        DriverGate(BooleanSupplier driving, BooleanSupplier settled) {
+            this.driving = driving;
+            this.settled = settled;
+        }
+
+        @Override
+        public boolean getAsBoolean() {
+            if (driving.getAsBoolean()) open = false;
+            else if (!open) open = settled.getAsBoolean();
+            return open;
+        }
     }
 
     private static Command waitUntilReady(Robot robot) {
@@ -46,9 +135,9 @@ public class AimAndShoot extends ParallelDeadlineGroup {
         ).withTimeout(READY_TIMEOUT_MS);
     }
 
-    private static Command feedOrGiveUp(Robot robot, Runnable onGiveUp) {
+    private static Command feedOrGiveUp(Robot robot, FeedAtSpeed feed, Runnable onGiveUp) {
         return new ConditionalCommand(
-                new FeedAtSpeed(robot.funnel, robot.intake, robot.shooter, FEED_MS),
+                feed,
                 new InstantCommand(onGiveUp),
                 () -> canFeed(robot));
     }

@@ -10,8 +10,10 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
+import org.firstinspires.ftc.teamcode.commands.automations.EjectAll;
 import org.firstinspires.ftc.teamcode.commands.drive.AimAtTarget;
 import org.firstinspires.ftc.teamcode.commands.drive.DriveWithController;
+import org.firstinspires.ftc.teamcode.commands.drive.Shake;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeOut;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
@@ -94,13 +96,17 @@ public class Robot {
      * gamepad1 (driver): sticks = drive (field-centric: stick up = away from the driver, whichever way the robot faces),
      *                    dpad up = reset heading (point the intake away from the driver first),
      *                    Y = switch field-centric / robot-centric, X / B = blue / red goal, RB hold = intake, LB hold = outtake
-     *                    (driving keeps working), RT hold = turn to face the Limelight target (sticks pause while held).
+     *                    (driving keeps working), RT hold = turn to face the Limelight target (left stick keeps driving),
+     *                    LT hold = shake: small moves right, left, forward, back (balls stuck while the ramp is in the flower).
      * gamepad2 (operator): RB hold = intake, LB hold = outtake, A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
      *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower open/close,
-     *                      X press = one-button shot: aim, spin up, pause, feed (driver sticks pause; X again or driver RT cancels).
+     *                      X press = one-button shot: aim, spin up, pause, feed. The left stick keeps driving (no feeding while moving).
+     *                      Cancel: X again, or the driver's turn stick / RT / LT,
+     *                      LT hold = eject: shooter, funnel and intake all in reverse.
      * Rumble: gamepad1 two blips = good spot to shoot from, gamepad2 one buzz = flywheel at speed, feed now,
      *         gamepad2 one long = the one-button shot gave up (no goal in view, not aimed, or flywheel too slow),
+     *         gamepad2 two blips = the driver's turn stick cancelled the shot,
      *         both four blips = wrong ball, the other alliance's color is at the sensor.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
@@ -114,10 +120,11 @@ public class Robot {
                 .whenPressed(new InstantCommand(drivetrain::resetHeading));
         driver.getGamepadButton(GamepadKeys.Button.Y)
                 .whenPressed(new InstantCommand(drivetrain::toggleFieldCentric));
-        // RT hold = turn to face the Limelight target. It takes over the drivetrain, so the sticks pause
-        // while it's held. Keexp it off any button that's also used while driving.
+        // RT hold = turn to face the Limelight target. The left stick keeps driving, the turn stick pauses.
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > TRIGGER_THRESHOLD)
-                .whileActiveOnce(new AimAtTarget(drivetrain, limelight));
+                .whileActiveOnce(new AimAtTarget(drivetrain, limelight, driver));
+        new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > TRIGGER_THRESHOLD)
+                .whileActiveOnce(new Shake(drivetrain));
 
         // Driver intake. Intake commands only need the intake, so driving keeps working while held.
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
@@ -138,9 +145,11 @@ public class Robot {
         operator.getGamepadButton(GamepadKeys.Button.Y)
                 .whenPressed(new InstantCommand(flower::toggle, flower));
 
-        // One press runs the whole shot. It turns the robot, so the driver's sticks pause until it ends.
+        // One press runs the whole shot. The driver can always drive away, and gets everything back by touching the turn stick
         operator.getGamepadButton(GamepadKeys.Button.X)
-                .toggleWhenPressed(new AimAndShoot(this, () -> gamepad2.rumble(800)));
+                .toggleWhenPressed(AimAndShoot.forTeleOp(this, driver, () -> gamepad2.rumble(800), () -> gamepad2.rumbleBlips(2)));
+        new Trigger(() -> operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > TRIGGER_THRESHOLD)
+                .whileActiveOnce(new EjectAll(intake, funnel, shooter));
 
         // Rumble
         new Trigger(new Debounced(this::atShootingSpot, 300))

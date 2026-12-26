@@ -26,7 +26,7 @@
   steps), `WallGuard` (inside `HoldBrakeMecanum`, autos only: no power toward a close wall; motors on but not moving 0.7 s = stops until that path is given up, which only `driveInto` does,
   with a Driver Station warning), start pose set again at START, INIT telemetry says how to place the robot (autos start in different directions!),
   and points at least 14 in from the walls. `WallGuardTest` simulates every auto: add new autos to its list. Neither knows the flowers or the hive frame (side bars x 47-49 and 95-97, y 52-92): AutoPath2, Aviv, fil and simpleauto still cross the frame. AutoPath hit the red-wall flower (x 0-5, y 48); rerouted 2026-12-23, not yet run. The runnable samples are `@Disabled`.
-- `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests. Duplicate OpMode names already fail
+- `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests (needs `JAVA_HOME` on Java 21; Gradle 9.1 fails on 27). Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
 - Autos that use mechanisms extend `opmodes/AutonomousBase` and use the SolversLib commands (Kobi's decision; don't
   rebuild them for Ivy). Visualizer exports run Pedro's Ivy scheduler, which never calls subsystem `periodic()`, and
@@ -56,7 +56,7 @@
   Pinpoint distance isn't used: TeleOp starts with a leftover position, so it doesn't know where the goal is.
   Autos use the same table with `.deadlineWith(robot.shooterFromDistance())`, or a fixed speed with
   `new ShooterCommand(robot.shooter, () -> rpm)`.
-- TeleOp driving is field-centric (2026-12-19, driver request). 0 = where the intake points at START (`MainTeleOp.preRun`); gamepad1 dpad up resets it,
+- TeleOp driving is field-centric (2026-12-19, driver request). 0 = where the intake points at START (`MainTeleOp.preRun`; after an auto see below); gamepad1 dpad up resets it,
   Y switches to robot-centric. The Pinpoint keeps its pose between OpModes (Pedro's default `RECALIBRATE_IMU` doesn't zero it), so any
   OpMode that uses the heading must set it. Don't use OPTIONS for anything: the SDK aliases it to START (START + A connects a gamepad).
   While driving with the turn stick released, `Drivetrain` holds the heading (`HOLD_KP`) and boosts strafe by the tuner's
@@ -66,8 +66,17 @@
   The 300 RPM (a guess; was 1000 until 2026-12-21, suspected too high), the distance limit and the hue limits are unmeasured. Mount position not known.
   It dropped off I2C on 2026-12-21: failed reads are all zeros, so ~0.5 s of zeros forgets the last ball (no extra RPM) and telemetry
   says COLOR SENSOR NOT ANSWERING. The speed follows the LAST ball seen, so with mixed colors loaded the first shot can get the wrong speed.
-- One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2.5 s (pauses not counted). X again cancels.
+- One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2.5 s (pauses not counted). X again, or the driver's turn stick / RT / LT, cancels.
+  Since 2026-12-26 the driver's left stick keeps driving during the shot (and during driver RT); nothing is fed until the robot is still and aimed again (`DriverGate`).
+  The intake also keeps running while the funnel waits for the flywheel, and `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
+  Telemetry `Last shot` says where the time went: read it before tuning the shot.
   `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
+- gamepad2 LT hold = `EjectAll` (shooter, funnel, intake in reverse), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
+- SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
+  command that finishes and has to stop motors. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
+- TeleOp right after an auto (60 s, autos on `AutonomousBase` only) takes forward from the auto's heading and the alliance (`MainTeleOp.driverHeading`), not from where the intake points.
+- `GideonSafe` has INIT choices on gamepad1: dpad up/down = wait 0-10 s, left/right = where to park. `GideonSafeRed2` / `GideonSafeBlue2` start by the garden (x 34),
+  not yet run. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance choice).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` picks the alliance (gamepad1 X/B

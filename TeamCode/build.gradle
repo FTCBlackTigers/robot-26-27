@@ -22,6 +22,9 @@ android {
     packagingOptions {
         jniLibs.useLegacyPackaging true
     }
+
+    // Laptop unit tests only: Android calls (RobotLog) do nothing there instead of throwing
+    testOptions.unitTests.returnDefaultValues = true
 }
 
 repositories {

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.commands.drive;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.command.Subsystem;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
@@ -46,6 +47,11 @@ public class AimAtTarget extends CommandBase {
     /** Aim by turning the whole robot. */
     public AimAtTarget(Drivetrain drivetrain, Limelight limelight) {
         this(limelight, power -> drivetrain.driveRobotCentric(0, 0, power), drivetrain);
+    }
+
+    /** Aim by turning the whole robot, while the driver's left stick keeps driving it. */
+    public AimAtTarget(Drivetrain drivetrain, Limelight limelight, GamepadEx driver) {
+        this(limelight, power -> drivetrain.driveWhileAiming(driver.getLeftY(), -driver.getLeftX(), power), drivetrain);
     }
 
     /** Aim with anything that rotates (drivetrain now, turret later). */

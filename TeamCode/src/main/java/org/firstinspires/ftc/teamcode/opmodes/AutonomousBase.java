@@ -61,6 +61,11 @@ public abstract class AutonomousBase extends CommandOpMode {
     protected Follower follower;
     private Command routine;
 
+    /** After this long TeleOp no longer trusts the auto's heading: someone probably moved the robot. */
+    private static final double HEADING_VALID_SECONDS = 60;
+    private static double lastHeading = Double.NaN; // radians, survives until the next OpMode
+    private static long lastHeadingNanos;
+
     /** Where the robot is placed on the field, in Pedro coordinates (inches, radians). */
     protected abstract Pose startPose();
 
@@ -110,8 +115,25 @@ public abstract class AutonomousBase extends CommandOpMode {
     @Override
     public void initialize_loop() {
         Limelight.chooseAlliance(gamepad1, telemetry);
+        chooseOptions();
         showStart(telemetry, startPose());
         telemetry.update();
+    }
+
+    /** Runs in every INIT loop: lets an auto offer choices on the gamepad. After a change call {@link #rebuildRoutine()}. */
+    protected void chooseOptions() {
+    }
+
+    protected void rebuildRoutine() {
+        routine = routine();
+    }
+
+    /**
+     * The heading the last auto ended with, in radians on the field, for TeleOp's field-centric driving. NaN when no auto ran
+     * just before. Only autos that extend this class report it.
+     */
+    public static double headingAfterAuto() {
+        return (System.nanoTime() - lastHeadingNanos) / 1e9 < HEADING_VALID_SECONDS ? lastHeading : Double.NaN;
     }
 
     /** Runs once at START. Set again here: moving the robot after INIT changes the position the Pinpoint measured. */
@@ -133,6 +155,8 @@ public abstract class AutonomousBase extends CommandOpMode {
     public void run() {
         // Runs the commands and every subsystem's periodic() (follower update, shooter speed control, telemetry)
         super.run();
+        lastHeading = follower.pose().heading();
+        lastHeadingNanos = System.nanoTime();
         telemetry.update();
     }
 }

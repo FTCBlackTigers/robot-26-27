@@ -31,7 +31,7 @@ public class Drivetrain extends SubsystemBase {
     // Heading hold: while driving without the turn stick, steer back to the heading we had, so the robot goes straight
     public static double HOLD_KP = 1.0;         // turn power per radian. Lower if it wiggles, raise if it still curves
     public static double HOLD_MAX_POWER = 0.3;
-    private static final double STICK_DEADBAND = 0.05;
+    public static final double STICK_DEADBAND = 0.05;
     private static final double HOLD_START_TURN_SPEED = 30; // degrees/s: let a turn die down before holding
 
     private final Follower follower;
@@ -65,7 +65,10 @@ public class Drivetrain extends SubsystemBase {
             if (Double.isNaN(heldHeading) && Math.abs(getTurnSpeed()) < HOLD_START_TURN_SPEED) heldHeading = heading;
             if (!Double.isNaN(heldHeading)) turnPower = holdTurnPower(heldHeading, heading);
         }
+        fieldCentric(forward, left, turnPower, heading);
+    }
 
+    private void fieldCentric(double forward, double left, double turnPower, double heading) {
         DrivePowers powers = ManualDrive.fieldCentric(
                 forward * speedMultiplier, left * speedMultiplier, turnPower, heading);
         // Top speeds measured by the Foresight Tuner
@@ -83,6 +86,13 @@ public class Drivetrain extends SubsystemBase {
     /** TeleOp driving in the selected mode, see {@link #toggleFieldCentric()}. */
     public void drive(double forward, double left, double turn) {
         if (fieldCentric) driveFieldCentric(forward, left, turn); else driveRobotCentric(forward, left, turn);
+    }
+
+    /** Drives with the sticks while something else (aiming) does the turning, so without the heading hold. */
+    public void driveWhileAiming(double forward, double left, double turn) {
+        heldHeading = Double.NaN;
+        if (Math.hypot(forward, left) < STICK_DEADBAND) forward = left = 0; // stick drift must not spoil the aim
+        if (fieldCentric) fieldCentric(forward, left, turn * speedMultiplier, follower.pose().heading()); else driveRobotCentric(forward, left, turn);
     }
 
     /** Switches between field-centric and robot-centric (forward = toward the intake, needs no heading: the backup). */
@@ -135,8 +145,13 @@ public class Drivetrain extends SubsystemBase {
      * Makes the robot's current facing the new 0 (the new "forward" for field-centric driving).
      */
     public void resetHeading() {
+        setHeading(0);
+    }
+
+    /** Tells the robot which way it points now, in radians. Keeps the position. */
+    public void setHeading(double heading) {
         Pose pose = follower.pose();
-        setPose(new Pose(pose.x(), pose.y(), 0));
+        setPose(new Pose(pose.x(), pose.y(), heading));
     }
 
     /**

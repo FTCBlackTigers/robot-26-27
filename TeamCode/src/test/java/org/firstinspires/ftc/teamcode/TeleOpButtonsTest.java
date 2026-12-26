@@ -1,0 +1,251 @@
+package org.firstinspires.ftc.teamcode;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import com.pedropathing.algorithm.Foresight;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.localization.Localizer;
+import com.pedropathing.localization.MotionState;
+import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedroPathing.HoldBrakeMecanum;
+import org.firstinspires.ftc.teamcode.subsystems.ColorSensor;
+import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.subsystems.Flower;
+import org.firstinspires.ftc.teamcode.subsystems.Funnel;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Limelight;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.subsystems.shootingCalc;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Presses the real TeleOp buttons on a fake robot: a wrong command setup would otherwise only crash at INIT on the robot. */
+public class TeleOpButtonsTest {
+    private final Map<String, Double> power = new HashMap<>();
+    private final Gamepad driver = new Gamepad(), operator = new Gamepad();
+    private double aimTx = 0;
+    private long feedMs;
+
+    @Before
+    public void setUp() throws Exception {
+        feedMs = AimAndShoot.FEED_MS;
+        AimAndShoot.FEED_MS = 400;
+
+        HardwareMap map = new HardwareMap(null, null) {
+            @Override
+            public <T> T get(Class<? extends T> type, String name) {
+                return type.cast(motor(name));
+            }
+
+            @Override
+            public <T> T tryGet(Class<? extends T> type, String name) {
+                return null;
+            }
+        };
+        map.voltageSensor.put("battery", (VoltageSensor) Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[]{VoltageSensor.class}, (p, m, a) -> m.getReturnType() == double.class ? (Object) 12.0 : m.getName().equals("hashCode") ? (Object) 1 : null));
+        Telemetry telemetry = (Telemetry) Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[]{Telemetry.class}, (p, m, a) -> null);
+
+        // Without the constructors, because those need a Pinpoint
+        Drivetrain drivetrain = allocate(Drivetrain.class);
+        HoldBrakeMecanum wheels = new HoldBrakeMecanum(map, Constants.drivetrainConfig);
+        Follower follower = new Follower(new StandingStill(), wheels, new Foresight(Constants.foresightConfig));
+        wheels.setFollower(follower);
+        set(drivetrain, "follower", follower);
+        set(drivetrain, "telemetry", telemetry);
+        set(drivetrain, "lastPose", follower.pose());
+        set(drivetrain, "speedMultiplier", 0.7);
+        set(drivetrain, "heldHeading", Double.NaN);
+
+        CommandScheduler.getInstance().reset();
+        Robot robot = allocate(Robot.class);
+        set(robot, "drivetrain", drivetrain);
+        set(robot, "intake", new Intake(map, telemetry));
+        set(robot, "shooter", new Shooter(map, telemetry));
+        set(robot, "shootingCalc", new shootingCalc());
+        set(robot, "funnel", new Funnel(map, telemetry));
+        set(robot, "flower", new Flower(map, telemetry));
+        set(robot, "colorSensor", new ColorSensor(map, telemetry));
+        set(robot, "limelight", new Limelight(map, telemetry) {
+            @Override
+            public boolean hasGoal() {
+                return true;
+            }
+
+            @Override
+            public double getAimTx() {
+                return aimTx;
+            }
+
+            @Override
+            public double getDistanceFromTarget() {
+                return 55;
+            }
+        });
+        CommandScheduler.getInstance().registerSubsystem(robot.shooter, robot.drivetrain, robot.intake, robot.funnel);
+        robot.configureTeleOp(driver, operator);
+        run(50);
+    }
+
+    @After
+    public void tearDown() {
+        AimAndShoot.FEED_MS = feedMs;
+        CommandScheduler.getInstance().reset();
+    }
+
+    @Test
+    public void oneButtonShotFeedsAndEnds() throws Exception {
+        pressX();
+        run(400);
+        assertTrue("feeding", power.get("INTAKE2") < 0);
+        run(600);
+        assertEquals("over", 0, power.get("INTAKE2"), 0);
+        assertEquals("over", 0, power.get("SHOOTER"), 0);
+    }
+
+    @Test
+    public void drivingDuringTheShotWorksAndPausesTheFeeding() throws Exception {
+        pressX();
+        run(350);
+        assertTrue(power.get("INTAKE2") < 0);
+        driver.left_stick_y = -1;
+        run(100);
+        assertTrue("wheels turn", Math.abs(power.get("LF")) > 0.3);
+        assertEquals("not feeding", 0, power.get("INTAKE2"), 0);
+        assertTrue("flywheel stays on", power.get("SHOOTER") > 0);
+        aimTx = 20;
+        driver.left_stick_y = 0;
+        run(100);
+        assertEquals("not aimed yet", 0, power.get("INTAKE2"), 0);
+        aimTx = 0;
+        run(60);
+        assertTrue("feeding again", power.get("INTAKE2") < 0);
+    }
+
+    @Test
+    public void turnStickOrSecondPressCancelsTheShot() throws Exception {
+        pressX();
+        run(350);
+        assertTrue(power.get("INTAKE2") < 0);
+        driver.right_stick_x = 1;
+        run(100);
+        assertEquals("funnel too", 0, power.get("INTAKE2"), 0);
+        assertEquals("intake too", 0, power.get("INTAKE"), 0);
+        assertEquals(0, power.get("SHOOTER"), 0);
+        assertTrue("the driver turns", Math.abs(power.get("LF")) > 0.3);
+        driver.right_stick_x = 0;
+        pressX();
+        run(60);
+        assertTrue(power.get("SHOOTER") > 0);
+        pressX();
+        run(60);
+        assertEquals(0, power.get("SHOOTER"), 0);
+    }
+
+    @Test
+    public void ejectReversesEverythingAndCancelsTheShot() throws Exception {
+        pressX();
+        run(350);
+        operator.left_trigger = 1;
+        run(60);
+        assertTrue(power.get("INTAKE") < 0);
+        assertTrue(power.get("INTAKE2") > 0); // the funnel's "out"
+        assertTrue(power.get("SHOOTER") < 0);
+        operator.left_trigger = 0;
+        run(60);
+        for (String motor : new String[]{"INTAKE", "INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
+    }
+
+    @Test
+    public void shakeMovesOnlyWhileHeld() throws Exception {
+        driver.left_trigger = 1;
+        run(60);
+        double first = power.get("LF");
+        assertTrue(Math.abs(first) > 0.2);
+        run(120);
+        assertTrue("the other way", power.get("LF") * first < 0);
+        driver.left_trigger = 0;
+        run(60);
+        assertEquals(0, power.get("LF"), 0.01);
+        assertFalse(power.get("RB") > 0.01);
+    }
+
+    private void pressX() throws Exception {
+        operator.x = true;
+        run(40);
+        operator.x = false;
+        run(40);
+    }
+
+    /** The commands use the real clock. */
+    private void run(long ms) throws Exception {
+        for (long end = System.nanoTime() + ms * 1_000_000; System.nanoTime() < end; Thread.sleep(5)) {
+            CommandScheduler.getInstance().run();
+        }
+    }
+
+    /** Remembers its power. The flywheel is always at 2200 RPM (the table's speed at 55 in). */
+    private DcMotorEx motor(String name) {
+        power.put(name, 0.0);
+        return (DcMotorEx) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{DcMotorEx.class}, (p, m, a) -> {
+            if (m.getName().equals("setPower")) power.put(name, (Double) a[0]);
+            if (m.getName().equals("getPower")) return power.get(name);
+            if (m.getName().equals("getVelocity")) return 2200 * Shooter.TICKS_PER_FLYWHEEL_REV / 60;
+            return m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == boolean.class ? (Object) false : null;
+        });
+    }
+
+    private static <T> T allocate(Class<T> type) throws Exception {
+        Field f = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        f.setAccessible(true);
+        Object unsafe = f.get(null);
+        return type.cast(unsafe.getClass().getMethod("allocateInstance", Class.class).invoke(unsafe, type));
+    }
+
+    private static void set(Object target, String name, Object value) throws Exception {
+        Field f = target.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        f.set(target, value);
+    }
+
+    private static class StandingStill implements Localizer {
+        private Pose pose = new Pose(0, 0, 0);
+
+        @Override
+        public MotionState state() {
+            return MotionState.ofVelocity(pose, new Velocity(0, 0, 0));
+        }
+
+        @Override
+        public void setPose(Pose pose) {
+            this.pose = pose;
+        }
+
+        @Override
+        public void update() {
+        }
+
+        @Override
+        public void reset() {
+        }
+    }
+}
