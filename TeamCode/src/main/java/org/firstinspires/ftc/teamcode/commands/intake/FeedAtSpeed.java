@@ -19,7 +19,7 @@ public class FeedAtSpeed extends CommandBase {
     public static double PAUSE_DROP_RPM = 90;  // a ball slowed the flywheel by this much = pause
     public static double RESUME_DROP_RPM = 50; // back to this close = next ball (the encoder reads in steps of ~43 RPM)
     public static double RESUME_OVER_RPM = 80; // same, above the target: right after a ball the flywheel can overshoot, and the next one flies too far
-    public static double MAX_PAUSE_MS = 1000;  // never gets back to speed (weak battery, stuck ball) = feed anyway
+    public static double MAX_PAUSE_MS = 2000;  // never gets back to speed (weak battery, stuck ball) = feed one ball anyway
     public static double MAX_EXTRA_MS = 3500;  // most time all pauses together may add
     // Full power: at 0.6 one ball went in, but with 4 loaded none came out (2026-12-23). Two balls can leave 0.1 s apart now
     public static double FUNNEL_POWER = 1.0;
@@ -31,6 +31,7 @@ public class FeedAtSpeed extends CommandBase {
     private final ElapsedTime total = new ElapsedTime();
     private final ElapsedTime loop = new ElapsedTime();
     private double fedMs, pausedMs, waitedMs, lastBallMs;
+    private double pauseAtDrop = PAUSE_DROP_RPM;
     private boolean feeding;
 
     public FeedAtSpeed(Funnel funnel, Shooter shooter, long feedMs) {
@@ -91,12 +92,15 @@ public class FeedAtSpeed extends CommandBase {
         }
         // With a dead encoder the speed reads 0, so there is nothing to wait for
         boolean wasFeeding = feeding;
-        feeding = shouldFeed(feeding, shooter.getTargetRpm() - shooter.getRpm(), shooter.isEncoderBroken(), pausedMs);
+        double drop = shooter.getTargetRpm() - shooter.getRpm();
+        // Before 2026-12-26 every ball after the first give-up went without waiting: random weak shots, mostly on a low battery
+        if (!feeding) pauseAtDrop = pauseAtDrop(drop, pausedMs);
+        feeding = shouldFeed(feeding, drop, shooter.isEncoderBroken(), pausedMs, pauseAtDrop);
         if (wasFeeding && !feeding) lastBallMs = fedMs;
         if (feeding) {
             funnel.transfer(FUNNEL_POWER);
             fedMs += dt;
-            if (pausedMs <= MAX_PAUSE_MS) pausedMs = 0; // once it gave up waiting, it keeps feeding
+            pausedMs = 0; // the next ball waits again
         } else {
             funnel.stop();
             pausedMs += dt;
@@ -104,9 +108,14 @@ public class FeedAtSpeed extends CommandBase {
         }
     }
 
-    static boolean shouldFeed(boolean feeding, double dropRpm, boolean encoderBroken, double pausedMs) {
+    static boolean shouldFeed(boolean feeding, double dropRpm, boolean encoderBroken, double pausedMs, double pauseAtDrop) {
         if (encoderBroken || pausedMs > MAX_PAUSE_MS) return true;
-        return feeding ? dropRpm < PAUSE_DROP_RPM : dropRpm < RESUME_DROP_RPM && dropRpm > -RESUME_OVER_RPM;
+        return feeding ? dropRpm < pauseAtDrop : dropRpm < RESUME_DROP_RPM && dropRpm > -RESUME_OVER_RPM;
+    }
+
+    /** How far below the target the next ball counts as gone. After giving up it starts out slow already, so count from there. */
+    static double pauseAtDrop(double dropRpm, double pausedMs) {
+        return pausedMs > MAX_PAUSE_MS ? Math.max(0, dropRpm) + PAUSE_DROP_RPM : PAUSE_DROP_RPM;
     }
 
     @Override

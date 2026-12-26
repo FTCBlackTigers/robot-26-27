@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 /**
- * Spits the balls out through the intake: shooter, funnel and intake all in reverse while the button is held.
+ * Shooter and funnel in reverse, intake inward, while the button is held.
  * For a jam or the wrong ball. Cancels a running one-button shot.
  */
 public class EjectAll extends CommandBase {
@@ -24,7 +24,7 @@ public class EjectAll extends CommandBase {
 
     @Override
     public void initialize() {
-        intake.outtake();
+        intake.intake(); // was outtake() until 2026-12-26: the wrong direction on the robot (Kobi)
         funnel.transfer_out();
         shooter.reverse();
     }

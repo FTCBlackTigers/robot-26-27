@@ -47,6 +47,7 @@ public class TeleOpButtonsTest {
     private double aimTx = 0, flywheelRpm = 2200;
     private long feedMs, autoFeedMs;
     private Robot robot;
+    private Runnable whenFunnelStops = () -> { };
 
     @Before
     public void setUp() throws Exception {
@@ -195,13 +196,26 @@ public class TeleOpButtonsTest {
         assertEquals(0, power.get("SHOOTER"), 0);
     }
 
+    /** Crashed the TeleOp on 2026-12-26: "IndexOutOfBoundsException: Index: 2, Size: 2". */
     @Test
-    public void ejectReversesEverythingAndCancelsTheShot() throws Exception {
+    public void turnStickInTheSameLoopAsTheEndOfTheShotDoesNotCrash() throws Exception {
+        pressX();
+        run(350);
+        assertTrue(power.get("INTAKE2") < 0);
+        whenFunnelStops = () -> driver.right_stick_x = 1;
+        run(700);
+        assertEquals("the shot ended", 1, driver.right_stick_x, 0);
+        assertEquals(0, power.get("SHOOTER"), 0);
+        assertTrue("the driver turns", Math.abs(power.get("LF")) > 0.3);
+    }
+
+    @Test
+    public void ejectRunsAndCancelsTheShot() throws Exception {
         pressX();
         run(350);
         operator.left_trigger = 1;
         run(60);
-        assertTrue(power.get("INTAKE") < 0);
+        assertTrue("intake turns inward", power.get("INTAKE") > 0);
         assertTrue(power.get("INTAKE2") > 0); // the funnel's "out"
         assertTrue(power.get("SHOOTER") < 0);
         operator.left_trigger = 0;
@@ -319,7 +333,11 @@ public class TeleOpButtonsTest {
     private DcMotorEx motor(String name) {
         power.put(name, 0.0);
         return (DcMotorEx) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{DcMotorEx.class}, (p, m, a) -> {
-            if (m.getName().equals("setPower")) power.put(name, (Double) a[0]);
+            if (m.getName().equals("setPower")) {
+                boolean stops = name.equals("INTAKE2") && power.get(name) != 0 && (Double) a[0] == 0;
+                power.put(name, (Double) a[0]);
+                if (stops) whenFunnelStops.run();
+            }
             if (m.getName().equals("getPower")) return power.get(name);
             if (m.getName().equals("getVelocity")) return flywheelRpm * Shooter.TICKS_PER_FLYWHEEL_REV / 60;
             return m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == boolean.class ? (Object) false : null;

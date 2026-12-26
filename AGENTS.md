@@ -70,9 +70,10 @@
   `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
 - Flower arm down (operator Y, `Flower.OPEN` = 1.0) = the intake runs by itself in TeleOp, arm up = off (`IntakeWithFlower`, mentor request 2026-12-26; the
   mentors' exact wish and "down = 1.0" are not confirmed). Off while the flywheel runs. Not yet run on the robot.
-- gamepad2 LT hold = `EjectAll` (shooter, funnel, intake in reverse), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
+- gamepad2 LT hold = `EjectAll` (shooter and funnel in reverse, intake inward since 2026-12-26: Kobi saw it turn the wrong way), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
-  command that finishes and has to stop motors. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
+  command that finishes and has to stop motors. `SequentialCommandGroup.end(true)` after its last step throws IndexOutOfBounds (crashed the TeleOp 2026-12-26):
+  a group with its own cancel must check `super.isFinished()` first. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
 - Shared TeleOp code is `MainTeleOp`; the red and blue autos preselect their TeleOp on the Driver Station (`preselectTeleOp`).
 - `GideonSafe` has INIT choices on gamepad1: dpad up/down = wait 0-8 s, left/right = where to park (default NEAR end since 2026-12-26: the middle left no room for the partner). Every auto lets go 0.5 s after its end
   (`routineThenRelease`, brakes only), so a pushed robot stays pushed. Neither yet run on the robot. `GideonSafeRed2` / `GideonSafeBlue2` start by the garden (x 34),

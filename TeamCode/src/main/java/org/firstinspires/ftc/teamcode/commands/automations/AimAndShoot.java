@@ -101,11 +101,14 @@ public class AimAndShoot extends ParallelDeadlineGroup {
 
     @Override
     public boolean isFinished() {
-        if (!cancelled && cancelWhen.getAsBoolean()) {
+        // Finished goes first: cancelling a shot that ended in this same loop crashed the TeleOp (2026-12-26), because SolversLib's
+        // SequentialCommandGroup.end(true) then looks for the step after the last one
+        if (super.isFinished()) return true;
+        if (cancelWhen.getAsBoolean()) {
             cancelled = true;
             onCancel.run();
         }
-        return cancelled || super.isFinished();
+        return cancelled;
     }
 
     @Override
