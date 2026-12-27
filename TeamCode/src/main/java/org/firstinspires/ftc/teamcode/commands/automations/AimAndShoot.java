@@ -52,6 +52,12 @@ public class AimAndShoot extends ParallelDeadlineGroup {
                 new FeedAtSpeed(robot.funnel, robot.shooter, AUTO_FEED_MS));
     }
 
+    /** For autos: also stops, with everything off, as soon as {@code stopWhen} is true (e.g. the time to park has come). */
+    public AimAndShoot(Robot robot, Runnable onGiveUp, BooleanSupplier stopWhen) {
+        this(robot, onGiveUp);
+        cancelWhen = stopWhen;
+    }
+
     /**
      * For TeleOp: the driver's left stick keeps driving while the robot aims, and nothing is fed until it stands still and
      * aimed again. The turn stick ends the shot at once ({@code onCancel}), because the robot can't turn two ways.

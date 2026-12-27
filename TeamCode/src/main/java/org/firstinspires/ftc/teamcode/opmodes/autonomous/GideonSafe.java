@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
  */
 @Autonomous(name = "Gideon SAFE RED (shoot + park)", group = "Autonomous", preselectTeleOp = MainTeleOpRed.NAME)
 public class GideonSafe extends AutonomousBase {
-    private static final double SPEED = 0.5; // drove right at this speed
+    protected static final double SPEED = 0.5; // drove right at this speed
     private static final int MAX_WAIT_S = 8; // longer and the park may not finish within the 30 s
 
     /** Where in the loading zone (red: x 0-11, y 96-119) the robot's center ends up. Each one is partly inside: that counts. */
@@ -48,9 +48,10 @@ public class GideonSafe extends AutonomousBase {
     private final boolean blue;
 
     // Poses are the robot CENTER. The shooter fires out the back, so at the shoot pose the BACK points at the hive.
-    private final Pose start, turnSpot, shootStart, besideHive;
+    private final Pose start, turnSpot, shootStart;
+    protected final Pose besideHive;
 
-    private Park park = Park.NEAR; // the middle blocked the whole zone (2026-12-26)
+    protected Park park = Park.NEAR; // the middle blocked the whole zone (2026-12-26)
     private int waitSeconds = 0;
 
     public GideonSafe() {
@@ -73,7 +74,7 @@ public class GideonSafe extends AutonomousBase {
      * Written for red. The field is not a mirror image: blue is red turned 180 degrees around the center (manual figure 9-2).
      * So blue starts at the FAR wall and shoots at the far blue basket, the one that is up when a match starts.
      */
-    private Pose pose(double x, double y, double heading) {
+    protected Pose pose(double x, double y, double heading) {
         return blue ? poseFactory.of(144 - x, 144 - y, heading - 180) : poseFactory.of(x, y, heading);
     }
 
@@ -107,19 +108,24 @@ public class GideonSafe extends AutonomousBase {
 
     @Override
     protected Command routine() {
-        SequentialCommandGroup routine = new SequentialCommandGroup(
+        return new SequentialCommandGroup(shootPreload(() -> gamepad2.rumble(800)), parkAfterPreload());
+    }
+
+    protected Command shootPreload(Runnable onGiveUp) {
+        return new SequentialCommandGroup(
                 new WaitCommand(waitSeconds * 1000L),
                 new SequentialCommandGroup(driveInto(path1(), SPEED), driveInto(path2(), SPEED)).deadlineWith(robot.shooterFromDistance()),
-                new AimAndShoot(robot, () -> gamepad2.rumble(800))
+                new AimAndShoot(robot, onGiveUp)
         );
-        if (park != Park.STAY) {
-            routine.addCommands(
-                    driveInto(path3(), SPEED),
-                    driveInto(path4(), SPEED),
-                    driveInto(path5(), SPEED)
-            );
-        }
-        return routine;
+    }
+
+    protected Command parkAfterPreload() {
+        if (park == Park.STAY) return new WaitCommand(0);
+        return new SequentialCommandGroup(
+                driveInto(path3(), SPEED),
+                driveInto(path4(), SPEED),
+                driveInto(path5(), SPEED)
+        );
     }
 
     public Path path1() {

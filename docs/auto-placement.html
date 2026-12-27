@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Auto placement sheet</title>
-<meta name="claude:search" content="Placement sheet for the robot's five autonomous programs on the BIOBUZZ field. Top-down field maps show where to put the robot, which way the intake points, the path it drives and where it parks. Also lists the gamepad choices during INIT.">
-<!-- Positions are copied from GideonSafe.java: change them here too when they change there. -->
+<meta name="claude:search" content="Placement sheet for the robot's five SAFE autonomous programs on the BIOBUZZ field. Top-down field maps show where to put the robot, which way the intake points, the path it drives and where it parks. Also lists the gamepad choices during INIT.">
+<!-- Positions are copied from GideonSafe.java and GideonSafeRedFlower.java: change them here too when they change there. -->
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#151515);--ink:light-dark(#151515,#f3f3f3);--soft:light-dark(#5a5a5a,#b5b5b5);--line:light-dark(#d5d5d5,#3b3b3b);--red:light-dark(#c9211e,#ff6b61);--blue:light-dark(#1f4fd0,#82a6ff);--field:light-dark(#e6e6e4,#2a2a2a);--seam:light-dark(#c6c6c2,#444);--bot:light-dark(#151515,#f3f3f3);--botin:light-dark(#fff,#151515);--intake:#ffb000}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,7 +25,7 @@ ul{margin:0;padding-left:20px}li{margin-bottom:4px}
 <div class="grid" id="g"></div>
 <section class="key"><h2>During INIT, on gamepad1 (SAFE autos only)</h2>
 <ul><li>Dpad up / down: wait 0 to 8 seconds before moving, so your partner can go first.</li>
-<li>Dpad left / right: where to park (near end is the default, then far end, middle, or don't drive).</li>
+<li>Dpad left / right: where to park (near end is the default, far end for RED + FLOWER, then far end, middle, or don't drive).</li>
 <li>If your partner parks too, take different ends of the loading zone, and never the middle: it leaves no room. Near means nearer to where you start.</li></ul></section>
 <p class="note" style="margin-top:20px">Distances are measured from your own drivers' wall to the front of the intake, good to about an inch. Paths and times come from a laptop simulation. On the robot, only SAFE RED (up to the last slide into the zone) has worked so far.</p>
 </main><script>{
@@ -34,6 +34,7 @@ const S='The front edge of the intake is on the second tile seam from your drive
 const G='The front edge of the intake is 2 in past the first tile seam from your drivers: 26 in from the wall.';
 const A=[
 {n:'Gideon SAFE RED',p:safe(0),l:['<b>Against the audience wall.</b>',S,'Shoots 4, then parks. About 15 s.']},
+{n:'Gideon SAFE RED + FLOWER',flower:1,p:[[56,9.23,180],[56,18,266],[56,14,266],[27,30,267],[29,108,90],[47.4,117,90],[47.4,131.5,90],[47.4,117,90],[62,128,87],[27,121,90],[11,121,90]],l:['<b>Against the audience wall</b>, same spot as SAFE RED.',S,'Shoots 4, collects 4 at the far flower, shoots those only if the hive tipped, parks at the <b>far</b> end. Uses all 30 s.','Needs the far flower and the space next to it: agree with your partner.','During INIT, Y: arm down or folded at the flower.','<b>Not run on the robot yet.</b>']},
 {n:'Gideon SAFE BLUE',b:1,p:safe(0),l:['<b>Against the far wall</b>, across from the audience.',S,'Shoots 4, then parks. About 15 s.']},
 {n:'Gideon SAFE RED 2',p:safe(1),l:['<b>Against the audience wall, by the garden.</b> For when your partner wants the normal spot.',G,'Shoots 4, then parks. About 15 s.']},
 {n:'Gideon SAFE BLUE 2',b:1,p:safe(1),l:['<b>Against the far wall, by the garden.</b> For when your partner wants the normal spot.',G,'Shoots 4, then parks. About 15 s.']}];
@@ -53,6 +54,7 @@ const draw=a=>{
  s+=bot(P.at(-1),1)+bot(P[0]);
  const m=a.b?-1:1,st=P[0],pk=P.at(-1),sh=P[2];
  s+=`<circle cx="${sh[0]}" cy="${144-sh[1]}" r="2" style="fill:${c};stroke:var(--botin);stroke-width:.6"/>`;
+ if(a.flower)s+=`<circle cx="62" cy="16" r="2" style="fill:${c};stroke:var(--botin);stroke-width:.6"/>`;
  s+=text(st[0]+m*12,st[1]-2,'START',a.b?'end':'start')+text(pk[0]+m*(a.curve?-4:13),a.curve?pk[1]+13:pk[1]+5,'PARK',a.b?'end':'start');
  s+=text(72,-7,'AUDIENCE');
  return `<svg viewBox="-3 -3 150 158" role="img" aria-label="Field map for ${a.n}">${s}</svg>`};

@@ -21,6 +21,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafe;
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeRedFlower;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.pedroPathing.HoldBrakeMecanum;
 import org.firstinspires.ftc.teamcode.subsystems.ColorSensor;
@@ -39,6 +40,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /** Presses the real TeleOp buttons, and runs the SAFE auto, on a fake robot: a wrong command setup would otherwise only crash at INIT on the robot. */
 public class TeleOpButtonsTest {
@@ -273,6 +275,69 @@ public class TeleOpButtonsTest {
         run(1000);
         run(2400);
         for (String motor : new String[]{"INTAKE", "INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
+    }
+
+    /** Every path is given up as blocked here too, so this checks the order of the steps, not the driving. */
+    @Test
+    public void flowerAutoCollectsShootsAgainAndStopsInTimeToPark() throws Exception {
+        double parkAt = GideonSafeRedFlower.PARK_AT_S;
+        try {
+            Command auto = new TestFlower(robot).routineThenRelease();
+            CommandScheduler.getInstance().schedule(auto);
+            runUntil("preload", 3000, () -> power.get("INTAKE2") < 0);
+            assertFalse(robot.flower.isOpen());
+            runUntil("arm down after the preload", 6000, () -> robot.flower.isOpen());
+            assertEquals("preload shot is over", 0, power.get("SHOOTER"), 0);
+            runUntil("collecting", 3000, () -> power.get("INTAKE") > 0);
+            runUntil("arm folded again", 6000, () -> !robot.flower.isOpen());
+            runUntil("second shot", 3000, () -> power.get("INTAKE2") < 0);
+            assertEquals("without the intake", 0, power.get("INTAKE"), 0);
+            GideonSafeRedFlower.PARK_AT_S = 0; // time to park
+            run(60);
+            for (String motor : new String[]{"INTAKE", "INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
+            assertTrue("parking", CommandScheduler.getInstance().isScheduled(auto));
+            runUntil("the end", 4000, () -> !CommandScheduler.getInstance().isScheduled(auto));
+        } finally {
+            GideonSafeRedFlower.PARK_AT_S = parkAt;
+        }
+    }
+
+    /** Still full of balls then, so there is nothing to collect. */
+    @Test
+    public void flowerAutoOnlyParksWithoutAPreloadShot() throws Exception {
+        long timeout = AimAndShoot.READY_TIMEOUT_MS;
+        AimAndShoot.READY_TIMEOUT_MS = 300;
+        aimTx = 20;
+        try {
+            Command auto = new TestFlower(robot).routineThenRelease();
+            CommandScheduler.getInstance().schedule(auto);
+            runUntil("the end", 6000, () -> {
+                assertFalse(robot.flower.isOpen());
+                assertEquals("never feeds", 0, power.get("INTAKE2"), 0);
+                return !CommandScheduler.getInstance().isScheduled(auto);
+            });
+        } finally {
+            AimAndShoot.READY_TIMEOUT_MS = timeout;
+        }
+    }
+
+    private static class TestFlower extends GideonSafeRedFlower {
+        TestFlower(Robot robot) {
+            this.robot = robot;
+            gamepad2 = new Gamepad();
+            follower = robot.drivetrain.getFollower();
+        }
+
+        @Override
+        public Command routineThenRelease() {
+            return super.routineThenRelease();
+        }
+    }
+
+    private void runUntil(String what, long timeoutMs, BooleanSupplier done) throws Exception {
+        for (long end = System.nanoTime() + timeoutMs * 1_000_000; !done.getAsBoolean(); run(10)) {
+            assertTrue("never happened: " + what, System.nanoTime() < end);
+        }
     }
 
     /** Pedro holds the end of the last path, and a partner that pushed the robot away got pushed back (2026-12-26). */

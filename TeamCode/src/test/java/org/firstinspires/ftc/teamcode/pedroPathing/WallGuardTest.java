@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafe;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeBlue;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeBlue2;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeRed2;
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeRedFlower;
 import org.junit.Test;
 
 import java.lang.reflect.Field;
@@ -73,13 +74,28 @@ public class WallGuardTest {
     @Test
     public void noAutoHitsAWall() throws Exception {
         for (Class<?> auto : new Class<?>[]{GideonAuto.class, GideonSafe.class, GideonSafeBlue.class,
-                GideonSafeRed2.class, GideonSafeBlue2.class}) {
+                GideonSafeRed2.class, GideonSafeBlue2.class, GideonSafeRedFlower.class}) {
             for (GideonSafe.Park park : GideonSafe.Park.values()) {
                 boolean safe = GideonSafe.class.isAssignableFrom(auto);
                 if (park == GideonSafe.Park.STAY || !safe && park != GideonSafe.Park.MIDDLE) continue;
                 driveAuto(auto, park);
             }
         }
+    }
+
+    /** The arm stops the robot ~6 in before the end of the path into the flower. Backing out must not push into it first. */
+    @Test
+    public void backsOutOfTheFlowerFromWhereItGotStuck() {
+        GideonSafeRedFlower auto = new GideonSafeRedFlower();
+        Simulation sim = new Simulation(new Pose(47.4, 125, Math.toRadians(90)));
+        sim.follower.follow(auto.path9());
+        double highest = 0;
+        for (int i = 0; i < 150; i++) {
+            sim.step("backing out");
+            highest = Math.max(highest, sim.pose.y());
+        }
+        assertTrue("pushed into the flower, up to y " + highest, highest < 125.5);
+        assertEquals(GideonSafeRedFlower.NEAR_FLOWER_Y, sim.pose.y(), 1.5);
     }
 
     private static void driveAuto(Class<?> auto, GideonSafe.Park park) throws Exception {
@@ -91,20 +107,24 @@ public class WallGuardTest {
                 paths.put(Integer.parseInt(m.getName().substring(4)), (Path) m.invoke(opMode));
             }
         }
+        if (opMode instanceof GideonSafeRedFlower) { // these two are its park without the flower: GideonSafe's own, driven above
+            paths.remove(4);
+            paths.remove(5);
+        }
         Field start = (opMode instanceof GideonSafe ? GideonSafe.class : auto).getDeclaredField("start");
         start.setAccessible(true);
         Simulation sim = new Simulation((Pose) start.get(opMode));
         for (Map.Entry<Integer, Path> path : paths.entrySet()) {
             sim.drive(path.getValue(), auto.getSimpleName() + " path " + path.getKey());
         }
-        System.out.printf("%s %s: %.1f s driving, closest to a wall %.1f in%n", auto.getSimpleName(), opMode instanceof GideonSafe ? park : "", sim.time, sim.closest);
+        System.out.printf("%s %s: %.1f s driving (%.1f s without the pauses), closest to a wall %.1f in%n", auto.getSimpleName(), opMode instanceof GideonSafe ? park : "", sim.time, sim.moving, sim.closest);
     }
 
     private static class Simulation implements Localizer {
         static final double DT = 0.02;
         Pose pose;
         double forward, left, omega; // robot directions, inches/s and radians/s
-        double time, closest = 99;
+        double time, moving, closest = 99; // moving: time without the 1 s after each path
         final Follower follower;
         final Drive drivetrain;
 
@@ -126,10 +146,13 @@ public class WallGuardTest {
         void drive(Path path, String name) {
             follower.follow(path);
             double end = time + 15;
+            double begin = time;
             while (follower.following()) {
                 step(name);
                 assertTrue(name + " never finished, at " + pose, time < end);
             }
+            moving += time - begin;
+            System.out.printf("  %s: %.1f s%n", name, time - begin);
             for (int i = 0; i < 50; i++) step(name); // 1 s holding the end
         }
 
