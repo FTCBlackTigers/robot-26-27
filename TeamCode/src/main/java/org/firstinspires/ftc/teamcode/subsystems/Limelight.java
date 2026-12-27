@@ -118,6 +118,13 @@ public class Limelight extends SubsystemBase {
         return !goalTags.isEmpty();
     }
 
+    /** True when the goal in view is our alliance's basket on the side away from the audience (red 30-33, blue 42-45). */
+    public boolean seesFarBasket() {
+        if (goalTags.isEmpty()) return false;
+        int id = goalTags.get(0).getFiducialId();
+        return redAlliance ? id < FIRST_RED_TAG + TAGS_PER_FACE : id >= FIRST_BLUE_TAG + TAGS_PER_FACE;
+    }
+
     /**
      * Horizontal angle in degrees to the middle of the goal's visible tags (0 when there is none).
      * A hive face has four tags side by side, so this aims between them instead of at whichever looks bigger.

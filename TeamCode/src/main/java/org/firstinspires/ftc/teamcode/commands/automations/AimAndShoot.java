@@ -7,6 +7,7 @@ import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
@@ -41,6 +42,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     private final Robot robot;
     private final FeedAtSpeed feed;
     private final ElapsedTime total = new ElapsedTime();
+    private BooleanSupplier rightGoal = () -> true;
     private BooleanSupplier cancelWhen = () -> false;
     private Runnable onCancel = () -> { };
     private boolean cancelled;
@@ -54,9 +56,13 @@ public class AimAndShoot extends ParallelDeadlineGroup {
                 new FeedAtSpeed(robot.funnel, robot.shooter, AUTO_FEED_MS), AUTO_SETTLE_MS);
     }
 
-    /** For autos: also stops, with everything off, as soon as {@code stopWhen} is true (e.g. the time to park has come). */
-    public AimAndShoot(Robot robot, Runnable onGiveUp, BooleanSupplier stopWhen) {
+    /**
+     * For autos: also stops, with everything off, as soon as {@code stopWhen} is true (e.g. the time to park has come).
+     * @param rightGoal while false nothing is fed: it gives up at the timeout and keeps the balls
+     */
+    public AimAndShoot(Robot robot, Runnable onGiveUp, BooleanSupplier rightGoal, BooleanSupplier stopWhen) {
         this(robot, onGiveUp);
+        this.rightGoal = rightGoal;
         cancelWhen = stopWhen;
     }
 
@@ -78,14 +84,13 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     }
 
     private AimAndShoot(Robot robot, Runnable onGiveUp, AimAtTarget aim, FeedAtSpeed feed, long settleMs) {
-        super(
-                // The first command decides when the shot is over, the other two run next to it
-                new SequentialCommandGroup(waitUntilReady(robot, settleMs), feedOrGiveUp(robot, feed, onGiveUp)),
-                aim,
-                robot.shooterFromDistance()
-        );
+        // Not in super(...): the steps need rightGoal, which doesn't exist yet there
+        super(new WaitCommand(0));
         this.robot = robot;
         this.feed = feed;
+        // This one decides when the shot is over, the other two run next to it
+        setDeadline(new SequentialCommandGroup(waitUntilReady(settleMs), feedOrGiveUp(onGiveUp)));
+        addCommands(aim, robot.shooterFromDistance());
     }
 
     @Override
@@ -159,35 +164,35 @@ public class AimAndShoot extends ParallelDeadlineGroup {
         }
     }
 
-    private static Command waitUntilReady(Robot robot, long settleMs) {
+    private Command waitUntilReady(long settleMs) {
         // Ready without a break: while swinging past the goal, or while the flywheel speed swings, it can look ready for an instant
         ElapsedTime ready = new ElapsedTime();
         return new SequentialCommandGroup(
                 new InstantCommand(ready::reset), // autos are built during INIT: the timer must not count from there
                 new WaitUntilCommand(() -> {
-                    if (!isReady(robot)) ready.reset();
+                    if (!isReady()) ready.reset();
                     return ready.milliseconds() >= settleMs;
                 })
         ).withTimeout(READY_TIMEOUT_MS);
     }
 
-    private static Command feedOrGiveUp(Robot robot, FeedAtSpeed feed, Runnable onGiveUp) {
+    private Command feedOrGiveUp(Runnable onGiveUp) {
         return new ConditionalCommand(
                 feed,
                 new InstantCommand(onGiveUp),
-                () -> canFeed(robot));
+                this::canFeed);
     }
 
-    private static boolean isReady(Robot robot) {
-        return robot.isAimed()
+    private boolean isReady() {
+        return robot.isAimed() && rightGoal.getAsBoolean()
                 && Math.abs(robot.limelight.getAimTx()) < AIM_DEG
                 && !robot.drivetrain.isMoving()
                 && robot.shooter.atSpeed(Robot.READY_TOLERANCE_RPM);
     }
 
-    private static boolean canFeed(Robot robot) {
+    private boolean canFeed() {
         // With a dead encoder atSpeed() is never true: by the timeout it has spun up anyway, so shoot
-        return robot.isAimed()
+        return robot.isAimed() && rightGoal.getAsBoolean()
                 && (robot.shooter.atSpeed(Robot.READY_TOLERANCE_RPM) || robot.shooter.isEncoderBroken());
     }
 }

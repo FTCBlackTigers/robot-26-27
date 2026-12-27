@@ -50,6 +50,7 @@ public class TeleOpButtonsTest {
     private double aimTx = 0, flywheelRpm = 2200;
     private long feedMs, autoFeedMs, settleMs;
     private double restMs;
+    private boolean farBasket = true;
     private Robot robot;
     private Runnable whenFunnelStops = () -> { };
 
@@ -103,6 +104,11 @@ public class TeleOpButtonsTest {
             @Override
             public boolean hasGoal() {
                 return true;
+            }
+
+            @Override
+            public boolean seesFarBasket() {
+                return farBasket;
             }
 
             @Override
@@ -182,6 +188,25 @@ public class TeleOpButtonsTest {
         run(60);
         assertFalse("all 4 are out", CommandScheduler.getInstance().isScheduled(shot));
         for (String motor : new String[]{"INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
+    }
+
+    /** The hive didn't tip: the second shot of the flower auto must keep the balls, even if it sees the other basket's tags. */
+    @Test
+    public void keepsTheBallsWhenTheFarBasketIsNotUp() throws Exception {
+        long timeout = AimAndShoot.READY_TIMEOUT_MS;
+        AimAndShoot.READY_TIMEOUT_MS = 500;
+        farBasket = false;
+        try {
+            Command shot = new AimAndShoot(robot, () -> { }, robot.limelight::seesFarBasket, () -> false);
+            CommandScheduler.getInstance().schedule(shot);
+            runUntil("gives up", 1500, () -> {
+                assertEquals("never feeds", 0, power.get("INTAKE2"), 0);
+                return !CommandScheduler.getInstance().isScheduled(shot);
+            });
+            assertEquals(0, power.get("SHOOTER"), 0);
+        } finally {
+            AimAndShoot.READY_TIMEOUT_MS = timeout;
+        }
     }
 
     /** Nobody wants to wait for an empty robot. */

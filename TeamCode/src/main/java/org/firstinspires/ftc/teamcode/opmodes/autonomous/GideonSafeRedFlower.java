@@ -20,9 +20,9 @@ import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
  * {@link GideonSafe} for red from the normal spot, plus the flower on the far wall: shoot the preload, collect the flower's 4
  * balls, shoot them at the far red basket, park.
  * <p>
- * The far basket is only up if the preload tipped the hive. No code for that: the tags are on the underside of the baskets (manual
- * figure 9-10), so from the far side red tags can only be seen when the far basket is up. No tags = the shot gives up and
- * the robot parks with the balls still inside.
+ * The far basket is only up if the preload tipped the hive. The tags are on the underside of the baskets (manual figure 9-10), so from the
+ * far side the far basket's tags face the robot only when it is up. Any other tags or none = the shot gives up and the
+ * robot parks with the balls still inside.
  * <p>
  * Time is tight, so it checks the clock: too late after the preload = park without the flower; the second shot
  * is cut off when it is time to park.
@@ -100,7 +100,7 @@ public class GideonSafeRedFlower extends GideonSafe {
                 ).deadlineWith(new IntakeIn(robot.intake)),
                 new InstantCommand(robot.flower::close),
                 driveSpinningUp(path10(), SPEED),
-                new AimAndShoot(robot, () -> gamepad2.rumble(800), () -> sinceStart.seconds() > PARK_AT_S),
+                new AimAndShoot(robot, () -> gamepad2.rumble(800), robot.limelight::seesFarBasket, () -> sinceStart.seconds() > PARK_AT_S),
                 driveInto(path11(), SPEED),
                 driveInto(path12(), SPEED)
         );
