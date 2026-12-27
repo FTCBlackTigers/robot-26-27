@@ -58,11 +58,7 @@
   `new ShooterCommand(robot.shooter, () -> rpm)`. `Shooter` reads the encoder once per loop and the battery every 100 ms: hub reads slow the loop.
 - TeleOp driving is robot-centric only (2026-12-26, team request): stick up = toward the intake. No Y switch, no heading reset. The field-centric mode, its
   heading hold and the forward-after-an-auto code are in git at 6a544b0. Don't use OPTIONS for anything: the SDK aliases it to START (START + A connects a gamepad).
-- REV Color Sensor V3 is named `sensor` (`ColorSensor`). Last ball seen red/blue (NECTAR, 3.6 in; yellow POLLEN is 2.8 in)
-  adds `Robot.NECTAR_EXTRA_RPM` to the distance speed (operator A, X and autos; not manual B, so B can measure it).
-  The 300 RPM (a guess; was 1000 until 2026-12-21, suspected too high), the distance limit and the hue limits are unmeasured. Mount position not known.
-  It dropped off I2C on 2026-12-21: failed reads are all zeros, so ~0.5 s of zeros forgets the last ball (no extra RPM) and telemetry
-  says COLOR SENSOR NOT ANSWERING. The speed follows the LAST ball seen, so with mixed colors loaded the first shot can get the wrong speed.
+- No color sensor code since 2026-12-27: the team doesn't shoot red / blue balls (Kobi). `ColorSensor` and the extra RPM are in git at 977594f. It can also be deleted from the robot configuration.
 - One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 3.5 s (pauses not counted). X again, or the driver's turn stick / RT / LT, cancels.
   Since 2026-12-26 the driver's left stick keeps driving during the shot (and during driver RT); nothing is fed until the robot is still and aimed again (`DriverGate`).
   Only the funnel feeds: the intake is off during every shot (team decision 2026-12-26; don't add it back without asking). `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
@@ -88,19 +84,20 @@
   intake kept pushing while the funnel was paused; the intake was then removed from the shot, not yet run on the robot. Run 3 (funnel only): all 4 fired, all missed, too close to the hive, so the
   funnel alone does empty the robot; the garden shooting spot then moved ~9 in back to (26, 17). The normal spot moved 4 in back
   to (56, 14), as far as the wall allows (it turns at y 18 first); it did work from y 18 on 2026-12-23. Neither yet run. Red2 was stopped by hand while turning in run 2, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
-- `GideonSafeRedFlower` (2026-12-27) = SAFE RED + far flower (x 47) + second shot + park at the FAR end. The flower shot only feeds when the far basket's own tags (30-33) are in view (`seesFarBasket`): tags are on the
-  baskets' undersides (manual fig. 9-10). "No tags at all = not tipped" was wrong: from the audience side 30-33 were in view on 2026-12-27. Not yet tested
+- `GideonSafeRedFlower` (2026-12-27) = SAFE RED + far flower (x 47) + second shot + park at the FAR end. The flower shot only feeds when it sees the OTHER basket's tags than the preload shot did
+  (`seesOtherBasket`; tags are on the baskets' undersides, manual fig. 9-10). Never by tag number: on the practice field red 30-33 is on the AUDIENCE side (decoded from a video 2026-12-27), in the manual 34-37. Not yet tested
   on the field. First run 2026-12-27: 4 balls left in 2 bursts of 2 and 2 missed, and the arm dropped too late (y 117) and got stuck on the flower. Now it drops at (29, 105), to the side and far
   before the flower (Kobi: it must be down long before). At the flower it moves back and forward for 2 s (`Shake.backAndForward`, team request; not yet run). Y during INIT folds it. ~13 s driving + 2 shots is tight for 30 s:
   `LAST_FLOWER_START_S` skips the flower, `PARK_AT_S` cuts the second shot.
 - `FeedAtSpeed` pushes in short pulses (`PUSH_MS`, `REST_MS`) in every shot, TeleOp too: the flywheel check alone reacts after the second ball is already going in. Run on 2026-12-27 (which version isn't certain): still 2 bursts of 2 in the auto's first shot, first burst missed both, second hit both.
   Since then 60 ms pushes, autos need 0.3 s of steady aim and speed first (`AUTO_SETTLE_MS`), and `Last shot` lists time, RPM and aim of every ball (a shot also ends at the 4th counted ball, or 1.2 s after the last one, `EMPTY_MS`: the team doesn't want to wait): read that before changing the shot again.
   2026-12-27 21:04, X from the auto's spot (55.7, 14.2): all 4 in. 56.0 in, 2229 of 2200 RPM, aim -1, 12.4 V; 4.9 s, of which 1.4 aiming, 1.7 of feeding until the first ball, 1.2 after the last. Only 2 drops counted
-  (0.3 s apart), so probably still pairs. Possible speed-up if it keeps working: a longer first push.
+  (0.3 s apart), so probably still pairs. Garden spot (25.9, 17.2) 21:06: 61.9 in, 2229 of 2210 RPM, aim -0.9,
+  3.1 s, one drop counted, result not visible in the video. Possible speed-up if it keeps working: a longer first push.
 - Intake motor is REVERSED in `Intake` since 2026-12-27: eject and arm-down turned the wrong way, while driver LB (then "outtake") pulled balls in. So driver LB = in, RB = out
   (the drivers' buttons do the same as before). Not yet run. Wrong again = change that line, never single commands.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
-  at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
+  at its timeout.
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode
   (`Main TeleOp RED` / `BLUE`, autos: `isRed()`; fixed, no button changes it, so an accidental press can't: Kobi's decision 2026-12-26) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
 - Keep `com.pedropathing:revhub` >= 3.0.1 (now 3.0.2): 3.0.0 ran `Paths.line(a, b).linear(a, b)` headings backwards.

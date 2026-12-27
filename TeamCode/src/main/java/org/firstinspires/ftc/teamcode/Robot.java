@@ -21,7 +21,6 @@ import org.firstinspires.ftc.teamcode.commands.intake.Funnel_In;
 import org.firstinspires.ftc.teamcode.commands.intake.Funnel_Out;
 import org.firstinspires.ftc.teamcode.commands.shooter.ManualShootingCommand;
 import org.firstinspires.ftc.teamcode.commands.shooter.ShooterCommand;
-import org.firstinspires.ftc.teamcode.subsystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Limelight;
@@ -43,20 +42,12 @@ public class Robot {
     private static final double SPOT_AIM_DEG = 5;
     public static final double READY_TOLERANCE_RPM = 100;
 
-    /**
-     * Added to the distance RPM when the last ball seen was red / blue (bigger than yellow). Still a guess: 1000 until 2026-12-21, lowered
-     * because a shot went too high (~40% more speed is about twice the range). To measure: at one
-     * spot find the speed that works with operator B for yellow and for red / blue, and put the difference here.
-     */
-    public static double NECTAR_EXTRA_RPM = 300;
-
     public final Drivetrain drivetrain;
     public final Intake intake;
     public final Shooter shooter;
     public final shootingCalc shootingCalc = new shootingCalc();
     public final Funnel funnel;
     public final Flower flower;
-    public final ColorSensor colorSensor; // safe when missing: telemetry says so
     public final Limelight limelight; // safe without a camera: just reports "not connected"
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -69,17 +60,15 @@ public class Robot {
         limelight = new Limelight(hardwareMap, telemetry);
         funnel = new Funnel(hardwareMap, telemetry);
         flower = new Flower(hardwareMap, telemetry);
-        colorSensor = new ColorSensor(hardwareMap, telemetry);
 
         // Registered subsystems get periodic() called every loop, and their telemetry shows in this order. Shooter and goal first:
         // with warnings on the Driver Station, only the first few lines fit on the screen
-        CommandScheduler.getInstance().registerSubsystem(shooter, limelight, drivetrain, intake, funnel, flower, colorSensor);
+        CommandScheduler.getInstance().registerSubsystem(shooter, limelight, drivetrain, intake, funnel, flower);
     }
 
-    /** Shooter on, with the speed from the Limelight distance, faster for a red / blue ball. A new command each time (a command can't be reused in groups). */
+    /** Shooter on, with the speed from the Limelight distance. A new command each time (a command can't be reused in groups). */
     public ShooterCommand shooterFromDistance() {
-        return new ShooterCommand(shooter, () ->
-                shootingCalc.getRPM(limelight.getDistanceFromTarget()) + (colorSensor.isNectar() ? NECTAR_EXTRA_RPM : 0));
+        return new ShooterCommand(shooter, () -> shootingCalc.getRPM(limelight.getDistanceFromTarget()));
     }
 
     /** Our goal is in view, the robot points at it, and shots work from this distance. */
@@ -107,8 +96,7 @@ public class Robot {
      *                      LT hold = eject: shooter and funnel in reverse, intake inward.
      * Rumble: gamepad1 two blips = good spot to shoot from, gamepad2 one buzz = flywheel at speed, feed now,
      *         gamepad2 one long = the one-button shot gave up (no goal in view, not aimed, or flywheel too slow),
-     *         gamepad2 two blips = the driver's turn stick cancelled the shot,
-     *         both four blips = wrong ball, the other alliance's color is at the sensor.
+     *         gamepad2 two blips = the driver's turn stick cancelled the shot.
      */
     public void configureTeleOp(Gamepad gamepad1, Gamepad gamepad2) {
         GamepadEx driver = new GamepadEx(gamepad1);
@@ -156,11 +144,6 @@ public class Robot {
         // Rumble
         new Trigger(new Debounced(this::atShootingSpot, 300))
                 .whenActive(new InstantCommand(() -> gamepad1.rumbleBlips(2)));
-        new Trigger(colorSensor::seesOpponentBall)
-                .whenActive(new InstantCommand(() -> {
-                    gamepad1.rumbleBlips(4);
-                    gamepad2.rumbleBlips(4);
-                }));
         // Buzzes again after a ball slowed the flywheel down and it has recovered
         new Trigger(new Debounced(() -> shooter.atSpeed(READY_TOLERANCE_RPM), 150))
                 .whenActive(new InstantCommand(() -> gamepad2.rumble(250)));

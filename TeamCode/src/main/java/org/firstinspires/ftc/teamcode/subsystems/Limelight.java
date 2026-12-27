@@ -118,11 +118,12 @@ public class Limelight extends SubsystemBase {
         return !goalTags.isEmpty();
     }
 
-    /** True when the goal in view is our alliance's basket on the side away from the audience (red 30-33, blue 42-45). */
-    public boolean seesFarBasket() {
-        if (goalTags.isEmpty()) return false;
-        int id = goalTags.get(0).getFiducialId();
-        return redAlliance ? id < FIRST_RED_TAG + TAGS_PER_FACE : id >= FIRST_BLUE_TAG + TAGS_PER_FACE;
+    /**
+     * Which of our two baskets is in view, as its first tag ID (red 30 or 34, blue 38 or 42), or -1. Use it to tell the baskets apart,
+     * not to tell which side they are on: on our practice field red 30-33 is on the audience side (video 2026-12-27), in the manual 34-37.
+     */
+    public int getGoalFace() {
+        return goalTags.isEmpty() ? -1 : FIRST_RED_TAG + (goalTags.get(0).getFiducialId() - FIRST_RED_TAG) / TAGS_PER_FACE * TAGS_PER_FACE;
     }
 
     /**

@@ -25,7 +25,6 @@ import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafe;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeRedFlower;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.pedroPathing.HoldBrakeMecanum;
-import org.firstinspires.ftc.teamcode.subsystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.subsystems.Funnel;
@@ -50,7 +49,7 @@ public class TeleOpButtonsTest {
     private double aimTx = 0, flywheelRpm = 2200;
     private long feedMs, autoFeedMs, settleMs;
     private double restMs;
-    private boolean farBasket = true;
+    private int goalFace = 30;
     private Robot robot;
     private Runnable whenFunnelStops = () -> { };
 
@@ -99,7 +98,6 @@ public class TeleOpButtonsTest {
         set(robot, "shootingCalc", new shootingCalc());
         set(robot, "funnel", new Funnel(map, telemetry));
         set(robot, "flower", new Flower(map, telemetry));
-        set(robot, "colorSensor", new ColorSensor(map, telemetry));
         set(robot, "limelight", new Limelight(map, telemetry) {
             @Override
             public boolean hasGoal() {
@@ -107,8 +105,8 @@ public class TeleOpButtonsTest {
             }
 
             @Override
-            public boolean seesFarBasket() {
-                return farBasket;
+            public int getGoalFace() {
+                return goalFace;
             }
 
             @Override
@@ -190,18 +188,20 @@ public class TeleOpButtonsTest {
         for (String motor : new String[]{"INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
     }
 
-    /** The hive didn't tip: the second shot of the flower auto must keep the balls, even if it sees the other basket's tags. */
+    /** The hive didn't tip, so the second shot sees the first basket's tags again, or none: it must keep the balls. */
     @Test
-    public void keepsTheBallsWhenTheFarBasketIsNotUp() throws Exception {
+    public void flowerAutoKeepsTheBallsWhenTheHiveDidNotTip() throws Exception {
         long timeout = AimAndShoot.READY_TIMEOUT_MS;
-        AimAndShoot.READY_TIMEOUT_MS = 500;
-        farBasket = false;
+        AimAndShoot.READY_TIMEOUT_MS = 700;
         try {
-            Command shot = new AimAndShoot(robot, () -> { }, robot.limelight::seesFarBasket, () -> false);
-            CommandScheduler.getInstance().schedule(shot);
-            runUntil("gives up", 1500, () -> {
-                assertEquals("never feeds", 0, power.get("INTAKE2"), 0);
-                return !CommandScheduler.getInstance().isScheduled(shot);
+            Command auto = new TestFlower(robot).routineThenRelease();
+            CommandScheduler.getInstance().schedule(auto);
+            runUntil("preload", 3000, () -> power.get("INTAKE2") < 0);
+            runUntil("arm down", 6000, () -> robot.flower.isOpen());
+            runUntil("arm folded again", 8000, () -> !robot.flower.isOpen());
+            runUntil("the end", 8000, () -> {
+                assertEquals("never feeds again", 0, power.get("INTAKE2"), 0);
+                return !CommandScheduler.getInstance().isScheduled(auto);
             });
             assertEquals(0, power.get("SHOOTER"), 0);
         } finally {
@@ -398,6 +398,7 @@ public class TeleOpButtonsTest {
             runUntil("shaking back", 2000, () -> power.get("LF") < -0.3 && power.get("RF") < -0.3);
             runUntil("and forward", 1000, () -> power.get("LF") > 0.3 && power.get("RF") > 0.3);
             assertTrue("intake on", power.get("INTAKE") > 0);
+            goalFace = 34; // the hive tipped: the other basket is up
             runUntil("arm folded again", 6000, () -> !robot.flower.isOpen());
             runUntil("second shot", 3000, () -> power.get("INTAKE2") < 0);
             assertEquals("without the intake", 0, power.get("INTAKE"), 0);

@@ -111,11 +111,14 @@ public class GideonSafe extends AutonomousBase {
         return new SequentialCommandGroup(shootPreload(() -> gamepad2.rumble(800)), parkAfterPreload());
     }
 
+    protected AimAndShoot preloadShot; // a new one every time the routine is built
+
     protected Command shootPreload(Runnable onGiveUp) {
+        preloadShot = new AimAndShoot(robot, onGiveUp);
         return new SequentialCommandGroup(
                 new WaitCommand(waitSeconds * 1000L),
                 new SequentialCommandGroup(driveInto(path1(), SPEED), driveInto(path2(), SPEED)).deadlineWith(robot.shooterFromDistance()),
-                new AimAndShoot(robot, onGiveUp)
+                preloadShot
         );
     }
 

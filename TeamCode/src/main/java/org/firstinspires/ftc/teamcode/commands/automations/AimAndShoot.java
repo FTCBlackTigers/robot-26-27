@@ -46,6 +46,7 @@ public class AimAndShoot extends ParallelDeadlineGroup {
     private BooleanSupplier cancelWhen = () -> false;
     private Runnable onCancel = () -> { };
     private boolean cancelled;
+    private int goalFace = -1;
     private int balls;
     private String eachBall;
     private String firstBall; // what the shot looked like when feeding started
@@ -93,10 +94,16 @@ public class AimAndShoot extends ParallelDeadlineGroup {
         addCommands(aim, robot.shooterFromDistance());
     }
 
+    /** The basket ({@link org.firstinspires.ftc.teamcode.subsystems.Limelight#getGoalFace}) it shot at, -1 when nothing was fed. */
+    public int getShotFace() {
+        return goalFace;
+    }
+
     @Override
     public void initialize() {
         cancelled = false;
         firstBall = null;
+        goalFace = -1;
         balls = 0;
         eachBall = "";
         total.reset();
@@ -109,9 +116,10 @@ public class AimAndShoot extends ParallelDeadlineGroup {
         super.execute();
         recordBalls();
         if (firstBall == null && feed.getFedMs() > 0) {
-            firstBall = String.format(Locale.US, "%.1f in, aim %.1f deg, %.0f of %.0f RPM, %.1f V%s",
+            firstBall = String.format(Locale.US, "%.1f in, aim %.1f deg, %.0f of %.0f RPM, %.1f V",
                     robot.limelight.getDistanceFromTarget(), robot.limelight.getAimTx(), robot.shooter.getRpm(),
-                    robot.shooter.getTargetRpm(), robot.shooter.getVoltage(), robot.colorSensor.isNectar() ? ", RED/BLUE BALL SPEED" : "");
+                    robot.shooter.getTargetRpm(), robot.shooter.getVoltage());
+            goalFace = robot.limelight.getGoalFace();
         }
     }
 
