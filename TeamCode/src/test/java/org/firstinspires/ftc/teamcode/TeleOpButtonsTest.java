@@ -167,6 +167,23 @@ public class TeleOpButtonsTest {
         assertTrue(power.get("INTAKE2") < 0);
     }
 
+    @Test
+    public void shotEndsRightAfterTheFourthBall() throws Exception {
+        AimAndShoot.AUTO_FEED_MS = 10000;
+        Command shot = new AimAndShoot(robot, () -> { });
+        CommandScheduler.getInstance().schedule(shot);
+        for (int ball = 1; ball <= 4; ball++) {
+            assertTrue("before ball " + ball, CommandScheduler.getInstance().isScheduled(shot));
+            runUntil("push " + ball, 1000, () -> power.get("INTAKE2") < 0);
+            flywheelRpm = 2050;
+            run(60);
+            flywheelRpm = 2200;
+        }
+        run(60);
+        assertFalse("all 4 are out", CommandScheduler.getInstance().isScheduled(shot));
+        for (String motor : new String[]{"INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
+    }
+
     /** Nobody wants to wait for an empty robot. */
     @Test
     public void shotEndsSoonAfterTheLastBall() throws Exception {

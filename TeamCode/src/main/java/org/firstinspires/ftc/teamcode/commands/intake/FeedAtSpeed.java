@@ -34,6 +34,8 @@ public class FeedAtSpeed extends CommandBase {
     public static double MAX_PUSH_MS = 300;
     /** Done early when at least one ball came out and then none for this long (waiting for the flywheel not counted): it's empty. */
     public static double EMPTY_MS = 1200;
+    /** The robot holds 4, so after counting 4 it's done at once. Two balls together count as one: then {@link #EMPTY_MS} ends it. */
+    public static int FULL_LOAD = 4;
 
     private final Funnel funnel;
     private final Shooter shooter;
@@ -174,7 +176,7 @@ public class FeedAtSpeed extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        return fedMs >= feedMs || balls > 0 && fedMs - lastBallMs >= EMPTY_MS || total.milliseconds() >= feedMs + MAX_EXTRA_MS;
+        return fedMs >= feedMs || balls >= FULL_LOAD || balls > 0 && fedMs - lastBallMs >= EMPTY_MS || total.milliseconds() >= feedMs + MAX_EXTRA_MS;
     }
 
     @Override

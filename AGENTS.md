@@ -94,7 +94,7 @@
   before the flower (Kobi: it must be down long before). At the flower it moves back and forward for 2 s (`Shake.backAndForward`, team request; not yet run). Y during INIT folds it. ~13 s driving + 2 shots is tight for 30 s:
   `LAST_FLOWER_START_S` skips the flower, `PARK_AT_S` cuts the second shot.
 - `FeedAtSpeed` pushes in short pulses (`PUSH_MS`, `REST_MS`) in every shot, TeleOp too: the flywheel check alone reacts after the second ball is already going in. Run on 2026-12-27 (which version isn't certain): still 2 bursts of 2 in the auto's first shot, first burst missed both, second hit both.
-  Since then 60 ms pushes, autos need 0.3 s of steady aim and speed first (`AUTO_SETTLE_MS`), and `Last shot` lists time, RPM and aim of every ball (a shot also ends 1.2 s after the last ball, `EMPTY_MS`: the team doesn't want to wait): read that before changing the shot again. Not yet run.
+  Since then 60 ms pushes, autos need 0.3 s of steady aim and speed first (`AUTO_SETTLE_MS`), and `Last shot` lists time, RPM and aim of every ball (a shot also ends at the 4th counted ball, or 1.2 s after the last one, `EMPTY_MS`: the team doesn't want to wait): read that before changing the shot again. Not yet run.
 - Intake motor is REVERSED in `Intake` since 2026-12-27: eject and arm-down turned the wrong way, while driver LB (then "outtake") pulled balls in. So driver LB = in, RB = out
   (the drivers' buttons do the same as before). Not yet run. Wrong again = change that line, never single commands.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
