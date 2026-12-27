@@ -138,8 +138,9 @@ public class Robot {
                 .whenHeld(new Funnel_In(funnel));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                 .whenHeld(new Funnel_Out(funnel));
-        operator.getGamepadButton(GamepadKeys.Button.Y)
-                .whenPressed(new InstantCommand(flower::toggle, flower));
+        // yWasPressed: the SDK remembers the press. A GamepadEx button is only looked at once per loop, so a quick tap could be missed
+        new Trigger(gamepad2::yWasPressed)
+                .whenActive(new InstantCommand(flower::toggle, flower));
 
         // One press runs the whole shot. The driver can always drive away, and gets everything back by touching the turn stick
         operator.getGamepadButton(GamepadKeys.Button.X)

@@ -27,13 +27,17 @@ public class Flower extends SubsystemBase {
     }
 
     public void open() {
-        if (flower != null) flower.setPosition(OPEN);
         open = true;
+        send();
     }
 
     public void close() {
-        if (flower != null) flower.setPosition(CLOSED);
         open = false;
+        send();
+    }
+
+    private void send() {
+        if (flower != null) flower.setPosition(open ? OPEN : CLOSED);
     }
 
     public void toggle() {
@@ -50,6 +54,10 @@ public class Flower extends SubsystemBase {
             telemetry.addData("Flower", "not in the configuration");
             return;
         }
-        telemetry.addData("Flower", "%s (%.2f)", open ? "OPEN" : "CLOSED", flower.getPosition());
+        // Every loop, not only when the button is pressed: a hub that stops answering for a moment (low battery) loses the
+        // command, and the arm then never moved until the next press. Cheap: the SDK passes the same position on only every 0.5 s
+        send();
+        // What it was told, not where it is: the servo doesn't report back. Text changes but the arm doesn't = wiring, power or the servo
+        telemetry.addData("Flower arm told to be", open ? "DOWN" : "UP");
     }
 }

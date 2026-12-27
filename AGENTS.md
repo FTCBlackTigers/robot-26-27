@@ -70,6 +70,8 @@
   `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
 - Flower arm down (operator Y, `Flower.OPEN` = 1.0) = the intake runs by itself in TeleOp, arm up = off (`IntakeWithFlower`, mentor request 2026-12-26; the
   mentors' exact wish and "down = 1.0" are not confirmed). Off while the flywheel runs. Not yet run on the robot.
+- Flower servo (team 2026-12-27: sometimes late, sometimes doesn't move; cause not found): `Flower` now sends its position every loop, because one lost command left the arm where it was, and Y uses
+  `yWasPressed`, which can't miss a quick tap. Telemetry `Flower arm told to be` changes but the arm doesn't move = hardware; `Loop` shows slow loops. Not yet run on the robot.
 - gamepad2 LT hold = `EjectAll` (shooter and funnel in reverse, intake inward since 2026-12-26: Kobi saw it turn the wrong way), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
   command that finishes and has to stop motors. `SequentialCommandGroup.end(true)` after its last step throws IndexOutOfBounds (crashed the TeleOp 2026-12-26):

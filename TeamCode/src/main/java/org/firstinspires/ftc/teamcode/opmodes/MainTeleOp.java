@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
 import org.firstinspires.ftc.teamcode.Robot;
@@ -13,6 +14,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Limelight;
 public abstract class MainTeleOp extends CommandOpMode {
     private final boolean red;
     private Robot robot;
+    private final ElapsedTime loopTimer = new ElapsedTime();
+    private double slowestLoopMs = 0;
 
     protected MainTeleOp(boolean red) {
         this.red = red;
@@ -33,11 +36,22 @@ public abstract class MainTeleOp extends CommandOpMode {
     }
 
     @Override
+    public void preRun() {
+        gamepad2.resetEdgeDetection(); // a Y press during INIT must not move the arm at START
+        loopTimer.reset();
+    }
+
+    @Override
     public void run() {
+        double loopMs = loopTimer.milliseconds();
+        loopTimer.reset();
+        slowestLoopMs = Math.max(slowestLoopMs, loopMs);
         showAlliance();
         // Runs the command scheduler, which calls every subsystem's periodic() (that's where
         // telemetry lines are added and the Pedro follower is updated)
         super.run();
+        // Buttons react late when this is high
+        telemetry.addData("Loop", "%.0f ms, slowest %.0f ms", loopMs, slowestLoopMs);
         telemetry.update();
     }
 

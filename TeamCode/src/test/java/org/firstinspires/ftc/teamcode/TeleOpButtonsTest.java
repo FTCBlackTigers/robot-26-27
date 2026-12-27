@@ -373,10 +373,27 @@ public class TeleOpButtonsTest {
         }
     }
 
+    /** Pressed and released between two loops, the way the SDK delivers it. */
+    private void tapY() {
+        for (boolean pressed : new boolean[]{true, false}) {
+            Gamepad next = new Gamepad();
+            next.copy(operator);
+            next.y = pressed;
+            operator.copy(next);
+        }
+    }
+
+    @Test
+    public void everyQuickTapOnYMovesTheArmOnce() throws Exception {
+        for (int i = 0; i < 6; i++) {
+            tapY();
+            run(40);
+            assertEquals("tap " + (i + 1), i % 2 == 0, robot.flower.isOpen());
+        }
+    }
+
     private void pressY() throws Exception {
-        operator.y = true;
-        run(40);
-        operator.y = false;
+        tapY();
         run(40);
     }
 
