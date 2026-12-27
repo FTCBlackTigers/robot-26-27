@@ -95,7 +95,7 @@ public class WallGuardTest {
             highest = Math.max(highest, sim.pose.y());
         }
         assertTrue("pushed into the flower, up to y " + highest, highest < 125.5);
-        assertEquals(GideonSafeRedFlower.NEAR_FLOWER_Y, sim.pose.y(), 1.5);
+        assertEquals(112, sim.pose.y(), 1.5);
     }
 
     private static void driveAuto(Class<?> auto, GideonSafe.Park park) throws Exception {

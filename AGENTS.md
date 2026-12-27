@@ -86,10 +86,12 @@
   intake kept pushing while the funnel was paused; the intake was then removed from the shot, not yet run on the robot. Run 3 (funnel only): all 4 fired, all missed, too close to the hive, so the
   funnel alone does empty the robot; the garden shooting spot then moved ~9 in back to (26, 17). The normal spot moved 4 in back
   to (56, 14), as far as the wall allows (it turns at y 18 first); it did work from y 18 on 2026-12-23. Neither yet run. Red2 was stopped by hand while turning in run 2, so its drive and park are unproven. Leave + park of BOTH robots = 16 points = the SWARM ranking point (manual 10.5.5), so agree on the zone's ends with the partner.
-- `GideonSafeRedFlower` (2026-12-27, not yet run on the robot) = SAFE RED + far flower (x 47) + second shot + park at the FAR end. The flower shot needs no hive check: tags are on the
+- `GideonSafeRedFlower` (2026-12-27) = SAFE RED + far flower (x 47) + second shot + park at the FAR end. The flower shot needs no hive check: tags are on the
   baskets' undersides (manual fig. 9-10), so from the far side red tags show only when the far basket is up; no tags = `AimAndShoot` gives up, balls stay in. That is geometry, not yet seen
-  on the field. Arm down at the flower is a guess (mentors call it the ramp; a 2026-12-23 video said it hits the pipes): Y during INIT folds it. ~13 s driving + 2 shots is tight for 30 s:
+  on the field. First run 2026-12-27: 4 balls left in 2 bursts of 2 and 2 missed, and the arm dropped too late (y 117) and got stuck on the flower. Now it drops at (29, 105), to the side and far
+  before the flower (Kobi: it must be down long before); not yet run again. Y during INIT folds it. ~13 s driving + 2 shots is tight for 30 s:
   `LAST_FLOWER_START_S` skips the flower, `PARK_AT_S` cuts the second shot.
+- `FeedAtSpeed` pushes in short pulses (`PUSH_MS` 100, `REST_MS` 150) in every shot, TeleOp too: the flywheel check alone reacts after the second ball is already going in. The numbers are guesses, not yet run.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode

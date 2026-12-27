@@ -20,6 +20,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
+import org.firstinspires.ftc.teamcode.commands.intake.FeedAtSpeed;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafe;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeRedFlower;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -48,6 +49,7 @@ public class TeleOpButtonsTest {
     private final Gamepad driver = new Gamepad(), operator = new Gamepad();
     private double aimTx = 0, flywheelRpm = 2200;
     private long feedMs, autoFeedMs;
+    private double restMs;
     private Robot robot;
     private Runnable whenFunnelStops = () -> { };
 
@@ -57,6 +59,8 @@ public class TeleOpButtonsTest {
         AimAndShoot.FEED_MS = 400;
         autoFeedMs = AimAndShoot.AUTO_FEED_MS;
         AimAndShoot.AUTO_FEED_MS = 1000;
+        restMs = FeedAtSpeed.REST_MS;
+        FeedAtSpeed.REST_MS = 0; // funnel stays on, so the tests can check it at any moment
 
         HardwareMap map = new HardwareMap(null, null) {
             @Override
@@ -118,6 +122,7 @@ public class TeleOpButtonsTest {
     public void tearDown() {
         AimAndShoot.FEED_MS = feedMs;
         AimAndShoot.AUTO_FEED_MS = autoFeedMs;
+        FeedAtSpeed.REST_MS = restMs;
         CommandScheduler.getInstance().reset();
     }
 
@@ -157,6 +162,29 @@ public class TeleOpButtonsTest {
         flywheelRpm = 2200;
         run(60);
         assertTrue(power.get("INTAKE2") < 0);
+    }
+
+    /** 2026-12-27: 4 balls left in 2 bursts of 2. The funnel must stop by itself, before the flywheel shows a ball. */
+    @Test
+    public void funnelPushesOneBallAtATime() throws Exception {
+        FeedAtSpeed.REST_MS = 150;
+        AimAndShoot.AUTO_FEED_MS = 3000;
+        CommandScheduler.getInstance().schedule(new AimAndShoot(robot, () -> { }));
+        runUntil("first push", 1000, () -> power.get("INTAKE2") < 0);
+        long start = System.nanoTime();
+        runUntil("rest without any drop in speed", 1000, () -> power.get("INTAKE2") == 0);
+        assertEquals(FeedAtSpeed.PUSH_MS, (System.nanoTime() - start) / 1e6, 60);
+        run(20);
+        flywheelRpm = 2050; // the ball reaches the flywheel during the rest
+        run(400);
+        assertEquals("waits for the speed", 0, power.get("INTAKE2"), 0);
+        flywheelRpm = 2200;
+        runUntil("second push", 300, () -> power.get("INTAKE2") < 0);
+        runUntil("rest", 1000, () -> power.get("INTAKE2") == 0);
+        runUntil("no ball came: pushes again", 400, () -> power.get("INTAKE2") < 0);
+        start = System.nanoTime();
+        runUntil("rest", 1000, () -> power.get("INTAKE2") == 0);
+        assertTrue("longer", (System.nanoTime() - start) / 1e6 > FeedAtSpeed.PUSH_MS + 10);
     }
 
     @Test

@@ -34,14 +34,16 @@ public class GideonSafeRedFlower extends GideonSafe {
     public static double PARK_AT_S = 26.5;
 
     private static final double PICKUP_SPEED = 0.25; // into the flower
-    private static final long ARM_MS = 700;          // the arm's swing
     private static final long COLLECT_MS = 2000;     // the balls drop down the flower one after the other
 
-    public static final double NEAR_FLOWER_Y = 117; // room to swing the ~10 in arm down in front of the flower (its front is at y 139)
+    // In line with the flower, ~14 in between the lowered arm (reaches ~18 in from the center) and the flower (front at y 139)
+    public static final double NEAR_FLOWER_Y = 107;
 
     // Turns around on the way up. At this speed that was right within ~1 in on 2026-12-23
-    private final Pose upField = pose(29, 108, 90);
+    // The arm drops here, 18 in to the side of the flower. On 2026-12-27 it dropped right in front of it and got stuck on it
+    private final Pose upField = pose(29, 105, 90);
     private final Pose nearFlower = pose(47.4, NEAR_FLOWER_Y, 90);
+    private final Pose outOfFlower = pose(47.4, 112, 90); // the arm folds from here on
     private final Pose atFlower = pose(47.4, 131.5, 90); // with the arm down it is stopped before this, that's fine
     // The normal shooting spot seen from the other side (56, 14 -> y 130), 2 in less because the position is less exact here.
     // x 62 and not 56: beside the flower (x 44-51), so the front can't hit it
@@ -83,10 +85,10 @@ public class GideonSafeRedFlower extends GideonSafe {
     private Command flowerAndShot() {
         SequentialCommandGroup commands = new SequentialCommandGroup(
                 driveInto(path3(), SPEED),
-                driveInto(path6(), SPEED),
-                driveInto(path7(), SPEED)
+                driveInto(path6(), SPEED)
         );
-        if (armDown) commands.addCommands(new InstantCommand(robot.flower::open), new WaitCommand(ARM_MS));
+        if (armDown) commands.addCommands(new InstantCommand(robot.flower::open)); // it swings down during path 7
+        commands.addCommands(driveInto(path7(), SPEED));
         commands.addCommands(
                 new SequentialCommandGroup(
                         driveInto(path8(), PICKUP_SPEED),
@@ -115,11 +117,11 @@ public class GideonSafeRedFlower extends GideonSafe {
     }
 
     public Path path9() {
-        return Paths.line(atFlower, nearFlower).linear(atFlower, nearFlower);
+        return Paths.line(atFlower, outOfFlower).linear(atFlower, outOfFlower);
     }
 
     public Path path10() {
-        return Paths.line(nearFlower, shootFlower).linear(nearFlower, shootFlower);
+        return Paths.line(outOfFlower, shootFlower).linear(outOfFlower, shootFlower);
     }
 
     public Path path11() {
