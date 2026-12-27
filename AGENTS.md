@@ -74,7 +74,7 @@
   so also for the next auto). Copy the team's number into `Flower.java`.
 - Flower servo (team 2026-12-27: sometimes late, sometimes doesn't move; cause not found): `Flower` now sends its position every loop, because one lost command left the arm where it was, and Y uses
   `yWasPressed`, which can't miss a quick tap. Telemetry `Flower arm told to be` changes but the arm doesn't move = hardware; `Loop` shows slow loops. Not yet run on the robot.
-- gamepad2 LT hold = `EjectAll` (shooter, funnel and intake in reverse; the intake was inward for one day, Kobi flipped it back 2026-12-27), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
+- gamepad2 LT hold = `EjectAll` (shooter and funnel in reverse, intake inward), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
   command that finishes and has to stop motors. `SequentialCommandGroup.end(true)` after its last step throws IndexOutOfBounds (crashed the TeleOp 2026-12-26):
   a group with its own cancel must check `super.isFinished()` first. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
@@ -94,7 +94,8 @@
   before the flower (Kobi: it must be down long before). At the flower it moves back and forward for 2 s (`Shake.backAndForward`, team request; not yet run). Y during INIT folds it. ~13 s driving + 2 shots is tight for 30 s:
   `LAST_FLOWER_START_S` skips the flower, `PARK_AT_S` cuts the second shot.
 - `FeedAtSpeed` pushes in short pulses (`PUSH_MS`, `REST_MS`) in every shot, TeleOp too: the flywheel check alone reacts after the second ball is already going in. Run on 2026-12-27 (which version isn't certain): still 2 bursts of 2 in the auto's first shot, first burst missed both, second hit both.
-  Since then 60 ms pushes, autos need 0.5 s of steady aim and speed first (`AUTO_SETTLE_MS`), and `Last shot` lists time, RPM and aim of every ball: read that before changing the shot again. Not yet run.
+  Since then 60 ms pushes, autos need 0.3 s of steady aim and speed first (`AUTO_SETTLE_MS`), and `Last shot` lists time, RPM and aim of every ball (a shot also ends 1.2 s after the last ball, `EMPTY_MS`: the team doesn't want to wait): read that before changing the shot again. Not yet run.
+- Intake motor is REVERSED in `Intake` since 2026-12-27: Kobi saw eject and arm-down both turn the wrong way. Not yet run. Wrong again = change that line, never single commands.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode

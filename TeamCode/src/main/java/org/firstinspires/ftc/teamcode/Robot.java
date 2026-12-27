@@ -104,7 +104,7 @@ public class Robot {
      *                      RB / LB press = flower arm a bit higher / lower, only while it is down,
      *                      X press = one-button shot: aim, spin up, pause, feed. The left stick keeps driving (no feeding while moving).
      *                      Cancel: X again, or the driver's turn stick / RT / LT,
-     *                      LT hold = eject: shooter, funnel and intake in reverse.
+     *                      LT hold = eject: shooter and funnel in reverse, intake inward.
      * Rumble: gamepad1 two blips = good spot to shoot from, gamepad2 one buzz = flywheel at speed, feed now,
      *         gamepad2 one long = the one-button shot gave up (no goal in view, not aimed, or flywheel too slow),
      *         gamepad2 two blips = the driver's turn stick cancelled the shot,

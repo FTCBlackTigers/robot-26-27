@@ -167,6 +167,22 @@ public class TeleOpButtonsTest {
         assertTrue(power.get("INTAKE2") < 0);
     }
 
+    /** Nobody wants to wait for an empty robot. */
+    @Test
+    public void shotEndsSoonAfterTheLastBall() throws Exception {
+        AimAndShoot.AUTO_FEED_MS = 10000;
+        Command shot = new AimAndShoot(robot, () -> { });
+        CommandScheduler.getInstance().schedule(shot);
+        runUntil("feeding", 1000, () -> power.get("INTAKE2") < 0);
+        flywheelRpm = 2050; // one ball
+        run(60);
+        flywheelRpm = 2200;
+        run(800);
+        assertTrue("maybe another one", CommandScheduler.getInstance().isScheduled(shot));
+        runUntil("empty", 800, () -> !CommandScheduler.getInstance().isScheduled(shot));
+        for (String motor : new String[]{"INTAKE2", "SHOOTER"}) assertEquals(motor, 0, power.get(motor), 0);
+    }
+
     @Test
     public void waitsUntilTheAimIsSteadyBeforeTheFirstBall() throws Exception {
         AimAndShoot.AUTO_SETTLE_MS = 400;
@@ -261,7 +277,7 @@ public class TeleOpButtonsTest {
         run(350);
         operator.left_trigger = 1;
         run(60);
-        assertTrue("intake turns outward", power.get("INTAKE") < 0);
+        assertTrue("intake turns inward", power.get("INTAKE") > 0);
         assertTrue(power.get("INTAKE2") > 0); // the funnel's "out"
         assertTrue(power.get("SHOOTER") < 0);
         operator.left_trigger = 0;

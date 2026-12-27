@@ -32,6 +32,8 @@ public class FeedAtSpeed extends CommandBase {
     public static double REST_MS = 150;     // time for the ball to reach the flywheel and show as a drop in its speed
     public static double LONGER_MS = 30;    // no ball came out: the next push is this much longer, so it can't stay stuck
     public static double MAX_PUSH_MS = 300;
+    /** Done early when at least one ball came out and then none for this long (waiting for the flywheel not counted): it's empty. */
+    public static double EMPTY_MS = 1200;
 
     private final Funnel funnel;
     private final Shooter shooter;
@@ -172,7 +174,7 @@ public class FeedAtSpeed extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        return fedMs >= feedMs || total.milliseconds() >= feedMs + MAX_EXTRA_MS;
+        return fedMs >= feedMs || balls > 0 && fedMs - lastBallMs >= EMPTY_MS || total.milliseconds() >= feedMs + MAX_EXTRA_MS;
     }
 
     @Override
