@@ -95,7 +95,7 @@ public class Robot {
 
     /**
      * gamepad1 (driver): sticks = drive (stick up = toward the intake, whichever way the robot faces),
-     *                    RB hold = intake, LB hold = outtake
+     *                    LB hold = intake, RB hold = outtake
      *                    (driving keeps working), RT hold = turn to face the Limelight target (left stick keeps driving),
      *                    LT hold = shake: small moves right, left, forward, back (balls stuck while the ramp is in the flower).
      * gamepad2 (operator): A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
@@ -123,11 +123,11 @@ public class Robot {
                 .whileActiveOnce(new Shake(drivetrain));
 
         intake.setDefaultCommand(new IntakeWithFlower(intake, flower, shooter));
-        // Driver intake. Intake commands only need the intake, so driving keeps working while held.
+        // Driver intake: LB pulls in, that is how the drivers use it (Kobi, 2026-12-27). Intake commands only need the intake, so driving keeps working while held.
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenHeld(new IntakeIn(intake));
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenHeld(new IntakeOut(intake));
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .whenHeld(new IntakeIn(intake));
 
         operator.getGamepadButton(GamepadKeys.Button.B)
                 .whenHeld(new ManualShootingCommand(shooter));

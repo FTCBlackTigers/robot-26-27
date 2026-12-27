@@ -24,14 +24,14 @@ public class IntakeInTest {
         CommandScheduler.getInstance().registerSubsystem(intake);
     }
 
-    /** gamepad1: hold RB to intake, hold LB to outtake; release to stop. */
+    /** gamepad1: hold LB to intake, hold RB to outtake; release to stop. */
     public void configureTeleOp(Gamepad gamepad1) {
         GamepadEx gamepad = new GamepadEx(gamepad1);
 
         // No default command: the intake must stay stopped when neither bumper is held.
         gamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenHeld(new IntakeIn(intake));
-        gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenHeld(new IntakeOut(intake));
+        gamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .whenHeld(new IntakeIn(intake));
     }
 }

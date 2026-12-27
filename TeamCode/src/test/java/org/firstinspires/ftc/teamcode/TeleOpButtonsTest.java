@@ -291,10 +291,10 @@ public class TeleOpButtonsTest {
         assertEquals(0, power.get("INTAKE"), 0);
         pressY();
         assertTrue("arm down", power.get("INTAKE") > 0);
-        driver.left_bumper = true;
+        driver.right_bumper = true;
         run(60);
-        assertTrue("LB still works", power.get("INTAKE") < 0);
-        driver.left_bumper = false;
+        assertTrue("RB pushes out", power.get("INTAKE") < 0);
+        driver.right_bumper = false;
         run(60);
         assertTrue("on again", power.get("INTAKE") > 0);
         pressX();
@@ -305,6 +305,10 @@ public class TeleOpButtonsTest {
         assertTrue("on again after the shot", power.get("INTAKE") > 0);
         pressY();
         assertEquals("arm up", 0, power.get("INTAKE"), 0);
+        driver.left_bumper = true;
+        run(60);
+        assertTrue("LB pulls in", power.get("INTAKE") > 0);
+        driver.left_bumper = false;
     }
 
     @Test

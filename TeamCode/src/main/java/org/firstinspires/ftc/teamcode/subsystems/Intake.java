@@ -19,8 +19,8 @@ public class Intake extends SubsystemBase {
         this.telemetry = telemetry;
 
         motor = hardwareMap.get(DcMotorEx.class, "INTAKE");
-        // Everything turned the wrong way on 2026-12-27 (eject, arm down), so probably the motor's plug or gearing was changed.
-        // If RB pushes balls out: change this one line, not the commands
+        // Without this, intake() pushed balls out (2026-12-27: driver LB, then "outtake", was the one that pulled in; eject and arm
+        // down were wrong). If driver LB pushes balls out: change this one line, not the commands
         motor.setDirection(DcMotor.Direction.REVERSE);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         // A previous OpMode may have left an encoder/position mode selected.

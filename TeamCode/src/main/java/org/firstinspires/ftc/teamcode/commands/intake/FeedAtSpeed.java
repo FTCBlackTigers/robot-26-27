@@ -14,7 +14,7 @@ import java.util.function.BooleanSupplier;
  * That alone still let balls out in pairs, the second one slow (2026-12-27: 2 bursts of 2, 2 of 4 missed), because the flywheel only slows
  * when the next ball is already going in. So the funnel runs in short pushes with a rest after each, meant to be about one ball per push.
  * Finishes by itself after {@code feedMs} of feeding, pauses not counted, or {@link #MAX_EXTRA_MS} later than that in total.
- * Only the funnel: the intake stays off during a shot (team decision 2026-12-26). The driver can still hold RB to add it.
+ * Only the funnel: the intake stays off during a shot (team decision 2026-12-26). The driver can still hold LB to add it.
  */
 public class FeedAtSpeed extends CommandBase {
     // 2026-12-23: with one limit of 100 the first ball went in and the next two, fed up to 100 RPM slow, fell short
