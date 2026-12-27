@@ -245,7 +245,7 @@ public class TeleOpButtonsTest {
         run(350);
         operator.left_trigger = 1;
         run(60);
-        assertTrue("intake turns inward", power.get("INTAKE") > 0);
+        assertTrue("intake turns outward", power.get("INTAKE") < 0);
         assertTrue(power.get("INTAKE2") > 0); // the funnel's "out"
         assertTrue(power.get("SHOOTER") < 0);
         operator.left_trigger = 0;

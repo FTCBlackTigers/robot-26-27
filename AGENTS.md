@@ -74,7 +74,7 @@
   so also for the next auto). Copy the team's number into `Flower.java`.
 - Flower servo (team 2026-12-27: sometimes late, sometimes doesn't move; cause not found): `Flower` now sends its position every loop, because one lost command left the arm where it was, and Y uses
   `yWasPressed`, which can't miss a quick tap. Telemetry `Flower arm told to be` changes but the arm doesn't move = hardware; `Loop` shows slow loops. Not yet run on the robot.
-- gamepad2 LT hold = `EjectAll` (shooter and funnel in reverse, intake inward since 2026-12-26: Kobi saw it turn the wrong way), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
+- gamepad2 LT hold = `EjectAll` (shooter, funnel and intake in reverse; the intake was inward for one day, Kobi flipped it back 2026-12-27), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.
 - SolversLib 0.3.6: `ParallelRaceGroup` (`raceWith`, `withTimeout`, `interruptOn`) never calls `end()` on the command that finished by itself. Don't race a
   command that finishes and has to stop motors. `SequentialCommandGroup.end(true)` after its last step throws IndexOutOfBounds (crashed the TeleOp 2026-12-26):
   a group with its own cancel must check `super.isFinished()` first. `TeleOpButtonsTest` presses the real buttons on a fake robot: add new buttons there.
