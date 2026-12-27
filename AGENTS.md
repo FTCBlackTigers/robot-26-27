@@ -68,8 +68,10 @@
   Only the funnel feeds: the intake is off during every shot (team decision 2026-12-26; don't add it back without asking). `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
   Telemetry `Last shot` says the distance, aim, RPM and battery at the first ball and where the time went (also in the robot log as `AimAndShoot`): read it before tuning the shot. `last ball at` = feeding time after which nothing more came out: lower `FEED_MS` to a bit above it.
   `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
-- Flower arm down (operator Y, `Flower.OPEN` = 1.0) = the intake runs by itself in TeleOp, arm up = off (`IntakeWithFlower`, mentor request 2026-12-26; the
+- Flower arm down (operator Y, `Flower.OPEN`) = the intake runs by itself in TeleOp, arm up = off (`IntakeWithFlower`, mentor request 2026-12-26; the
   mentors' exact wish and "down = 1.0" are not confirmed). Off while the flywheel runs. Not yet run on the robot.
+- `Flower.OPEN` is 0.96 since 2026-12-27: at 1.0 the tip got stuck on the flower's bottom ring. The 0.96 is a guess, not yet run; operator RB / LB tune it in TeleOp while the arm is down (kept until the app restarts,
+  so also for the next auto). Copy the team's number into `Flower.java`.
 - Flower servo (team 2026-12-27: sometimes late, sometimes doesn't move; cause not found): `Flower` now sends its position every loop, because one lost command left the arm where it was, and Y uses
   `yWasPressed`, which can't miss a quick tap. Telemetry `Flower arm told to be` changes but the arm doesn't move = hardware; `Loop` shows slow loops. Not yet run on the robot.
 - gamepad2 LT hold = `EjectAll` (shooter and funnel in reverse, intake inward since 2026-12-26: Kobi saw it turn the wrong way), gamepad1 LT hold = `Shake` (mentor requests 2026-12-26). Not yet run on the robot.

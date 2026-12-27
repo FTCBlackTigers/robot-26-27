@@ -13,7 +13,13 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  */
 public class Flower extends SubsystemBase {
     public static final double CLOSED = 0.0;
-    public static final double OPEN = 1.0;
+    /**
+     * Arm down, higher number = lower. At 1.0 the tip got stuck on the flower's bottom ring (2026-12-27; the ring is 0.43 in thick, the
+     * opening above it ends at 3.55 in). 0.96 is a guess, about 1-2 in higher at the tip. Tune it with operator RB / LB in TeleOp
+     * and copy the number from telemetry here: changes there are lost when the app restarts.
+     */
+    public static double OPEN = 0.96;
+    static final double LOWEST = 1.0, HIGHEST = 0.8; // limits for that tuning
 
     private final Telemetry telemetry;
     private final Servo flower; // null when not configured
@@ -40,6 +46,13 @@ public class Flower extends SubsystemBase {
         if (flower != null) flower.setPosition(open ? OPEN : CLOSED);
     }
 
+    /** Moves the "down" position. Only while the arm is down, so you see what you change. */
+    public void adjustDown(double delta) {
+        if (!open) return;
+        OPEN = Math.max(HIGHEST, Math.min(LOWEST, OPEN + delta));
+        send();
+    }
+
     public void toggle() {
         if (open) close(); else open();
     }
@@ -58,6 +71,6 @@ public class Flower extends SubsystemBase {
         // command, and the arm then never moved until the next press. Cheap: the SDK passes the same position on only every 0.5 s
         send();
         // What it was told, not where it is: the servo doesn't report back. Text changes but the arm doesn't = wiring, power or the servo
-        telemetry.addData("Flower arm told to be", open ? "DOWN" : "UP");
+        telemetry.addData("Flower arm told to be", "%s (down = %.2f, operator RB higher / LB lower)", open ? "DOWN" : "UP", OPEN);
     }
 }

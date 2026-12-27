@@ -420,6 +420,29 @@ public class TeleOpButtonsTest {
         }
     }
 
+    @Test
+    public void bumpersTuneTheArmOnlyWhileItIsDown() throws Exception {
+        double before = Flower.OPEN;
+        try {
+            pressRightBumper();
+            assertEquals("arm up", before, Flower.OPEN, 1e-9);
+            pressY();
+            pressRightBumper();
+            assertEquals("higher", before - 0.01, Flower.OPEN, 1e-9);
+            for (int i = 0; i < 40; i++) robot.flower.adjustDown(0.01);
+            assertEquals("limit", 1, Flower.OPEN, 1e-9);
+        } finally {
+            Flower.OPEN = before;
+        }
+    }
+
+    private void pressRightBumper() throws Exception {
+        operator.right_bumper = true;
+        run(40);
+        operator.right_bumper = false;
+        run(40);
+    }
+
     private void pressY() throws Exception {
         tapY();
         run(40);

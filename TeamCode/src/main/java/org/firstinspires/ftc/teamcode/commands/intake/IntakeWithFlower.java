@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 /**
- * The intake's default command in TeleOp (mentor request 2026-12-26): flower arm down (OPEN, 1.0) = intake runs, arm up = intake off.
+ * The intake's default command in TeleOp (mentor request 2026-12-26): flower arm down (OPEN) = intake runs, arm up = intake off.
  * Driver RB / LB and eject take over while held. Off while the flywheel runs, because shots use only the funnel.
  */
 public class IntakeWithFlower extends CommandBase {

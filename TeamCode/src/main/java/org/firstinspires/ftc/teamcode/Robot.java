@@ -101,6 +101,7 @@ public class Robot {
      * gamepad2 (operator): A hold = shooter (speed from Limelight distance), B hold = shooter (manual speed),
      *                      dpad up/down = manual shooter RPM +/-100 (shown on telemetry),
      *                      dpad left hold = funnel in (to the shooter), dpad right hold = funnel out, Y press = flower arm down/up (down = the intake runs by itself, except while shooting),
+     *                      RB / LB press = flower arm a bit higher / lower, only while it is down,
      *                      X press = one-button shot: aim, spin up, pause, feed. The left stick keeps driving (no feeding while moving).
      *                      Cancel: X again, or the driver's turn stick / RT / LT,
      *                      LT hold = eject: shooter and funnel in reverse, intake inward.
@@ -141,6 +142,10 @@ public class Robot {
         // yWasPressed: the SDK remembers the press. A GamepadEx button is only looked at once per loop, so a quick tap could be missed
         new Trigger(gamepad2::yWasPressed)
                 .whenActive(new InstantCommand(flower::toggle, flower));
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+                .whenPressed(new InstantCommand(() -> flower.adjustDown(-0.01)));
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .whenPressed(new InstantCommand(() -> flower.adjustDown(0.01)));
 
         // One press runs the whole shot. The driver can always drive away, and gets everything back by touching the turn stick
         operator.getGamepadButton(GamepadKeys.Button.X)
