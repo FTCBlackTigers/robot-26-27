@@ -63,7 +63,7 @@
   The 300 RPM (a guess; was 1000 until 2026-12-21, suspected too high), the distance limit and the hue limits are unmeasured. Mount position not known.
   It dropped off I2C on 2026-12-21: failed reads are all zeros, so ~0.5 s of zeros forgets the last ball (no extra RPM) and telemetry
   says COLOR SENSOR NOT ANSWERING. The speed follows the LAST ball seen, so with mixed colors loaded the first shot can get the wrong speed.
-- One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 2.5 s (pauses not counted). X again, or the driver's turn stick / RT / LT, cancels.
+- One-button shot: gamepad2 X (`commands/automations/AimAndShoot`) aims + spins up, waits until ready, pauses, feeds 3.5 s (pauses not counted). X again, or the driver's turn stick / RT / LT, cancels.
   Since 2026-12-26 the driver's left stick keeps driving during the shot (and during driver RT); nothing is fed until the robot is still and aimed again (`DriverGate`).
   Only the funnel feeds: the intake is off during every shot (team decision 2026-12-26; don't add it back without asking). `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
   Telemetry `Last shot` says the distance, aim, RPM and battery at the first ball and where the time went (also in the robot log as `AimAndShoot`): read it before tuning the shot. `last ball at` = feeding time after which nothing more came out: lower `FEED_MS` to a bit above it.
@@ -91,9 +91,10 @@
 - `GideonSafeRedFlower` (2026-12-27) = SAFE RED + far flower (x 47) + second shot + park at the FAR end. The flower shot needs no hive check: tags are on the
   baskets' undersides (manual fig. 9-10), so from the far side red tags show only when the far basket is up; no tags = `AimAndShoot` gives up, balls stay in. That is geometry, not yet seen
   on the field. First run 2026-12-27: 4 balls left in 2 bursts of 2 and 2 missed, and the arm dropped too late (y 117) and got stuck on the flower. Now it drops at (29, 105), to the side and far
-  before the flower (Kobi: it must be down long before); not yet run again. Y during INIT folds it. ~13 s driving + 2 shots is tight for 30 s:
+  before the flower (Kobi: it must be down long before). At the flower it moves back and forward for 2 s (`Shake.backAndForward`, team request; not yet run). Y during INIT folds it. ~13 s driving + 2 shots is tight for 30 s:
   `LAST_FLOWER_START_S` skips the flower, `PARK_AT_S` cuts the second shot.
-- `FeedAtSpeed` pushes in short pulses (`PUSH_MS` 100, `REST_MS` 150) in every shot, TeleOp too: the flywheel check alone reacts after the second ball is already going in. The numbers are guesses, not yet run.
+- `FeedAtSpeed` pushes in short pulses (`PUSH_MS`, `REST_MS`) in every shot, TeleOp too: the flywheel check alone reacts after the second ball is already going in. Run on 2026-12-27 (which version isn't certain): still 2 bursts of 2 in the auto's first shot, first burst missed both, second hit both.
+  Since then 60 ms pushes, autos need 0.5 s of steady aim and speed first (`AUTO_SETTLE_MS`), and `Last shot` lists time, RPM and aim of every ball: read that before changing the shot again. Not yet run.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
   at its timeout. Four blips on both gamepads = the other alliance's ball at the sensor (depends on the alliance).
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode

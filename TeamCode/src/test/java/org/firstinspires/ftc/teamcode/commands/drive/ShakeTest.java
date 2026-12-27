@@ -7,6 +7,13 @@ import org.junit.Test;
 
 public class ShakeTest {
     @Test
+    public void atTheFlowerBackThenLongerForward() {
+        assertEquals(-1, Shake.forwardAt(0), 0);
+        assertEquals(1, Shake.forwardAt(Shake.BACK_MS + 1), 0);
+        assertEquals(-1, Shake.forwardAt(Shake.BACK_MS + Shake.FORWARD_MS + 1), 0);
+    }
+
+    @Test
     public void rightLeftForwardBackAndAgain() {
         double[][] expected = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}, {0, -1}};
         double forward = 0, left = 0;

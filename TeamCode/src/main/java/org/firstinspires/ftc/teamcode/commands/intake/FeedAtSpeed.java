@@ -28,7 +28,7 @@ public class FeedAtSpeed extends CommandBase {
 
     // Guesses from a video where two balls left 0.15 s apart; not yet run on the robot. Still two balls at once: lower PUSH_MS.
     // Too slow between balls: raise it, or lower REST_MS (0 = no pushes, funnel stays on)
-    public static double PUSH_MS = 100;
+    public static double PUSH_MS = 60;      // 100 still gave 2 bursts of 2 (2026-12-27)
     public static double REST_MS = 150;     // time for the ball to reach the flywheel and show as a drop in its speed
     public static double LONGER_MS = 30;    // no ball came out: the next push is this much longer, so it can't stay stuck
     public static double MAX_PUSH_MS = 300;
@@ -43,6 +43,8 @@ public class FeedAtSpeed extends CommandBase {
     private double pauseAtDrop = PAUSE_DROP_RPM;
     private boolean feeding;
     private double pushMs, restMs, pushLimitMs;
+    private double pushRpm;
+    private int balls;
     private boolean ballOut; // since the last push started
     private boolean slowPush; // gave up waiting for the speed: push until that one ball is out
 
@@ -78,7 +80,18 @@ public class FeedAtSpeed extends CommandBase {
         return lastBallMs;
     }
 
+    /** How many times a ball slowed the flywheel in the last shot. Two balls close together count as one. */
+    public int getBalls() {
+        return balls;
+    }
+
+    /** Flywheel speed when the last push started. */
+    public double getPushRpm() {
+        return pushRpm;
+    }
+
     public void clearTimes() {
+        balls = 0;
         lastBallMs = 0;
         fedMs = 0;
         pausedMs = 0;
@@ -113,6 +126,7 @@ public class FeedAtSpeed extends CommandBase {
         // Also during the rest: a ball pushed at the end of a push only slows the flywheel after it
         if (!ballOut && fedMs > 0 && !shooter.isEncoderBroken() && drop >= pauseAtDrop) {
             ballOut = true;
+            balls++;
             lastBallMs = fedMs;
         }
         if (feeding) pushMs += dt; else restMs += dt;
@@ -128,6 +142,7 @@ public class FeedAtSpeed extends CommandBase {
             pauseAtDrop = pauseAtDrop(drop, pausedMs);
             if (fedMs > 0) pushLimitMs = ballOut ? PUSH_MS : Math.min(MAX_PUSH_MS, pushLimitMs + LONGER_MS);
             pushMs = 0;
+            pushRpm = shooter.getRpm();
             ballOut = false;
             feeding = true;
         }

@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import org.firstinspires.ftc.teamcode.commands.automations.AimAndShoot;
+import org.firstinspires.ftc.teamcode.commands.drive.Shake;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeIn;
 import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
 
@@ -34,7 +35,8 @@ public class GideonSafeRedFlower extends GideonSafe {
     public static double PARK_AT_S = 26.5;
 
     private static final double PICKUP_SPEED = 0.25; // into the flower
-    private static final long COLLECT_MS = 2000;     // the balls drop down the flower one after the other
+    private static final long COLLECT_MS = 400;      // standing still first
+    private static final long SHAKE_MS = 2000;       // then small moves back and forward, so the balls come out (team, 2026-12-27)
 
     // In line with the flower, ~14 in between the lowered arm (reaches ~18 in from the center) and the flower (front at y 139)
     public static final double NEAR_FLOWER_Y = 107;
@@ -93,6 +95,7 @@ public class GideonSafeRedFlower extends GideonSafe {
                 new SequentialCommandGroup(
                         driveInto(path8(), PICKUP_SPEED),
                         new WaitCommand(COLLECT_MS),
+                        Shake.backAndForward(robot.drivetrain).withTimeout(SHAKE_MS),
                         driveInto(path9(), SPEED) // straight back, the arm is still in the flower
                 ).deadlineWith(new IntakeIn(robot.intake)),
                 new InstantCommand(robot.flower::close),

@@ -48,7 +48,7 @@ public class TeleOpButtonsTest {
     private final Map<String, Double> power = new HashMap<>();
     private final Gamepad driver = new Gamepad(), operator = new Gamepad();
     private double aimTx = 0, flywheelRpm = 2200;
-    private long feedMs, autoFeedMs;
+    private long feedMs, autoFeedMs, settleMs;
     private double restMs;
     private Robot robot;
     private Runnable whenFunnelStops = () -> { };
@@ -59,6 +59,8 @@ public class TeleOpButtonsTest {
         AimAndShoot.FEED_MS = 400;
         autoFeedMs = AimAndShoot.AUTO_FEED_MS;
         AimAndShoot.AUTO_FEED_MS = 1000;
+        settleMs = AimAndShoot.AUTO_SETTLE_MS;
+        AimAndShoot.AUTO_SETTLE_MS = 200;
         restMs = FeedAtSpeed.REST_MS;
         FeedAtSpeed.REST_MS = 0; // funnel stays on, so the tests can check it at any moment
 
@@ -123,6 +125,7 @@ public class TeleOpButtonsTest {
         AimAndShoot.FEED_MS = feedMs;
         AimAndShoot.AUTO_FEED_MS = autoFeedMs;
         FeedAtSpeed.REST_MS = restMs;
+        AimAndShoot.AUTO_SETTLE_MS = settleMs;
         CommandScheduler.getInstance().reset();
     }
 
@@ -162,6 +165,19 @@ public class TeleOpButtonsTest {
         flywheelRpm = 2200;
         run(60);
         assertTrue(power.get("INTAKE2") < 0);
+    }
+
+    @Test
+    public void waitsUntilTheAimIsSteadyBeforeTheFirstBall() throws Exception {
+        AimAndShoot.AUTO_SETTLE_MS = 400;
+        CommandScheduler.getInstance().schedule(new AimAndShoot(robot, () -> { }));
+        run(250);
+        aimTx = 4; // swings away for a moment
+        run(30);
+        aimTx = 0;
+        run(300);
+        assertEquals("starts counting again", 0, power.get("INTAKE2"), 0);
+        runUntil("feeding", 400, () -> power.get("INTAKE2") < 0);
     }
 
     /** 2026-12-27: 4 balls left in 2 bursts of 2. The funnel must stop by itself, before the flywheel shows a ball. */
@@ -317,6 +333,9 @@ public class TeleOpButtonsTest {
             runUntil("arm down after the preload", 6000, () -> robot.flower.isOpen());
             assertEquals("preload shot is over", 0, power.get("SHOOTER"), 0);
             runUntil("collecting", 3000, () -> power.get("INTAKE") > 0);
+            runUntil("shaking back", 2000, () -> power.get("LF") < -0.3 && power.get("RF") < -0.3);
+            runUntil("and forward", 1000, () -> power.get("LF") > 0.3 && power.get("RF") > 0.3);
+            assertTrue("intake on", power.get("INTAKE") > 0);
             runUntil("arm folded again", 6000, () -> !robot.flower.isOpen());
             runUntil("second shot", 3000, () -> power.get("INTAKE2") < 0);
             assertEquals("without the intake", 0, power.get("INTAKE"), 0);
