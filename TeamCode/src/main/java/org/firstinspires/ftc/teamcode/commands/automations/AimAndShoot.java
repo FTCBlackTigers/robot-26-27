@@ -30,7 +30,7 @@ import java.util.function.BooleanSupplier;
  */
 public class AimAndShoot extends ParallelDeadlineGroup {
     /** Waits for this aim; if it can't get there before the timeout, {@link Robot#isAimed()} is good enough. */
-    public static double AIM_DEG = 3; // 2 until 2026-12-28 (team: more tolerance). About 3 in sideways at 56 in. Balls miss sideways: back to 2
+    public static double AIM_DEG = 2;
     public static long SETTLE_MS = 200;         // must be ready this long without a break, then it feeds
     public static long AUTO_SETTLE_MS = 300;    // longer in autos: the first two balls missed and the next two went in (2026-12-27)
     public static long READY_TIMEOUT_MS = 4000; // not ready by then = feed only if roughly aimed and at speed, else give up

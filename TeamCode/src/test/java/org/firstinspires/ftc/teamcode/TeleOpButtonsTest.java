@@ -247,7 +247,7 @@ public class TeleOpButtonsTest {
         runUntil("first push", 1000, () -> power.get("INTAKE2") < 0);
         long start = System.nanoTime();
         runUntil("rest without any drop in speed", 1000, () -> power.get("INTAKE2") == 0);
-        assertEquals(FeedAtSpeed.PUSH_MS, (System.nanoTime() - start) / 1e6, 60);
+        assertEquals(FeedAtSpeed.FIRST_PUSH_MS, (System.nanoTime() - start) / 1e6, 60);
         run(20);
         flywheelRpm = 2050; // the ball reaches the flywheel during the rest
         run(400);

@@ -19,7 +19,7 @@ import java.util.function.BooleanSupplier;
 public class FeedAtSpeed extends CommandBase {
     // 2026-12-23: with one limit of 100 the first ball went in and the next two, fed up to 100 RPM slow, fell short
     public static double PAUSE_DROP_RPM = 90;  // a ball slowed the flywheel by this much = pause
-    public static double RESUME_DROP_RPM = 65; // back to this close = next ball (the encoder reads in steps of ~43 RPM). 50 until 2026-12-28; balls fall short: back to 50
+    public static double RESUME_DROP_RPM = 50; // back to this close = next ball (the encoder reads in steps of ~43 RPM). Never loosen it (Kobi 2026-12-28): slow balls fall short
     public static double RESUME_OVER_RPM = 80; // same, above the target: right after a ball the flywheel can overshoot, and the next one flies too far
     public static double MAX_PAUSE_MS = 2000;  // never gets back to speed (weak battery, stuck ball) = feed one ball anyway
     public static double MAX_EXTRA_MS = 3500;  // most time all pauses together may add
@@ -29,6 +29,9 @@ public class FeedAtSpeed extends CommandBase {
     // Guesses from a video where two balls left 0.15 s apart; not yet run on the robot. Still two balls at once: lower PUSH_MS.
     // Too slow between balls: raise it, or lower REST_MS (0 = no pushes, funnel stays on)
     public static double PUSH_MS = 60;      // 100 still gave 2 bursts of 2 (2026-12-27)
+    // Only until the first ball is out: starting at PUSH_MS took 1.7 s of tiny pushes (2026-12-27). It still stops as soon as a ball
+    // slows the flywheel. Not yet run on the robot. The first two balls leave together: lower it (PUSH_MS = as before)
+    public static double FIRST_PUSH_MS = 250;
     public static double REST_MS = 150;     // time for the ball to reach the flywheel and show as a drop in its speed
     public static double LONGER_MS = 30;    // no ball came out: the next push is this much longer, so it can't stay stuck
     public static double MAX_PUSH_MS = 300;
@@ -108,7 +111,7 @@ public class FeedAtSpeed extends CommandBase {
         feeding = false; // the first ball waits for the exact speed too
         pushMs = 0;
         restMs = REST_MS;
-        pushLimitMs = PUSH_MS;
+        pushLimitMs = FIRST_PUSH_MS;
         ballOut = false;
         slowPush = false;
         total.reset();
