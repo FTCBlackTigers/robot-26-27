@@ -94,8 +94,7 @@
   Since then 60 ms pushes, autos need 0.3 s of steady aim and speed first (`AUTO_SETTLE_MS`), and `Last shot` lists time, RPM and aim of every ball (a shot also ends at the 4th counted ball, or 1.2 s after the last one, `EMPTY_MS`: the team doesn't want to wait): read that before changing the shot again.
   2026-12-27 21:04, X from the auto's spot (55.7, 14.2): all 4 in. 56.0 in, 2229 of 2200 RPM, aim -1, 12.4 V; 4.9 s, of which 1.4 aiming, 1.7 of feeding until the first ball, 1.2 after the last. Only 2 drops counted
   (0.3 s apart), so probably still pairs. Garden spot (25.9, 17.2) 21:06: 61.9 in, 2229 of 2210 RPM, aim -0.9,
-  3.1 s, one drop counted, result not visible in the video. Since 2026-12-28 the first push is longer
-  (`FIRST_PUSH_MS` 250, was 60) to cut those 1.7 s; not yet run. Kobi: never loosen the flywheel speed limits (`RESUME_DROP_RPM`); he will change `AIM_DEG` himself later, leave it.
+  3.1 s, one drop counted, result not visible in the video.
 - Intake motor is REVERSED in `Intake` since 2026-12-27: eject and arm-down turned the wrong way, while driver LB (then "outtake") pulled balls in. So driver LB = in, RB = out
   (the drivers' buttons do the same as before). Not yet run. Wrong again = change that line, never single commands.
 - `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
