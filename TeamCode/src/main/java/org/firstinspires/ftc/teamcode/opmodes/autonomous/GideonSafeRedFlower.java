@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.opmodes.MainTeleOpRed;
 
 /**
  * {@link GideonSafe} for red from the normal spot, plus the flower on the far wall: shoot the preload, collect the flower's 4
- * balls, shoot them at the far red basket, park.
+ * balls, shoot them at the far red basket, park. {@link GideonSafeBlueFlower} is the same auto for blue.
  * <p>
  * The far basket is only up if the preload tipped the hive. The tags are on the underside of the baskets (manual figure 9-10), so from the
  * far side the far basket's tags face the robot only when it is up. So the second shot must see the OTHER basket's tags than the
@@ -56,7 +56,12 @@ public class GideonSafeRedFlower extends GideonSafe {
     private boolean armDown = true;
 
     public GideonSafeRedFlower() {
-        super(false, false);
+        this(false);
+    }
+
+    /** Poses are written for red, {@link GideonSafe#pose} turns them around for blue. */
+    protected GideonSafeRedFlower(boolean blue) {
+        super(blue, false);
         park = Park.FAR; // the end next to the flower, saves over a second
     }
 

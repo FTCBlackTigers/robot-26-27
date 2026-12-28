@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonAuto;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafe;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeBlue;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeBlue2;
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeBlueFlower;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeRed2;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.GideonSafeRedFlower;
 import org.junit.Test;
@@ -74,7 +75,7 @@ public class WallGuardTest {
     @Test
     public void noAutoHitsAWall() throws Exception {
         for (Class<?> auto : new Class<?>[]{GideonAuto.class, GideonSafe.class, GideonSafeBlue.class,
-                GideonSafeRed2.class, GideonSafeBlue2.class, GideonSafeRedFlower.class}) {
+                GideonSafeRed2.class, GideonSafeBlue2.class, GideonSafeRedFlower.class, GideonSafeBlueFlower.class}) {
             for (GideonSafe.Park park : GideonSafe.Park.values()) {
                 boolean safe = GideonSafe.class.isAssignableFrom(auto);
                 if (park == GideonSafe.Park.STAY || !safe && park != GideonSafe.Park.MIDDLE) continue;
@@ -96,6 +97,25 @@ public class WallGuardTest {
         }
         assertTrue("pushed into the flower, up to y " + highest, highest < 125.5);
         assertEquals(112, sim.pose.y(), 1.5);
+    }
+
+    /** Blue = red turned 180 degrees around the field center, so both must drive the same route seen from their own side. */
+    @Test
+    public void blueFlowerIsRedTurnedAround() throws Exception {
+        Simulation r = new Simulation(new Pose(56, 9.2349, Math.PI)), b = new Simulation(new Pose(88, 134.7651, 0));
+        for (int i : new int[]{1, 2, 3, 6, 7, 8, 9, 10, 11, 12}) { // 4 and 5 are the park without the flower
+            Path red = (Path) GideonSafeRedFlower.class.getMethod("path" + i).invoke(new GideonSafeRedFlower());
+            Path blue = (Path) GideonSafeBlueFlower.class.getMethod("path" + i).invoke(new GideonSafeBlueFlower());
+            r.follower.follow(red);
+            b.follower.follow(blue);
+            for (int step = 0; step < 200; step++) {
+                r.step("red");
+                b.step("blue");
+            }
+            assertEquals("path " + i, 144 - r.pose.x(), b.pose.x(), 0.01);
+            assertEquals("path " + i, 144 - r.pose.y(), b.pose.y(), 0.01);
+            assertEquals("path " + i, -1, Math.cos(r.pose.heading() - b.pose.heading()), 1e-4);
+        }
     }
 
     private static void driveAuto(Class<?> auto, GideonSafe.Park park) throws Exception {
