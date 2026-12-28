@@ -63,7 +63,7 @@
   Since 2026-12-26 the driver's left stick keeps driving during the shot (and during driver RT); nothing is fed until the robot is still and aimed again (`DriverGate`).
   Only the funnel feeds: the intake is off during every shot (team decision 2026-12-26; don't add it back without asking). `Shooter.RECOVERY_KP` pushes harder after a ball (chosen in a simulation). Not yet run on the robot.
   Telemetry `Last shot` says the distance, aim, RPM and battery at the first ball and where the time went (also in the robot log as `AimAndShoot`): read it before tuning the shot. `last ball at` = feeding time after which nothing more came out: lower `FEED_MS` to a bit above it.
-  `FeedAtSpeed` feeds slowly and pauses until the wheel is within 50 RPM again (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
+  `FeedAtSpeed` feeds slowly and pauses until the wheel is at most 65 RPM slow again (50 until 2026-12-28, not yet run) (dpad-left feeding doesn't): at 2200 RPM the first ball went in, balls fed ~100 RPM slow fell short. It never feeds unaimed; one long gamepad2 rumble = gave up after 4 s. Times and aim limit are constants at its top. Not yet run on the robot.
 - Flower arm down (operator Y, `Flower.OPEN`) = the intake runs by itself in TeleOp, arm up = off (`IntakeWithFlower`, mentor request 2026-12-26; the
   mentors' exact wish and "down = 1.0" are not confirmed). Off while the flywheel runs. Not yet run on the robot.
 - `Flower.OPEN` is 0.96 since 2026-12-27: at 1.0 the tip got stuck on the flower's bottom ring. The 0.96 is a guess, not yet run; operator RB / LB tune it in TeleOp while the arm is down (kept until the app restarts,
@@ -96,7 +96,7 @@
   3.1 s, one drop counted, result not visible in the video. Possible speed-up if it keeps working: a longer first push.
 - Intake motor is REVERSED in `Intake` since 2026-12-27: eject and arm-down turned the wrong way, while driver LB (then "outtake") pulled balls in. So driver LB = in, RB = out
   (the drivers' buttons do the same as before). Not yet run. Wrong again = change that line, never single commands.
-- `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 2 deg, then accepts 5 deg
+- `AimAtTarget` slowly adds power while stuck off target (`BOOST_PER_SECOND`). The one-button shot wants 3 deg (2 until 2026-12-28, not yet run), then accepts 5 deg
   at its timeout.
 - Goal tags: red 30-37, blue 38-45 (two faces of 4 each, 82.55 mm, 36h11). `Limelight` uses the alliance from the OpMode
   (`Main TeleOp RED` / `BLUE`, autos: `isRed()`; fixed, no button changes it, so an accidental press can't: Kobi's decision 2026-12-26) and one face (the nearer basket when both are in line, else the most centered), so keep the pipeline's ID filter at 30-45 or empty.
