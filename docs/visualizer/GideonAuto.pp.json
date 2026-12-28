@@ -1,0 +1,471 @@
+{
+  "version": "2.0.0",
+  "timestamp": "2026-01-01T00:00:00.000Z",
+  "startPoint": {
+    "x": 56,
+    "y": 9.235,
+    "headingDeg": 180,
+    "locked": false
+  },
+  "lines": [
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path1",
+      "name": "1 To first shot",
+      "color": "#ffb000",
+      "locked": false,
+      "endPoint": {
+        "x": 56,
+        "y": 18
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 180,
+        "endDeg": 267
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 5000,
+      "waitAfterName": "Shoot"
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path2",
+      "name": "2 To garden",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 8.5,
+        "y": 22
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 267,
+        "endDeg": 270
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path3",
+      "name": "3 Garden, arm out",
+      "color": "#ffb000",
+      "locked": false,
+      "endPoint": {
+        "x": 8.5,
+        "y": 8.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 270
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 600,
+      "waitAfterName": "Collect"
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path4",
+      "name": "4 Back up",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 8.5,
+        "y": 22
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 270
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path5",
+      "name": "5 Garden, arm in",
+      "color": "#ffb000",
+      "locked": false,
+      "endPoint": {
+        "x": 8.5,
+        "y": 8.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 270
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 600,
+      "waitAfterName": "Collect"
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path6",
+      "name": "6 Leave garden",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 26,
+        "y": 26
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 270
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path7",
+      "name": "7 Up the field",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 28.538,
+        "y": 108.346
+      },
+      "controlPoints": [
+        {
+          "x": 32,
+          "y": 60
+        }
+      ],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path8",
+      "name": "8 In front of flower",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 47.4,
+        "y": 120
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path9",
+      "name": "9 Into flower",
+      "color": "#ffb000",
+      "locked": false,
+      "endPoint": {
+        "x": 47.4,
+        "y": 131.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 1500,
+      "waitAfterName": "Collect"
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path10",
+      "name": "10 To second shot",
+      "color": "#ffb000",
+      "locked": false,
+      "endPoint": {
+        "x": 44,
+        "y": 123
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 109
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 4000,
+      "waitAfterName": "Shoot"
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonAuto-path11",
+      "name": "11 Park",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 14,
+        "y": 119.319
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 109,
+        "endDeg": 0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    }
+  ],
+  "shapes": [
+    {
+      "id": "biobuzz-red-hive",
+      "name": "Red HIVE",
+      "vertices": [
+        {
+          "x": 46,
+          "y": 50
+        },
+        {
+          "x": 48.6,
+          "y": 50
+        },
+        {
+          "x": 48.6,
+          "y": 91.4
+        },
+        {
+          "x": 46,
+          "y": 91.4
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    },
+    {
+      "id": "biobuzz-blue-hive",
+      "name": "Blue HIVE",
+      "vertices": [
+        {
+          "x": 96.5,
+          "y": 91.4
+        },
+        {
+          "x": 93.9,
+          "y": 91.4
+        },
+        {
+          "x": 93.9,
+          "y": 50
+        },
+        {
+          "x": 96.5,
+          "y": 50
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-top",
+      "name": "Scoring-Side FLOWER",
+      "vertices": [
+        {
+          "x": 43.4,
+          "y": 141.5
+        },
+        {
+          "x": 50.1,
+          "y": 141.5
+        },
+        {
+          "x": 50.1,
+          "y": 139.4
+        },
+        {
+          "x": 46.75,
+          "y": 137.7
+        },
+        {
+          "x": 43.4,
+          "y": 139.4
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    },
+    {
+      "id": "biobuzz-flower-right",
+      "name": "Blue Alliance FLOWER",
+      "vertices": [
+        {
+          "x": 141.5,
+          "y": 98.1
+        },
+        {
+          "x": 139.4,
+          "y": 98.1
+        },
+        {
+          "x": 137.7,
+          "y": 94.75
+        },
+        {
+          "x": 139.4,
+          "y": 91.4
+        },
+        {
+          "x": 141.5,
+          "y": 91.4
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-bottom",
+      "name": "Audience-Side FLOWER",
+      "vertices": [
+        {
+          "x": 91.15,
+          "y": 0
+        },
+        {
+          "x": 97.8,
+          "y": 0
+        },
+        {
+          "x": 97.8,
+          "y": 2.1
+        },
+        {
+          "x": 94.5,
+          "y": 3.8
+        },
+        {
+          "x": 91.15,
+          "y": 2.1
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-left",
+      "name": "Red Alliance FLOWER",
+      "vertices": [
+        {
+          "x": 0,
+          "y": 50.35
+        },
+        {
+          "x": 2.1,
+          "y": 50.35
+        },
+        {
+          "x": 3.8,
+          "y": 47
+        },
+        {
+          "x": 2.1,
+          "y": 43.65
+        },
+        {
+          "x": 0,
+          "y": 43.65
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path1"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path2"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path3"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path4"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path5"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path6"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path7"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path8"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path9"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path10"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonAuto-path11"
+    }
+  ],
+  "fieldPoints": [],
+  "robot": {
+    "forwardVelocity": 35.5,
+    "strafeVelocity": 31.5,
+    "aVelocity": 3.141592653589793,
+    "kFriction": 0.1,
+    "rLength": 16,
+    "rWidth": 18.4,
+    "drivetrainOffsetX": 0,
+    "drivetrainOffsetY": 0,
+    "safetyMargin": 1,
+    "maxAcceleration": 50,
+    "maxDeceleration": 50
+  },
+  "activePaths": []
+}

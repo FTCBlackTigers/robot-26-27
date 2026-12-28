@@ -1,0 +1,441 @@
+{
+  "version": "2.0.0",
+  "timestamp": "2026-01-01T00:00:00.000Z",
+  "startPoint": {
+    "x": 56,
+    "y": 9.235,
+    "headingDeg": 180,
+    "locked": false
+  },
+  "lines": [
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path1",
+      "name": "1 Turn",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 56,
+        "y": 18
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 180,
+        "endDeg": 266
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path2",
+      "name": "2 Back up to shoot",
+      "color": "#ffb000",
+      "locked": false,
+      "endPoint": {
+        "x": 56,
+        "y": 14
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 266,
+        "endDeg": 266
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 5000,
+      "waitAfterName": "Shoot"
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path3",
+      "name": "3 Beside the hive",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 27,
+        "y": 30
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 266,
+        "endDeg": 267
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path6",
+      "name": "6 Up the field",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 29,
+        "y": 105
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 267,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path7",
+      "name": "7 In front of flower",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 47.4,
+        "y": 107
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path8",
+      "name": "8 Into flower",
+      "color": "#ffb000",
+      "locked": false,
+      "endPoint": {
+        "x": 47.4,
+        "y": 131.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 2400,
+      "waitAfterName": "Collect"
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path9",
+      "name": "9 Out of flower",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 47.4,
+        "y": 112
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path10",
+      "name": "10 To second shot",
+      "color": "#ffb000",
+      "locked": false,
+      "endPoint": {
+        "x": 62,
+        "y": 128
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 87
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 4000,
+      "waitAfterName": "Shoot"
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path11",
+      "name": "11 Beside the zone",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 27,
+        "y": 121
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 87,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "GideonSafeRedFlower-path12",
+      "name": "12 Park",
+      "color": "#dc2626",
+      "locked": false,
+      "endPoint": {
+        "x": 11,
+        "y": 121
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 90
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    }
+  ],
+  "shapes": [
+    {
+      "id": "biobuzz-red-hive",
+      "name": "Red HIVE",
+      "vertices": [
+        {
+          "x": 46,
+          "y": 50
+        },
+        {
+          "x": 48.6,
+          "y": 50
+        },
+        {
+          "x": 48.6,
+          "y": 91.4
+        },
+        {
+          "x": 46,
+          "y": 91.4
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    },
+    {
+      "id": "biobuzz-blue-hive",
+      "name": "Blue HIVE",
+      "vertices": [
+        {
+          "x": 96.5,
+          "y": 91.4
+        },
+        {
+          "x": 93.9,
+          "y": 91.4
+        },
+        {
+          "x": 93.9,
+          "y": 50
+        },
+        {
+          "x": 96.5,
+          "y": 50
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-top",
+      "name": "Scoring-Side FLOWER",
+      "vertices": [
+        {
+          "x": 43.4,
+          "y": 141.5
+        },
+        {
+          "x": 50.1,
+          "y": 141.5
+        },
+        {
+          "x": 50.1,
+          "y": 139.4
+        },
+        {
+          "x": 46.75,
+          "y": 137.7
+        },
+        {
+          "x": 43.4,
+          "y": 139.4
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    },
+    {
+      "id": "biobuzz-flower-right",
+      "name": "Blue Alliance FLOWER",
+      "vertices": [
+        {
+          "x": 141.5,
+          "y": 98.1
+        },
+        {
+          "x": 139.4,
+          "y": 98.1
+        },
+        {
+          "x": 137.7,
+          "y": 94.75
+        },
+        {
+          "x": 139.4,
+          "y": 91.4
+        },
+        {
+          "x": 141.5,
+          "y": 91.4
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-bottom",
+      "name": "Audience-Side FLOWER",
+      "vertices": [
+        {
+          "x": 91.15,
+          "y": 0
+        },
+        {
+          "x": 97.8,
+          "y": 0
+        },
+        {
+          "x": 97.8,
+          "y": 2.1
+        },
+        {
+          "x": 94.5,
+          "y": 3.8
+        },
+        {
+          "x": 91.15,
+          "y": 2.1
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-left",
+      "name": "Red Alliance FLOWER",
+      "vertices": [
+        {
+          "x": 0,
+          "y": 50.35
+        },
+        {
+          "x": 2.1,
+          "y": 50.35
+        },
+        {
+          "x": 3.8,
+          "y": 47
+        },
+        {
+          "x": 2.1,
+          "y": 43.65
+        },
+        {
+          "x": 0,
+          "y": 43.65
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path1"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path2"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path3"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path6"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path7"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path8"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path9"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path10"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path11"
+    },
+    {
+      "kind": "path",
+      "lineId": "GideonSafeRedFlower-path12"
+    }
+  ],
+  "fieldPoints": [],
+  "robot": {
+    "forwardVelocity": 35.5,
+    "strafeVelocity": 31.5,
+    "aVelocity": 3.141592653589793,
+    "kFriction": 0.1,
+    "rLength": 16,
+    "rWidth": 18.4,
+    "drivetrainOffsetX": 0,
+    "drivetrainOffsetY": 0,
+    "safetyMargin": 1,
+    "maxAcceleration": 50,
+    "maxDeceleration": 50
+  },
+  "activePaths": []
+}

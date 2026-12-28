@@ -27,6 +27,8 @@
   with a Driver Station warning), start pose set again at START, INIT telemetry says how to place the robot (autos start in different directions!),
   and points at least 14 in from the walls. `WallGuardTest` simulates every auto: add new autos to its list. Neither knows the flowers (red wall: x 0-5, y 48) or the hive frame (side bars x 47-49 and 95-97, y 52-92). The runnable samples are `@Disabled`.
 - Only the Gideon autos are left (Kobi's decision 2026-12-26; the others are in git at 373681c). `docs/auto-placement.html` shows where to place the robot for each: update it when poses in `GideonSafe` / `GideonAuto` change.
+  `docs/visualizer/*.pp.json` = the same autos for visualizer.pedropathing.com, copied from the code 2026-12-28 with the default parks; the shot / collect waits are estimates. Changing a file there
+  doesn't change the robot. The visualizer's field is 141.5 in, the code's 144, so the blue files' x and y are 2.5 lower than in the code (same place on the field).
 - `./gradlew :TeamCode:testDebugUnitTest` runs laptop-only JUnit tests (needs `JAVA_HOME` on Java 21; Gradle 9.1 fails on 27). Duplicate OpMode names already fail
   the build (FTC `OpModeAnnotationProcessor`), so no test is needed for that.
 - Autos that use mechanisms extend `opmodes/AutonomousBase` and use the SolversLib commands (Kobi's decision; don't
